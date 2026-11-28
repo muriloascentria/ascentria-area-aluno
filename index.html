@@ -4083,7 +4083,9 @@
   .gt-add{margin-top:10px;padding-top:12px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:6px;}
   .gt-evid{margin-top:10px;font-size:12.5px;color:var(--text-dim);}
   /* Gestão do Time · Contratados (só sócios) */
-  .gt-abas-topo{margin:0 0 16px;}
+  .gt-secao-ct{margin-top:30px;padding-top:6px;border-top:1px solid var(--border);}
+  .gt-sec-head .gt-aba-n{vertical-align:2px;}
+  .gt-secao-ct .gt-topo{margin-bottom:12px;}
   .gt-aba-n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--danger);color:#fff;font-size:10.5px;letter-spacing:0;}
   .ct-secao{margin-top:18px;}
   .ct-sec-hd{display:flex;align-items:center;gap:8px;margin:0 0 8px;}
@@ -20334,7 +20336,7 @@ function renderMensagens(){
    item marcado pela pessoa aparece aqui, para acompanhar a evolução de cada um. */
 const GT_MURILO_UID = '8b4539a4-4c0e-4be5-a9d3-0b13eba7c8c3';
 function souMurilo(){ return !!(currentUser && currentUser.id===GT_MURILO_UID && currentUserRole==='staff'); }
-const GT = { dados:null, carregando:false, erro:null, pessoa:null, freq:'diaria', editando:false, aba:'time' };
+const GT = { dados:null, carregando:false, erro:null, pessoa:null, freq:'diaria', editando:false };
 const GT_GRUPOS = ['Segunda-feira','Durante a semana','Sexta-feira','Até o 5º dia útil'];
 const GT_FREQS = [
   {id:'diaria',  rotulo:'Diárias',     envio:'Chegam de segunda a sexta às 7h. Às sextas e no dia 1º só vêm os itens marcados para o dia; em feriados não saem.'},
@@ -21227,21 +21229,14 @@ function ctTabelaHtml(arr){
       <td class="ct-acoes-col">${minha ? `<button type="button" class="btn-accent ct-validar" data-ct-validar="${c.id}" data-stop>${icon('tick','tiny')} Validar</button>` : ''}</td>
     </tr>`; }).join('')}</tbody></table></div>`;
 }
-function ctRender(el){
-  if(CT.lista===null){
-    el.innerHTML = gtAbasHtml() + (CT.erro ? `<div class="empty-state">Não consegui carregar os contratados agora. <button type="button" class="btn-mini" id="ct-tentar">Tentar de novo</button></div>` : '<div class="empty-state">Carregando os contratados…</div>');
-    gtAbasBind(el);
-    const t = el.querySelector('#ct-tentar'); if(t) t.addEventListener('click', ()=>{ CT.erro = null; ctCarregar(true); renderGestaoTime(); });
-    if(!CT.erro) ctCarregar();
-    return;
-  }
-  const pend = ctPendentesMeus();
-  el.innerHTML = `${gtAbasHtml()}
+function ctSecaoHtml(){
+  const f = !!GT_RECOLHIDOS.contratados;
+  const pend = CT.lista ? ctPendentesMeus() : [];
+  let corpo;
+  if(CT.lista===null) corpo = CT.erro ? `<div class="empty-state">Não consegui carregar os contratados agora. <button type="button" class="btn-mini" id="ct-tentar">Tentar de novo</button></div>` : '<div class="empty-state">Carregando os contratados…</div>';
+  else corpo = `
     <div class="gt-topo">
-      <div>
-        <h2 class="section-title" style="margin-top:4px">CONTRATADOS</h2>
-        <p class="section-sub">Contratos do time, visíveis só para os sócios. As funções vêm da Gestão do Time. Como nas atas, <b>cada sócio valida cada contrato</b>: a validação pendente vira tarefa automática e conclui sozinha. Se o link do contrato mudar, todos validam de novo.</p>
-      </div>
+      <p class="section-sub" style="margin:0">Contratos do time, visíveis só para os sócios. As funções vêm da Gestão do Time. Como nas atas, <b>cada sócio valida cada contrato</b>: a validação pendente vira tarefa automática e conclui sozinha. Se o link do contrato mudar, todos validam de novo.</p>
       <button type="button" class="btn-outline gt-atualizar" id="ct-atualizar">${icon('check','tiny')} Atualizar</button>
     </div>
     ${pend.length ? `<div class="pol-alerta">${icon('bell','tiny')} <span><b>${pend.length} ${pend.length===1?'contrato aguarda':'contratos aguardam'} a sua validação:</b> ${pend.map(c=>`<button type="button" class="link-btn" data-ct-validar="${c.id}">${escapeHtml(c.nome)}</button>`).join(', ')}</span></div>` : ''}
@@ -21251,9 +21246,12 @@ function ctRender(el){
         ${arr.length ? ctTabelaHtml(arr) : `<div class="empty-state">${s.vazio}</div>`}
         <div class="pol-novo"><button type="button" class="btn-accent ct-novo-btn" data-ct-novo="${s.id}">${icon('plus','tiny')} Adicionar ${s.id==='vigente' ? 'contrato vigente' : 'contrato em construção'}</button></div>
       </div>`; }).join('')}`;
-  gtAbasBind(el);
-  el.querySelector('#ct-atualizar').addEventListener('click', ()=>ctCarregar(true));
-  el.querySelectorAll('[data-stop]').forEach(a=>a.addEventListener('click', e=>e.stopPropagation()));
+  return `<div class="gt-secao gt-secao-ct">${gtSecHead('contratados', 'Contratados', pend.length)}<div ${f?'hidden':''}>${corpo}</div></div>`;
+}
+function ctBind(el){
+  const t = el.querySelector('#ct-tentar'); if(t) t.addEventListener('click', ()=>{ CT.erro = null; ctCarregar(true); renderGestaoTime(); });
+  const at = el.querySelector('#ct-atualizar'); if(at) at.addEventListener('click', ()=>ctCarregar(true));
+  el.querySelectorAll('.gt-secao-ct [data-stop]').forEach(a=>a.addEventListener('click', e=>e.stopPropagation()));
   el.querySelectorAll('[data-ct-abrir]').forEach(tr=>tr.addEventListener('click', ()=>ctModalEditar(CT.lista.find(c=>String(c.id)===tr.dataset.ctAbrir))));
   el.querySelectorAll('[data-ct-validar]').forEach(b=>b.addEventListener('click', e=>{ e.stopPropagation(); ctModalValidar(CT.lista.find(c=>String(c.id)===b.dataset.ctValidar)); }));
   el.querySelectorAll('[data-ct-novo]').forEach(b=>b.addEventListener('click', ()=>ctModalEditar(null, b.dataset.ctNovo)));
@@ -21346,42 +21344,43 @@ function ctModalEditar(c, situacao){
     closeModal(); ctCarregar(true);
   });
 }
-/* Abas do topo da Gestão do Time (só sócios): a área de sempre e Contratados. */
-function gtAbasHtml(){
-  if(!reuSocio()) return '';
-  const temPrimeira = souMurilo() || fsSouLider();
-  const n = CT.lista ? ctPendentesMeus().length : 0;
-  return `<div class="community-filters reu-areas gt-abas-topo">
-    ${temPrimeira ? `<button type="button" class="filter-tab ${GT.aba!=='contratados'?'active':''}" data-gt-aba="time">${souMurilo() ? 'Time' : 'Fechamento da semana'}</button>` : ''}
-    <button type="button" class="filter-tab ${GT.aba==='contratados'?'active':''}" data-gt-aba="contratados">Contratados${n ? ` <span class="gt-aba-n">${n}</span>` : ''}</button>
-  </div>`;
+/* Seções recolhíveis da Gestão do Time (lembradas neste navegador), no padrão das Políticas. */
+const GT_RECOLHIDOS = (()=>{ try{ return JSON.parse(localStorage.getItem('ascentria-gt-recolhidos')||'{}')||{}; }catch(e){ return {}; } })();
+function gtSecHead(chave, titulo, pend){
+  const f = !!GT_RECOLHIDOS[chave];
+  return `<div class="vg-sec-head com-sec-head gt-sec-head" data-gt-recolher="${chave}">
+      <h2 class="section-title com-titulo">${titulo}${pend ? ` <span class="gt-aba-n" title="${pend} aguardando a sua validação">${pend}</span>` : ''}</h2>
+      <button type="button" class="vg-sec-toggle ${f?'fechado':''}">${icon('down')} ${f?'Expandir':'Recolher'}</button>
+    </div>`;
 }
-function gtAbasBind(el){
-  el.querySelectorAll('[data-gt-aba]').forEach(b=>b.addEventListener('click', ()=>{ GT.aba = b.dataset.gtAba; GT.pessoa = null; GT.editando = false; renderGestaoTime(); window.scrollTo(0,0); }));
+function gtRecolherBind(el){
+  el.querySelectorAll('[data-gt-recolher]').forEach(h=>h.addEventListener('click', ()=>{ const k = h.dataset.gtRecolher; GT_RECOLHIDOS[k] = !GT_RECOLHIDOS[k]; try{ localStorage.setItem('ascentria-gt-recolhidos', JSON.stringify(GT_RECOLHIDOS)); }catch(e){} renderGestaoTime(); }));
 }
 function renderGestaoTime(){
   const el = document.getElementById('view-gestaotime');
-  /* Aba Contratados: só os sócios (pedido de 28/11/2026). Sócio sem outra área na Gestão do Time cai direto nela. */
-  if(reuSocio() && (GT.aba==='contratados' || (!souMurilo() && !fsSouLider()))){ GT.aba = 'contratados'; return ctRender(el); }
+  /* Seção Contratados, recolhível, abaixo do resto: só os sócios (pedido de 28/11/2026). */
   if(reuSocio() && CT.lista===null && !CT.erro) ctCarregar();
+  const comCt = ()=>{ if(!reuSocio()) return; el.insertAdjacentHTML('beforeend', ctSecaoHtml()); ctBind(el); gtRecolherBind(el); };
   if(!souMurilo()){
-    if(fsSouLider()){ fsRenderLider(el); if(reuSocio()){ el.insertAdjacentHTML('afterbegin', gtAbasHtml()); gtAbasBind(el); } return; }
+    if(fsSouLider()){ fsRenderLider(el); comCt(); return; }
+    if(reuSocio()){ el.innerHTML = ''; comCt(); return; }
     el.innerHTML = '<div class="empty-state">Esta área é exclusiva do Murilo.</div>'; return;
   }
   if(!GT.dados){
     el.innerHTML = GT.erro ? `<div class="empty-state">Não foi possível carregar a Gestão do Time agora. <button type="button" class="btn-mini" id="gt-tentar">Tentar de novo</button></div>` : '<div class="empty-state">Carregando o time…</div>';
     const t = document.getElementById('gt-tentar'); if(t) t.addEventListener('click', ()=>{ GT.erro = null; renderGestaoTime(); gtCarregar(true); });
     if(!GT.erro) gtCarregar();
+    comCt();
     return;
   }
   if(GT.pessoa) return gtRenderPessoa(el);
   const pessoas = (GT.dados.pessoas||[]);
   const per = { diaria: gtPeriodos('diaria')[0], semanal: gtPeriodos('semanal')[0], mensal: gtPeriodos('mensal')[0] };
-  el.innerHTML = `${gtAbasHtml()}
+  el.innerHTML = `${gtSecHead('time', 'Gestão do Time')}
+    <div ${GT_RECOLHIDOS.time?'hidden':''}>
     <div class="gt-topo">
       <div>
-        <h2 class="section-title" style="margin-top:4px">Gestão do Time</h2>
-        <p class="section-sub">Funções e rotina de cada pessoa. As listas chegam sozinhas nas Tarefas de cada um: <b>diárias às 7h, de segunda a sexta</b>, <b>semanais às 7h de sexta</b> e <b>mensais às 7h do dia 1º</b>. Toque numa pessoa para ver as tarefas e a evolução.</p>
+        <p class="section-sub" style="margin-top:0">Funções e rotina de cada pessoa. As listas chegam sozinhas nas Tarefas de cada um: <b>diárias às 7h, de segunda a sexta</b>, <b>semanais às 7h de sexta</b> e <b>mensais às 7h do dia 1º</b>. Toque numa pessoa para ver as tarefas e a evolução.</p>
       </div>
       <button type="button" class="btn-outline gt-atualizar" id="gt-atualizar">${icon('check','tiny')} Atualizar</button>
     </div>
@@ -21401,8 +21400,10 @@ function renderGestaoTime(){
           <div class="gt-papeis" title="${escapeAttr(papeis.map(pp=>pp.nome).join(' · '))}">${icon('target','tiny')}<span>${papeis.length} ${papeis.length===1?'função':'funções'}: ${escapeHtml(papeis.map(pp=>pp.curto||pp.nome).join(' · '))}</span></div>
         </button>`;
       }).join('')}
+    </div>
     </div>`;
-  gtAbasBind(el);
+  gtRecolherBind(el);
+  comCt();
   el.querySelectorAll('[data-gt-pessoa]').forEach(b=>b.addEventListener('click', ()=>{ GT.pessoa = b.dataset.gtPessoa; GT.freq = 'diaria'; renderGestaoTime(); window.scrollTo(0,0); }));
   document.getElementById('gt-atualizar').addEventListener('click', ()=>{ gtCarregar(true); fsCarregar(true); });
   fsBindMurilo(el);
