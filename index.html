@@ -3048,7 +3048,12 @@
   .fsr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;}
   .fsr-card{border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12.5px;}
   .fsr-card.pend{opacity:.7;border-style:dashed;}
-  .fsr-card-hd{display:flex;align-items:baseline;gap:4px;margin-bottom:6px;}
+  .fsr-card-hd{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;}
+  .fsr-card.aberto .fsr-card-hd{margin-bottom:6px;}
+  .fsr-card-hd .fs-sem-seta .icon{width:13px;height:13px;transition:transform .15s;transform:rotate(-90deg);}
+  .fsr-card.aberto .fsr-card-hd .fs-sem-seta .icon{transform:none;}
+  .fsr-card-hd .fsr-quem{margin-left:2px;}
+  .fsr-grid{align-items:start;}
   .fsr-card-hd b{font-size:13.5px;}
   .fsr-st{margin-left:auto;font-size:10.5px;font-weight:700;text-transform:uppercase;color:#7fa36a;}
   .fsr-card.pend .fsr-st{color:#e07a7a;}
@@ -20475,7 +20480,7 @@ const FS_LISTA = [
     ['politicas','Políticas e processos que não estão funcionando como o esperado'],
     ['prioridades','Melhorias de processo priorizadas para a próxima semana'], FS_DECIS_M ]},
 ];
-const FS = { linhas:null, carregando:false, aberto:null, salvando:false, semAbertas:new Set() };
+const FS = { linhas:null, carregando:false, aberto:null, salvando:false, semAbertas:new Set(), cardsAbertos:new Set() };
 const FS_INICIO = '2026-11-02';
 function fsMinhas(){ return currentUserRole==='staff' && currentUser ? FS_LISTA.filter(c=>c.uid===idEfetivo()) : []; }
 function fsSouLider(){ return fsMinhas().length>0; }
@@ -20703,9 +20708,11 @@ function fsReuniaoHtml(){
     </div>
     <div class="fsr-grid">${itens.map(x=>{
       const campos = x.l ? x.c.campos.filter(([k])=>k!=='decisoes' && fsTemTexto(x.r[k])) : [];
-      return `<div class="fsr-card ${x.l?'':'pend'}">
-        <div class="fsr-card-hd"><b>${escapeHtml(x.c.area)}</b><span class="fsr-quem">${escapeHtml(x.c.pessoa)}</span><span class="fsr-st">${x.l ? (x.l.lido_em || x.c.uid===GT_MURILO_UID ? 'enviado' : 'novo') : 'não enviado'}</span></div>
-        ${x.l ? (campos.length ? `<dl>${campos.slice(0,3).map(([k,rot])=>`<dt>${escapeHtml(rot)}</dt><dd>${escapeHtml(curto(x.r[k]))}</dd>`).join('')}</dl>
+      /* Cards recolhidos por padrão (pedido de 28/11/2026): toque no cabeçalho para ver os pontos da área. */
+      const k = x.c.uid+'|'+x.c.area, ab = FS.cardsAbertos.has(k);
+      return `<div class="fsr-card ${x.l?'':'pend'} ${ab?'aberto':''}">
+        <button type="button" class="fsr-card-hd" data-fsr-card="${escapeAttr(k)}" aria-expanded="${ab}"><span class="fs-sem-seta">${icon('down','tiny')}</span><b>${escapeHtml(x.c.area)}</b><span class="fsr-quem">${escapeHtml(x.c.pessoa)}</span><span class="fsr-st">${x.l ? (x.l.lido_em || x.c.uid===GT_MURILO_UID ? 'enviado' : 'novo') : 'não enviado'}</span></button>
+        ${!ab ? '' : x.l ? (campos.length ? `<dl>${campos.slice(0,3).map(([k,rot])=>`<dt>${escapeHtml(rot)}</dt><dd>${escapeHtml(curto(x.r[k]))}</dd>`).join('')}</dl>
           ${campos.length>3 ? `<details class="fsr-mais"><summary>Ver mais ${campos.length-3}</summary><dl>${campos.slice(3).map(([k,rot])=>`<dt>${escapeHtml(rot)}</dt><dd>${escapeHtml(String(x.r[k]).trim()).replace(/\n/g,'<br>')}</dd>`).join('')}</dl></details>` : ''}` : '<p class="fsr-vazio">Sem pontos registrados.</p>')
           : '<p class="fsr-vazio">Ainda não enviado.</p>'}
       </div>`; }).join('')}</div>`}
@@ -20731,6 +20738,7 @@ function fsPainelMuriloHtml(){
   </div>` : ''}`;
 }
 function fsBindMurilo(el){
+  el.querySelectorAll('[data-fsr-card]').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.fsrCard; if(FS.cardsAbertos.has(k)) FS.cardsAbertos.delete(k); else FS.cardsAbertos.add(k); renderGestaoTime(); }));
   el.querySelectorAll('[data-fs-sem]').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.fsSem; if(FS.semAbertas.has(k)) FS.semAbertas.delete(k); else FS.semAbertas.add(k); renderGestaoTime(); }));
   { const a = el.querySelector('#fsr-apresentar'); if(a) a.addEventListener('click', fsaAbrir); }
   { const b = el.querySelector('#fsr-copiar'); if(b) b.addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(fsReuniaoTexto()); b.innerHTML = `${icon('check','tiny')} Copiado`; setTimeout(()=>{ b.innerHTML = `${icon('copy','tiny')} Copiar resumo para a pauta`; }, 2200); }catch(e){ prompt('Copie o resumo:', fsReuniaoTexto()); } }); }
