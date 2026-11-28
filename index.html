@@ -4099,6 +4099,8 @@
   .ct-funcoes-prev{font-size:12.5px;color:var(--text-dim);margin:6px 0 2px;line-height:1.45;}
   .ct-funcoes-prev:empty{display:none;}
   .ct-modal-acoes{margin-top:14px;}
+  .ct-novo-btn{min-width:270px;justify-content:center;}
+  @media (max-width:520px){ .ct-novo-btn{min-width:0;width:100%;} }
   .ct-remover{margin-left:auto;color:var(--danger);border-color:var(--danger);display:inline-flex;align-items:center;gap:6px;}
   @media (max-width:720px){
     .gt-topo{flex-direction:column;} .gt-atualizar{margin-top:0;}
@@ -21247,7 +21249,7 @@ function ctRender(el){
       return `<div class="ct-secao">
         <div class="ct-sec-hd"><h3 class="ct-sec-tit">${s.id==='vigente' ? icon('file','tiny') : icon('edit','tiny')} ${s.titulo}</h3><span class="ct-sec-n">${arr.length}</span></div>
         ${arr.length ? ctTabelaHtml(arr) : `<div class="empty-state">${s.vazio}</div>`}
-        <div class="pol-novo"><button type="button" class="btn-accent" data-ct-novo="${s.id}">${icon('plus','tiny')} Adicionar ${s.id==='vigente' ? 'contrato vigente' : 'contrato em construção'}</button></div>
+        <div class="pol-novo"><button type="button" class="btn-accent ct-novo-btn" data-ct-novo="${s.id}">${icon('plus','tiny')} Adicionar ${s.id==='vigente' ? 'contrato vigente' : 'contrato em construção'}</button></div>
       </div>`; }).join('')}`;
   gtAbasBind(el);
   el.querySelector('#ct-atualizar').addEventListener('click', ()=>ctCarregar(true));
