@@ -4006,6 +4006,12 @@
   .fs-sem-arq{display:flex;flex-direction:column;gap:8px;}
   .fs-sem-arq+.fs-sem-arq{border-top:1px solid var(--border);padding-top:12px;}
   .fs-sem-tit{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim);font-weight:600;}
+  .fs-sem-toggle{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:4px 0;margin:0;cursor:pointer;text-align:left;font-family:inherit;}
+  .fs-sem-toggle:hover{color:var(--text);}
+  .fs-sem-seta{display:inline-flex;}
+  .fs-sem-seta .icon{width:14px;height:14px;transition:transform .15s;transform:rotate(-90deg);}
+  .fs-sem-arq.aberta .fs-sem-seta .icon{transform:none;}
+  .fs-sem-qtd{margin-left:auto;font-size:11.5px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--text-mute);}
 
   .gt-atualizar{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-top:6px;}
   .gt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));grid-auto-rows:1fr;gap:14px;}
@@ -20452,7 +20458,7 @@ const FS_LISTA = [
     ['politicas','Políticas e processos que não estão funcionando como o esperado'],
     ['prioridades','Melhorias de processo priorizadas para a próxima semana'], FS_DECIS_M ]},
 ];
-const FS = { linhas:null, carregando:false, aberto:null, salvando:false };
+const FS = { linhas:null, carregando:false, aberto:null, salvando:false, semAbertas:new Set() };
 const FS_INICIO = '2026-11-02';
 function fsMinhas(){ return currentUserRole==='staff' && currentUser ? FS_LISTA.filter(c=>c.uid===idEfetivo()) : []; }
 function fsSouLider(){ return fsMinhas().length>0; }
@@ -20692,10 +20698,16 @@ function fsPainelMuriloHtml(){
   </div>
   ${arquivo.length ? `<div class="fs-painel">
     <div class="fs-cab"><div class="fs-tit">${icon('folder','tiny')} ARQUIVO DOS FECHAMENTOS DA SEMANA</div></div>
-    ${arquivo.map(sem=>`<div class="fs-sem-arq"><div class="fs-sem-tit">${escapeHtml(fsRotSemana(sem))}</div>${fsLideresHtml(sem)}</div>`).join('')}
+    ${arquivo.map(sem=>{
+      /* Semanas encerradas ficam recolhidas (pedido de 28/11/2026); toque no título para abrir. */
+      const ab = FS.semAbertas.has(sem), env = FS_LISTA.filter(c=>fsLinha(c.uid, sem, c.area)).length;
+      return `<div class="fs-sem-arq ${ab?'aberta':''}"><button type="button" class="fs-sem-tit fs-sem-toggle" data-fs-sem="${escapeAttr(sem)}" aria-expanded="${ab}">
+        <span class="fs-sem-seta">${icon('down','tiny')}</span><span>${escapeHtml(fsRotSemana(sem))}</span><span class="fs-sem-qtd">${env} de ${FS_LISTA.length} enviados</span></button>
+        ${ab ? fsLideresHtml(sem) : ''}</div>`; }).join('')}
   </div>` : ''}`;
 }
 function fsBindMurilo(el){
+  el.querySelectorAll('[data-fs-sem]').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.fsSem; if(FS.semAbertas.has(k)) FS.semAbertas.delete(k); else FS.semAbertas.add(k); renderGestaoTime(); }));
   { const a = el.querySelector('#fsr-apresentar'); if(a) a.addEventListener('click', fsaAbrir); }
   { const b = el.querySelector('#fsr-copiar'); if(b) b.addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(fsReuniaoTexto()); b.innerHTML = `${icon('check','tiny')} Copiado`; setTimeout(()=>{ b.innerHTML = `${icon('copy','tiny')} Copiar resumo para a pauta`; }, 2200); }catch(e){ prompt('Copie o resumo:', fsReuniaoTexto()); } }); }
   el.querySelectorAll('[data-fs-abrir]').forEach(b=>b.addEventListener('click', async ()=>{
