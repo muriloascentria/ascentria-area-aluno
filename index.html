@@ -3019,15 +3019,29 @@
   .fsa-card-t{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#828966;margin-bottom:8px;}
   .fsa-card-x{flex:1;min-height:0;overflow:hidden;font-size:21px;line-height:1.38;color:#2E381A;}
   .fsa-vazio{font-size:24px;color:#6b705a;}
-  .fsr-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
-  .fsr-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0;}
-  .fsr-kpi{background:var(--bg-card-2,rgba(255,255,255,.03));border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
-  .fsr-kpi b{display:block;font-size:20px;line-height:1.1;}
-  .fsr-kpi span{font-size:11.5px;color:var(--text-mute);}
+  .fsr-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;}
+  .fsr-titulos{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .fsr-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute);}
+  .fsr-eyebrow .icon{width:13px;height:13px;}
+  .fsr-titulo{font-size:18px;font-weight:700;line-height:1.25;color:var(--text);}
+  .fsr-sub{font-size:12.5px;color:var(--text-dim);}
+  .fsr-botoes .btn-accent,.fsr-botoes .btn-outline{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;font-size:13px;white-space:nowrap;}
+  .fsr-botoes .icon{width:14px;height:14px;}
+  .fsr-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 2px;}
+  .fsr-kpi{display:flex;flex-direction:column;gap:4px;background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+  .fsr-kpi b{font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--text);}
+  .fsr-kpi b small{font-size:14px;font-weight:700;color:var(--text-mute);margin-left:1px;}
+  .fsr-kpi span{font-size:12px;color:var(--text-dim);line-height:1.35;}
+  .fsr-kpi.ok b{color:var(--success);}
   .fsr-kpi.alerta b{color:#e0a43a;}
-  .fsr-dec{border:1px solid rgba(224,164,58,.45);background:rgba(224,164,58,.08);border-radius:10px;padding:10px 14px;margin-bottom:12px;}
-  .fsr-lbl{font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:#e0a43a;margin-bottom:6px;}
-  .fsr-dec ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;}
+  .fsr-kpi.falta b{color:var(--danger);}
+  .fsr-dec{border:1px solid var(--border);border-left:3px solid #e0a43a;background:rgba(224,164,58,.06);border-radius:10px;padding:12px 16px;margin:4px 0 2px;}
+  .fsr-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e0a43a;margin-bottom:8px;}
+  .fsr-dec ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;font-size:13px;}
+  .fsr-dec li{padding:8px 0;border-top:1px solid var(--border);line-height:1.5;}
+  .fsr-dec li:first-child{border-top:0;padding-top:0;}
+  .fsr-dec li b{color:var(--text);}
+  .fsr-dec li div{color:var(--text-dim);margin-top:2px;}
   .fsr-quem{font-size:11.5px;color:var(--text-mute);margin-left:6px;}
   .fsr-vazio{margin:0;font-size:12.5px;color:var(--text-mute);}
   .fsr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;}
@@ -3041,7 +3055,7 @@
   .fsr-card dt{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);margin-top:6px;}
   .fsr-card dd{margin:2px 0 0;line-height:1.45;}
   .fsr-mais summary{cursor:pointer;margin-top:6px;font-size:12px;color:var(--accent);}
-  @media (max-width:640px){ .fsr-kpis{grid-template-columns:1fr;} }
+  @media (max-width:640px){ .fsr-kpis{grid-template-columns:1fr;} .fsr-botoes{width:100%;} .fsr-botoes button{flex:1 1 auto;justify-content:center;} }
   .fs-enviado{display:flex;align-items:center;gap:6px;margin:4px 0 8px;font-size:12.5px;font-weight:600;color:#7fa36a;}
   .te-form{display:flex;flex-direction:column;gap:18px;}
   .te-form .te-cab .cat{margin-bottom:4px;} .te-form .te-cab h3{margin:0;}
@@ -20667,12 +20681,16 @@ function fsReuniaoHtml(){
   const dec = itens.filter(x=>fsTemTexto(x.r.decisoes));
   const curto = t=>{ const x = String(t||'').trim().replace(/\s*\n+\s*/g,' · '); return x.length>220 ? x.slice(0,217).trim()+'…' : x; };
   return `<div class="fs-painel fsr">
-    <div class="fs-cab fsr-cab"><div class="fs-tit">${icon('chart','tiny')} PAINEL DO FECHAMENTO · PARA A REUNIÃO ASCENTRIA <span class="fs-conta">semana de ${escapeHtml(fsRotSemana(sem))}</span></div>
-      <div class="fsr-botoes"><button type="button" class="btn-accent btn-mini" id="fsr-apresentar">${icon('play','tiny')} Apresentação para a reunião</button><button type="button" class="btn-outline btn-mini" id="fsr-copiar">${icon('copy','tiny')} Copiar resumo para a pauta</button></div></div>
+    <div class="fsr-cab">
+      <div class="fsr-titulos"><div class="fsr-eyebrow">${icon('chart','tiny')} Painel do fechamento</div>
+        <div class="fsr-titulo">Para a Reunião Ascentria</div>
+        <div class="fsr-sub">Semana de ${escapeHtml(fsRotSemana(sem))}</div></div>
+      <div class="fsr-botoes"><button type="button" class="btn-accent" id="fsr-apresentar">${icon('play','tiny')} Apresentação para a reunião</button><button type="button" class="btn-outline" id="fsr-copiar">${icon('copy','tiny')} Copiar resumo para a pauta</button></div>
+    </div>
     <div class="fsr-kpis">
-      <div class="fsr-kpi"><b>${env.length}/${itens.length}</b><span>áreas enviadas</span></div>
-      <div class="fsr-kpi ${dec.length?'alerta':''}"><b>${dec.length}</b><span>decisões pedidas</span></div>
-      <div class="fsr-kpi ${falta.length?'alerta':''}"><b>${falta.length}</b><span>${falta.length ? 'faltando: '+escapeHtml(falta.map(x=>x.c.area).join(', ')) : 'nenhuma faltando'}</span></div>
+      <div class="fsr-kpi ${env.length===itens.length?'ok':''}"><b>${env.length}<small>/${itens.length}</small></b><span>áreas enviadas</span></div>
+      <div class="fsr-kpi ${dec.length?'alerta':''}"><b>${dec.length}</b><span>${dec.length===1?'decisão pedida':'decisões pedidas'}</span></div>
+      <div class="fsr-kpi ${falta.length?'falta':''}"><b>${falta.length}</b><span>${falta.length ? (falta.length===1?'área faltando: ':'áreas faltando: ')+escapeHtml(falta.map(x=>x.c.area).join(', ')) : 'áreas faltando'}</span></div>
     </div>
     <div class="fsr-dec"><div class="fsr-lbl">Decisões e pendências para a reunião</div>
       ${dec.length ? `<ul>${dec.map(x=>`<li><b>${escapeHtml(x.c.area)}</b> <span class="fsr-quem">${escapeHtml(x.c.pessoa)}</span><div>${escapeHtml(String(x.r.decisoes).trim()).replace(/\n/g,'<br>')}</div></li>`).join('')}</ul>` : '<p class="fsr-vazio">Nenhuma decisão pedida nesta semana.</p>'}
@@ -21366,7 +21384,7 @@ function gtSecHead(chave, titulo, pend){
     </div>`;
 }
 function gtRecolherBind(el){
-  el.querySelectorAll('[data-gt-recolher]').forEach(h=>h.addEventListener('click', ()=>{ const k = h.dataset.gtRecolher; GT_RECOLHIDOS[k] = !GT_RECOLHIDOS[k]; try{ localStorage.setItem('ascentria-gt-recolhidos', JSON.stringify(GT_RECOLHIDOS)); }catch(e){} renderGestaoTime(); }));
+  el.querySelectorAll('[data-gt-recolher]:not([data-gt-lig])').forEach(h=>{ h.dataset.gtLig = '1'; h.addEventListener('click', ()=>{ const k = h.dataset.gtRecolher; GT_RECOLHIDOS[k] = !GT_RECOLHIDOS[k]; try{ localStorage.setItem('ascentria-gt-recolhidos', JSON.stringify(GT_RECOLHIDOS)); }catch(e){} renderGestaoTime(); }); });
 }
 function renderGestaoTime(){
   const el = document.getElementById('view-gestaotime');
