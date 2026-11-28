@@ -3993,6 +3993,8 @@
   @media (max-width:700px){ .mc-ativo{grid-template-columns:minmax(0,1fr);gap:6px;} }
   .fs-painel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:14px 0 18px;display:flex;flex-direction:column;gap:12px;}
   .fs-cab{display:flex;flex-direction:column;gap:8px;}
+  .fs-cab.fs-cab-rec{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;user-select:none;}
+  .fs-cab-rec .vg-sec-toggle{margin-left:auto;flex-shrink:0;}
   .fs-tit{font-weight:600;font-size:15px;letter-spacing:.04em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .fs-conta{font-weight:500;font-size:12.5px;color:var(--text-dim);}
   .fs-semanas{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;}
@@ -20674,19 +20676,22 @@ function fsaMostrar(){
   /* texto longo: reduz a fonte do card até caber */
   fsaAjustar(q);
 }
+/* Cabeçalho recolhível dos quadros da Gestão do Time (pedido de 28/11/2026), no estilo de "FECHAMENTO DA SEMANA". */
+function fsCabRec(chave, iconeNome, titulo, conta){
+  const f = !!GT_RECOLHIDOS[chave];
+  return `<div class="fs-cab fs-cab-rec" data-gt-recolher="${chave}"><div class="fs-tit">${icon(iconeNome,'tiny')} ${titulo}${conta ? ` <span class="fs-conta">${conta}</span>` : ''}</div>
+    <button type="button" class="vg-sec-toggle ${f?'fechado':''}">${icon('down')} ${f?'Expandir':'Recolher'}</button></div>`;
+}
 function fsReuniaoHtml(){
   if(FS.linhas===null) return '';
   const { sem, itens } = fsReuniaoDados();
   const env = itens.filter(x=>x.l), falta = itens.filter(x=>!x.l);
   const dec = itens.filter(x=>fsTemTexto(x.r.decisoes));
   const curto = t=>{ const x = String(t||'').trim().replace(/\s*\n+\s*/g,' · '); return x.length>220 ? x.slice(0,217).trim()+'…' : x; };
+  const fechado = !!GT_RECOLHIDOS.reuniao;
   return `<div class="fs-painel fsr">
-    <div class="fsr-cab">
-      <div class="fsr-titulos"><div class="fsr-eyebrow">${icon('chart','tiny')} Painel do fechamento</div>
-        <div class="fsr-titulo">Para a Reunião Ascentria</div>
-        <div class="fsr-sub">Semana de ${escapeHtml(fsRotSemana(sem))}</div></div>
-      <div class="fsr-botoes"><button type="button" class="btn-accent" id="fsr-apresentar">${icon('play','tiny')} Apresentação para a reunião</button><button type="button" class="btn-outline" id="fsr-copiar">${icon('copy','tiny')} Copiar resumo para a pauta</button></div>
-    </div>
+    ${fsCabRec('reuniao', 'chart', 'PARA A REUNIÃO ASCENTRIA', 'painel do fechamento · semana de '+escapeHtml(fsRotSemana(sem)))}
+    ${fechado ? '' : `<div class="fsr-botoes"><button type="button" class="btn-accent" id="fsr-apresentar">${icon('play','tiny')} Apresentação para a reunião</button><button type="button" class="btn-outline" id="fsr-copiar">${icon('copy','tiny')} Copiar resumo para a pauta</button></div>
     <div class="fsr-kpis">
       <div class="fsr-kpi ${env.length===itens.length?'ok':''}"><b>${env.length}<small>/${itens.length}</small></b><span>áreas enviadas</span></div>
       <div class="fsr-kpi ${dec.length?'alerta':''}"><b>${dec.length}</b><span>${dec.length===1?'decisão pedida':'decisões pedidas'}</span></div>
@@ -20702,7 +20707,7 @@ function fsReuniaoHtml(){
         ${x.l ? (campos.length ? `<dl>${campos.slice(0,3).map(([k,rot])=>`<dt>${escapeHtml(rot)}</dt><dd>${escapeHtml(curto(x.r[k]))}</dd>`).join('')}</dl>
           ${campos.length>3 ? `<details class="fsr-mais"><summary>Ver mais ${campos.length-3}</summary><dl>${campos.slice(3).map(([k,rot])=>`<dt>${escapeHtml(rot)}</dt><dd>${escapeHtml(String(x.r[k]).trim()).replace(/\n/g,'<br>')}</dd>`).join('')}</dl></details>` : ''}` : '<p class="fsr-vazio">Sem pontos registrados.</p>')
           : '<p class="fsr-vazio">Ainda não enviado.</p>'}
-      </div>`; }).join('')}</div>
+      </div>`; }).join('')}</div>`}
   </div>`;
 }
 function fsPainelMuriloHtml(){
@@ -20715,8 +20720,8 @@ function fsPainelMuriloHtml(){
     ${aberta ? fsLideresHtml(atual) : '<div class="gt-atual-det">O fechamento da semana passada foi encerrado na quinta-feira às 23h59 e está no arquivo abaixo. O próximo abre na segunda-feira.</div>'}
   </div>
   ${arquivo.length ? `<div class="fs-painel">
-    <div class="fs-cab"><div class="fs-tit">${icon('folder','tiny')} ARQUIVO DOS FECHAMENTOS DA SEMANA</div></div>
-    ${arquivo.map(sem=>{
+    ${fsCabRec('arquivo', 'folder', 'ARQUIVO DOS FECHAMENTOS DA SEMANA', arquivo.length+(arquivo.length===1?' semana encerrada':' semanas encerradas'))}
+    ${GT_RECOLHIDOS.arquivo ? '' : arquivo.map(sem=>{
       /* Semanas encerradas ficam recolhidas (pedido de 28/11/2026); toque no título para abrir. */
       const ab = FS.semAbertas.has(sem), env = FS_LISTA.filter(c=>fsLinha(c.uid, sem, c.area)).length;
       return `<div class="fs-sem-arq ${ab?'aberta':''}"><button type="button" class="fs-sem-tit fs-sem-toggle" data-fs-sem="${escapeAttr(sem)}" aria-expanded="${ab}">
