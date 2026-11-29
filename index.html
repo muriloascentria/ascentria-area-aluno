@@ -2001,6 +2001,7 @@
   .crmlm-reg .ps-input{height:40px;box-sizing:border-box;}
   .crmlm-caps{text-transform:uppercase;letter-spacing:.06em;}
   .crmlm-nresp{margin-top:14px;}
+  .crmlm-agendou{background:var(--success)!important;border-color:var(--success)!important;}
   .crmlm-nresp-sub{margin:-2px 0 0;text-align:center;font-size:12px;color:var(--text-mute);}
   .crmlm-ed{width:100%;min-height:110px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;}
   .crmlm-tog{display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:100%;text-align:left;background:none;border:0;padding:0;margin:0!important;cursor:pointer;font-family:inherit;}
@@ -5701,6 +5702,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
       ${dica ? `<p class="crmh-dica">${escapeHtml(dica)}</p>` : ''}
       ${avisos.map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')}
       ${resps ? `<div class="crmlm-sec">Se responder</div>${lista.map(x=>(x.pecas.length ? x.pecas.map((pc,i)=>linha('r:'+x.k+':'+i, x.rot + (pc.rot ? ' · ' + pc.rot : ''), pc.msg, i===0 ? x.dica : '')).join('') : linha('r:'+x.k+':dica', x.rot, null, x.dica)) + (x.avisos||[]).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')).join('')}` : ''}
+      ${CRM_CADENCIA.includes(lead.stage) ? `<button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp crmlm-agendou" data-lm-agendou="1">${icon('calendar','tiny')} Agendou? Clique aqui</button><p class="crmlm-nresp-sub">O lead vai para Consulta agendada.</p>` : ''}
       ${proxDia || (lead.stage==='d5' && col!=='conversa') ? `<button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp" data-lm-avancar="1">Não respondeu? Clique aqui</button><p class="crmlm-nresp-sub">${proxDia ? `O lead vai automaticamente para o ${crmDiaRot(proxDia).replace(' de 5','')}.` : 'O lead vai para os perdidos (não respondeu a cadência).'}</p>` : ''}
     </div>`;
     if(editando){ const ta = ov.querySelector('#lm-ed'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
@@ -5719,6 +5721,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     if(b.dataset.lmOriginal){ if(lead.editadas) delete lead.editadas[b.dataset.lmOriginal]; editando = null; persist(); render(); return; }
     if(b.dataset.lmEnviada){ lead.enviadas = lead.enviadas || {}; const k = b.dataset.lmEnviada; if(lead.enviadas[k]) delete lead.enviadas[k]; else lead.enviadas[k] = Date.now(); persist(); render(); return; }
     if(b.dataset.lmTipo){ lead.tipo = b.dataset.lmTipo; persist(); render(); return; }
+    if(b.dataset.lmAgendou){ crmMoverPara(lead, 'agendado'); lead.consultaEm = lead.consultaEm || ''; lead.confirmadoPara = null; persist(); fechar(); return; }
     if(b.dataset.lmAvancar){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {}; lead.enviadoEm = Date.now();
       if(lead.stage==='d5'){ lead.discarded = true; lead.fimPendente = false; lead.motivo = 'cadencia'; persist(); fechar(); return; }
       const i = CRM_ORDEM.indexOf(lead.stage); lead.stage = CRM_ORDEM[Math.min(i+1,5)] || 'd1'; lead.proxEm = f.horas ? Date.now() + f.horas*3600000 : crmAmanha();
