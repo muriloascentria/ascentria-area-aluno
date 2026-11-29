@@ -2001,6 +2001,8 @@
   .crmlm-reg .ps-input{height:40px;box-sizing:border-box;}
   .crmlm-caps{text-transform:uppercase;letter-spacing:.06em;}
   .crmlm-nresp{margin-top:14px;}
+  .crmlm-fr{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .crmlm-fr .crmlm-nresp{margin:0;}
   .crmlm-agendou{background:var(--success)!important;border-color:var(--success)!important;}
   .crmlm-nresp-sub{margin:-2px 0 0;text-align:center;font-size:12px;color:var(--text-mute);}
   .crmlm-ed{width:100%;min-height:110px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;}
@@ -5407,7 +5409,7 @@ const CRM_STAGES = [
   {key:'novo',label:'Novo lead'},{key:'d1',label:'Dia 1'},{key:'d2',label:'Dia 2'},{key:'d3',label:'Dia 3'},
   {key:'d4',label:'Dia 4'},{key:'d5',label:'Dia 5'},
   {key:'hoje',label:'Consulta hoje'},{key:'agendado',label:'Consulta agendada'},{key:'remarcar',label:'Remarcar'},
-  {key:'faltou',label:'Faltou'},{key:'proposta',label:'Proposta sem fechar'},{key:'paciente',label:'Virou paciente'},
+  {key:'faltou',label:'Faltou'},{key:'paciente',label:'Virou paciente'},
 ];
 const CRM_MOTIVOS = [
   {k:'cadencia',rot:'Não respondeu a cadência'},{k:'desinteresse',rot:'Sem interesse'},
@@ -5420,6 +5422,7 @@ function crmConsultaHoje(l){ return l.stage==='agendado' && crmMesmoDia(crmDataD
 function crmConsultaAmanha(l){ const a = new Date(); a.setDate(a.getDate()+1); return l.stage==='agendado' && crmMesmoDia(crmDataDe(l), a); }
 function crmColuna(l){
   if(crmConsultaHoje(l)) return 'hoje';
+  if(l.stage==='proposta') return 'agendado';
   return CRM_STAGES.some(st=>st.key===l.stage) ? l.stage : 'novo';
 }
 function crmHoraTxt(l){ const d = crmDataDe(l); return d ? `${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}` : ''; }
@@ -5703,6 +5706,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
       ${resps ? `<div class="crmlm-sec">Se responder</div>${lista.map(x=>(x.pecas.length ? x.pecas.map((pc,i)=>linha('r:'+x.k+':'+i, x.rot + (pc.rot ? ' · ' + pc.rot : ''), pc.msg, i===0 ? x.dica : '')).join('') : linha('r:'+x.k+':dica', x.rot, null, x.dica)) + (x.avisos||[]).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')).join('')}` : ''}
       ${CRM_CADENCIA.includes(lead.stage) ? `<button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp crmlm-agendou" data-lm-agendou="1">${icon('calendar','tiny')} Agendou? Clique aqui</button>` : ''}
       ${proxDia || (lead.stage==='d5' && col!=='conversa') ? `<button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp" data-lm-avancar="1">Não respondeu? Clique aqui</button>` : ''}
+      ${['agendado','proposta'].includes(lead.stage) ? `<div class="crmlm-fr"><button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp" data-lm-mover="faltou">O paciente faltou</button><button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp" data-lm-mover="remarcar">Precisou remarcar</button></div>` : ''}
     </div>`;
     if(editando){ const ta = ov.querySelector('#lm-ed'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
   };
@@ -5720,7 +5724,8 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     if(b.dataset.lmOriginal){ if(lead.editadas) delete lead.editadas[b.dataset.lmOriginal]; editando = null; persist(); render(); return; }
     if(b.dataset.lmEnviada){ lead.enviadas = lead.enviadas || {}; const k = b.dataset.lmEnviada; if(lead.enviadas[k]) delete lead.enviadas[k]; else lead.enviadas[k] = Date.now(); persist(); render(); return; }
     if(b.dataset.lmTipo){ lead.tipo = b.dataset.lmTipo; persist(); render(); return; }
-    if(b.dataset.lmAgendou){ crmMoverPara(lead, 'agendado'); lead.consultaEm = lead.consultaEm || ''; lead.confirmadoPara = null; persist(); fechar(); return; }
+    if(b.dataset.lmAgendou){ crmMoverPara(lead, 'agendado'); lead.consultaEm = lead.consultaEm || ''; lead.confirmadoPara = null; persist(); if(aoFechar) aoFechar(); render(); const dt = ov.querySelector('#lm-data'); if(dt){ dt.scrollIntoView({block:'center'}); dt.focus(); } return; }
+    if(b.dataset.lmMover){ crmMoverPara(lead, b.dataset.lmMover); lead.confirmadoPara = null; persist(); if(aoFechar) aoFechar(); render(); ov.scrollTop = 0; return; }
     if(b.dataset.lmAvancar){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {}; lead.enviadoEm = Date.now();
       if(lead.stage==='d5'){ lead.discarded = true; lead.fimPendente = false; lead.motivo = 'cadencia'; persist(); fechar(); return; }
       lead.conversa = false; const i = CRM_ORDEM.indexOf(lead.stage); lead.stage = CRM_ORDEM[Math.min(i+1,5)] || 'd1'; lead.proxEm = f.horas ? Date.now() + f.horas*3600000 : crmAmanha();
@@ -5805,7 +5810,6 @@ function crmHojeHtml(section, val){
       <div class="crmh-resps">${lista.map(x=>`<button type="button" class="crmh-fx ${x.k===ab?'on':''}" data-crmh-resp="${x.k}" data-crmh-id="${lead.id}" data-skey="${skey}">${x.rot}</button>`).join('')}</div>
       ${r ? `<div class="crmh-passo"><span>2</span> ${r.pecas.length ? 'Copie e responda' : 'Próximo passo'}</div>${crmPecasHtml(r.pecas, lead, preco, skey)}${(r.avisos||[]).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')}${r.dica ? `<p class="crmh-dica">${escapeHtml(r.dica)}</p>` : ''}` : ''}
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-agendou="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} Agendou</button><button type="button" class="crmh-sec" data-crmh-parou="${lead.id}" data-skey="${skey}">Não respondeu</button></div>
-      <button type="button" class="crmh-link" data-crmh-ir="proposta" data-crmh-id="${lead.id}" data-skey="${skey}">Recebeu o valor e não fechou</button>
     </div>`; };
   const cardFim = lead=>`<div class="crmh-card">${cab(lead)}<p class="crmh-dica">Você já enviou as 5 mensagens e o lead não respondeu. Quer encerrar este lead?</p>
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-encerrar="${lead.id}" data-skey="${skey}">Encerrar lead</button><button type="button" class="crmh-sec" data-crmh-recomecar="${lead.id}" data-skey="${skey}">Recomeçar</button></div></div>`;
@@ -5829,7 +5833,6 @@ function crmHojeHtml(section, val){
       ${confirmar.length ? sec('Confirmar para amanhã', confirmar.length, confirmar.map(l=>cardConfirmar(l,'amanha')).join(''), 'Mensagem de Confirmação do Método Essência.') : ''}
       ${semData.length ? sec('Agendaram, falta a data', semData.length, semData.map(cardSemData).join('')) : ''}
       ${remarcar.length ? sec('Remarcar', remarcar.length, remarcar.map(cardRemarcar).join(''), 'Não deixe o paciente sem uma nova data.') : ''}
-      ${proposta.length ? sec('Proposta sem fechar', proposta.length, proposta.map(cardProposta).join('')) : ''}
       ${depois.length ? `<details class="ep-nota-det crmh-det"><summary><span>Próximas mensagens (${depois.length})</span>${seta}</summary>${depois.sort((a,b)=>(a.proxEm||0)-(b.proxEm||0)).map(l=>`<div class="crmh-linha"><span>${escapeHtml(l.nome)}</span><small>${crmDiaRot(l.stage)} · ${crmQuando(l.proxEm)}</small></div>`).join('')}</details>` : ''}
       ${agendados.length ? `<details class="ep-nota-det crmh-det"><summary><span>Consultas agendadas (${agendados.length})</span>${seta}</summary>${agendados.map(l=>`<div class="crmh-linha"><span>${escapeHtml(l.nome)}</span><small>${crmDataTxt(l)}${l.confirmadoPara===l.consultaEm ? ' · confirmada' : ''}</small></div>`).join('')}</details>` : ''}
       ${pacientes.length ? `<details class="ep-nota-det crmh-det"><summary><span>Viraram pacientes (${pacientes.length})</span>${seta}</summary>${pacientes.map(l=>`<div class="crmh-linha"><span>${escapeHtml(l.nome)}</span><small>${l.pacienteEm ? new Date(l.pacienteEm).toLocaleDateString('pt-BR') : 'paciente'}</small></div>`).join('')}</details>` : ''}
@@ -13610,7 +13613,7 @@ function renderSectionHTML(section, data){
     const filledLeads = activeLeads.filter(l=>(l.nome||'').trim()!=='');
     const anyExpanded = filledLeads.some(l=>l.expanded);
     const modoCrm = val.modo || (ehCel() ? 'hoje' : 'funil');
-    const nHoje = activeLeads.filter(l=>(l.nome||'').trim() && ((CRM_CADENCIA.includes(l.stage) && !l.conversa && crmVencido(l)) || crmConsultaHoje(l) || (crmConsultaAmanha(l) && l.confirmadoPara!==l.consultaEm) || ['remarcar','faltou','proposta'].includes(l.stage) || (l.stage==='agendado' && !crmDataDe(l)))).length;
+    const nHoje = activeLeads.filter(l=>(l.nome||'').trim() && ((CRM_CADENCIA.includes(l.stage) && !l.conversa && crmVencido(l)) || crmConsultaHoje(l) || (crmConsultaAmanha(l) && l.confirmadoPara!==l.consultaEm) || ['remarcar','faltou'].includes(l.stage) || (l.stage==='agendado' && !crmDataDe(l)))).length;
     const abasCrm = `<div class="crmh-abas"><button type="button" class="crmh-aba ${modoCrm==='funil'?'on':''}" data-crmh-modo="funil" data-skey="${section.key}">Funil completo</button><button type="button" class="crmh-aba ${modoCrm==='hoje'?'on':''}" data-crmh-modo="hoje" data-skey="${section.key}">Hoje${nHoje ? ` <span>${nHoje}</span>` : ''}</button></div>`;
     if(modoCrm==='hoje') return `<div class="ps-section">
       <h4 class="ps-h">${section.label}</h4>
