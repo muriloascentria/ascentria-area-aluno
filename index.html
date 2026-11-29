@@ -5672,8 +5672,8 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     let agora = [], dica = '', resps = false, avisos = [];
     if(col==='conversa') resps = true;
     else if(CRM_CADENCIA.includes(lead.stage)){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {pecas:[]}; agora = f.pecas; dica = f.dica || ''; resps = true; avisos = f.avisos || ['Aguarde a resposta para seguir.']; }
-    else if(col==='agendado' && crmConsultaHoje(lead)){ agora = [{rot:'Confirmação de hoje', msg:CRM_CONFIRMACAO.hoje}]; dica = CRM_CONFIRMACAO.dica; }
-    else if(col==='agendado'){ if(crmDataDe(lead)){ agora = [{rot:'Confirmação na véspera', msg:CRM_CONFIRMACAO.amanha}]; dica = CRM_CONFIRMACAO.dica; } else dica = 'Coloque a data e a hora da consulta acima para a confirmação já sair com o horário certo.'; }
+    else if(col==='agendado' && crmConsultaHoje(lead)){ agora = [{rot:'Confirmação de hoje', msg:CRM_CONFIRMACAO.hoje}]; }
+    else if(col==='agendado'){ if(crmDataDe(lead)){ agora = [{rot:'Confirmação na véspera', msg:CRM_CONFIRMACAO.amanha}]; } else dica = 'Coloque a data e a hora da consulta acima para a confirmação já sair com o horário certo.'; }
     else if(col==='remarcar'){ agora = CRM_REMARCAR.pecas; dica = CRM_REMARCAR.dica; }
     else if(col==='faltou'){ agora = CRM_FALTOU.pecas; dica = CRM_FALTOU.dica; }
     else if(col==='proposta'){ agora = CRM_PROPOSTA.pecas; dica = CRM_PROPOSTA.dica; }
