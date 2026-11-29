@@ -13405,15 +13405,17 @@ function renderSectionHTML(section, data){
     /* Paleta de Cores (29/11/2026): primeiro escolhe quantas cores (1 a 6) no menu; os espaços abrem na
        linha de baixo, dividindo a linha inteira, qualquer que seja a quantidade. */
     const nEsc = data[section.key+'__n'];
+    const swNA = nEsc==='na' || (val.length===1 && psEhNA(val[0]) && !nEsc);
     const algum = val.some(v=>String(v||'').trim());
-    const n = nEsc ? Math.min(6, Math.max(1, +nEsc)) : (algum ? Math.min(6, val.length) : 0);
+    const n = swNA ? 0 : nEsc ? Math.min(6, Math.max(1, +nEsc)) : (algum ? Math.min(6, val.length) : 0);
     const lista = n ? val.slice(0, n) : [];
     const swVazio = lista.some(v=>!String(v||'').trim());
     return `<div class="ps-section">
       <div class="ps-label-row"><h4 class="ps-h">${section.label}</h4>${swVazio ? `<button type="button" class="ps-nao-tenho" data-nao-tenho-sw="${section.key}" title="Marca como Não se aplica as cores que ficaram vazias">Cores vazias: não se aplica</button>` : ''}</div>
       <label class="ps-label">Quantidade de cores</label>
       <select class="ps-input ps-sw-qtd" data-sw-qtd="${section.key}">
-        <option value="" ${n?'':'selected'} disabled>Selecione de 1 a 6 cores</option>
+        <option value="" ${n||swNA?'':'selected'} disabled>Selecione</option>
+        <option value="na" ${swNA?'selected':''}>Não se aplica</option>
         ${[1,2,3,4,5,6].map(k=>`<option value="${k}" ${k===n?'selected':''}>${k} ${k===1?'cor':'cores'}</option>`).join('')}
       </select>
       ${n ? `<div class="ps-swatches ps-sw-grid" style="--sw-n:${n}">
@@ -13757,7 +13759,10 @@ function bindSectionEvents(sections, data, rerender, saveKey){
   const persist = ()=>{ if(saveKey) syncPanelData(saveKey.sid, saveKey.topicId, data); };
   modalEl.querySelectorAll('[data-sw-qtd]').forEach(sel=>sel.addEventListener('change', ()=>{
     const skey = sel.dataset.swQtd, section = sections.find(x=>x.key===skey); if(!section) return;
-    const n = Math.min(6, Math.max(1, +sel.value || 1)); const arr = sectionValue(data, section);
+    const arr = sectionValue(data, section);
+    if(sel.value==='na'){ arr.length = 0; arr.push(PS_NA); data[skey+'__n'] = 'na'; persist(); rerender(); return; }
+    const n = Math.min(6, Math.max(1, +sel.value || 1));
+    for(let i=0;i<arr.length;i++) if(psEhNA(arr[i]) && data[skey+'__n']==='na') arr[i] = '';
     while(arr.length < n) arr.push(''); arr.length = n; data[skey+'__n'] = n;
     persist(); rerender();
   }));
