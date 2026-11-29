@@ -2000,6 +2000,11 @@
   .crmlm-reg .ps-input{height:40px;box-sizing:border-box;}
   .crmlm-caps{text-transform:uppercase;letter-spacing:.06em;}
   .crmlm-ed{width:100%;min-height:110px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;}
+  .crmlm-tog{display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:10px 0;cursor:pointer;font-family:inherit;}
+  .crmlm-mais{display:inline-flex;align-items:center;gap:3px;color:var(--accent-2,var(--accent));}
+  .crmlm-seta{width:13px;height:13px;transition:transform .15s;}
+  .crmlm-seta.up{transform:rotate(180deg);}
+  .crmlm-rot em.ok{color:var(--success);}
   .crmlm-rot em{font-style:normal;color:var(--accent-2,var(--accent));text-transform:none;letter-spacing:0;}
   .crmlm-sec{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-top:8px;}
   .crmlm-msg{border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--bg-elev);}
@@ -5630,7 +5635,8 @@ function crmMoverPara(lead, alvo){
 function crmLeadAbrir(lead, val, persist, aoFechar){
   let ov = document.getElementById('crmlm-ov'); if(ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'crmlm-ov'; ov.className = 'crmlm-ov'; document.body.appendChild(ov);
-  let textos = [], editando = null;
+  let textos = [], editando = null; const abertas = {};
+  const seta = up=>`<svg class="crmlm-seta ${up?'up':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
   const fechar = ()=>{ document.removeEventListener('keydown', esc, true); ov.remove(); if(aoFechar) aoFechar(); };
   const esc = e=>{ if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); if(editando){ editando = null; render(); } else fechar(); } };
   document.addEventListener('keydown', esc, true);
@@ -5639,10 +5645,13 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     const original = crmTexto(msg, lead, val.precoConsulta);
     const editado = lead.editadas && lead.editadas[chave];
     const t = editado || original; const i = textos.push(t) - 1; const env = lead.enviadas && lead.enviadas[chave];
+    rot = rot || 'Resposta';
+    const aberta = abertas[chave] || editando===chave;
+    if(!aberta) return `<button type="button" class="crmlm-rot crmlm-tog" data-lm-tog="${escapeAttr(chave)}">${escapeHtml(rot)}${editado ? ' <em>· editada</em>' : ''}${env ? ' <em class="ok">· enviada</em>' : ''} <span class="crmlm-mais">· Ver mais ${seta(false)}</span></button>`;
     if(editando===chave) return `${rot ? `<div class="crmlm-rot">${escapeHtml(rot)}</div>` : ''}
       <div class="crmlm-msg editando"><textarea class="ps-input crmlm-ed" id="lm-ed" rows="5">${escapeHtml(t)}</textarea>
       <div class="crmlm-bts"><button type="button" class="crmlm-bt on" data-lm-salvar="${escapeAttr(chave)}">${icon('check','tiny')} Salvar</button><button type="button" class="crmlm-bt" data-lm-cancelar="1">Cancelar</button>${editado ? `<button type="button" class="crmlm-bt" data-lm-original="${escapeAttr(chave)}">Voltar ao original</button>` : ''}</div></div>`;
-    return `${rot ? `<div class="crmlm-rot">${escapeHtml(rot)}${editado ? ' <em>· editada</em>' : ''}</div>` : ''}
+    return `<button type="button" class="crmlm-rot crmlm-tog" data-lm-tog="${escapeAttr(chave)}">${escapeHtml(rot)}${editado ? ' <em>· editada</em>' : ''}${env ? ' <em class="ok">· enviada</em>' : ''} <span class="crmlm-mais">· Ocultar ${seta(true)}</span></button>
       <div class="crmlm-msg ${env?'enviada':''}"><div class="crmlm-txt">${escapeHtml(t).replace(/\n/g,'<br>')}</div></div>
       <div class="crmlm-bts"><button type="button" class="crmlm-bt" data-lm-copiar="${i}">${icon('copy','tiny')} Copiar</button><button type="button" class="crmlm-bt" data-lm-editar="${escapeAttr(chave)}">${icon('edit','tiny')} Editar</button><button type="button" class="crmlm-bt ${env?'on':''}" data-lm-enviada="${escapeAttr(chave)}">${icon('check','tiny')} ${env ? 'Enviada' : 'Marcar enviada'}</button></div>`; };
   const render = ()=>{
@@ -5694,6 +5703,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     if(b.dataset.lmCopiar!=null){ const t = textos[+b.dataset.lmCopiar]; let ok = false;
       try{ await navigator.clipboard.writeText(t); ok = true; }catch(err){ try{ const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); }catch(_){} }
       const orig = b.innerHTML; b.innerHTML = `${icon('check','tiny')} ${ok ? 'Copiado' : 'Não copiou'}`; b.classList.add('ok'); setTimeout(()=>{ b.innerHTML = orig; b.classList.remove('ok'); }, 1500); return; }
+    if(b.dataset.lmTog){ const k = b.dataset.lmTog; abertas[k] = !abertas[k]; render(); return; }
     if(b.dataset.lmEditar){ editando = b.dataset.lmEditar; render(); return; }
     if(b.dataset.lmCancelar){ editando = null; render(); return; }
     if(b.dataset.lmSalvar){ const ta = ov.querySelector('#lm-ed'); lead.editadas = lead.editadas || {}; const v = ta ? ta.value.trim() : ''; if(v) lead.editadas[b.dataset.lmSalvar] = v; else delete lead.editadas[b.dataset.lmSalvar]; editando = null; persist(); render(); return; }
