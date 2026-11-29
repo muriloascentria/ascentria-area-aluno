@@ -5605,13 +5605,13 @@ function crmSeta(up){ return `<svg class="crmlm-seta ${up?'up':''}" viewBox="0 0
 function crmPecasHtml(pecas, lead, preco, skey, pref){
   pref = pref || 'h';
   return pecas.map((pc,i)=>{ const chave = pref + ':' + i; const original = crmTexto(pc.msg, lead, preco);
-    const editado = lead.editadas && lead.editadas[chave]; const t = editado || original; const wa = crmWaLink(lead.whatsapp, t);
+    const editado = lead.editadas && lead.editadas[chave]; const t = editado || original; const env = !!(lead.enviadas && lead.enviadas[chave]);
     const ak = lead.id + '|' + chave, aberta = !!crmhAbertas[ak];
     const rot = pc.rot || (pecas.length>1 ? 'Mensagem ' + (i+1) : 'Mensagem');
-    return `<div class="crmlm-box crmhp ${aberta?'aberta':''}" data-crmhp="${escapeAttr(chave)}" data-crmhp-lead="${lead.id}" data-skey="${skey}" data-crmhp-ak="${escapeAttr(ak)}">
-      <button type="button" class="crmlm-rot crmlm-tog" data-crmhp-tog="1">${escapeHtml(rot)}${editado ? ' <em>· editada</em>' : ''} <span class="crmlm-mais">· <b>${aberta ? 'Ocultar' : 'Ver mais'}</b> ${crmSeta(aberta)}</span></button>
+    return `<div class="crmlm-box crmhp ${aberta?'aberta':''} ${env?'enviada':''}" data-crmhp="${escapeAttr(chave)}" data-crmhp-lead="${lead.id}" data-skey="${skey}" data-crmhp-ak="${escapeAttr(ak)}">
+      <button type="button" class="crmlm-rot crmlm-tog" data-crmhp-tog="1">${escapeHtml(rot)}${editado ? ' <em>· editada</em>' : ''}${env ? ' <em class="ok">· enviada</em>' : ''} <span class="crmlm-mais">· <b>${aberta ? 'Ocultar' : 'Ver mais'}</b> ${crmSeta(aberta)}</span></button>
       <div class="crmhp-corpo" ${aberta?'':'hidden'}><div class="crmlm-txt">${escapeHtml(t).replace(/\n/g,'<br>')}</div></div>
-      <div class="crmlm-bts"><button type="button" class="crmlm-bt" data-crmh-copiar="${escapeAttr(t)}">${icon('copy','tiny')} Copiar</button><button type="button" class="crmlm-bt" data-crmhp-editar="1">${icon('edit','tiny')} Editar</button>${wa ? `<a class="crmlm-bt crmh-wa" href="${escapeAttr(wa)}" target="_blank" rel="noopener">${icon('send','tiny')} Abrir no WhatsApp</a>` : ''}</div>
+      <div class="crmlm-bts"><button type="button" class="crmlm-bt" data-crmh-copiar="${escapeAttr(t)}">${icon('copy','tiny')} Copiar</button><button type="button" class="crmlm-bt" data-crmhp-editar="1">${icon('edit','tiny')} Editar</button><button type="button" class="crmlm-bt ${env?'on':''}" data-crmhp-enviada="1">${icon('check','tiny')} ${env ? 'Enviada' : 'Marcar enviada'}</button></div>
     </div>`; }).join('');
 }
 /* "Se responder" da aba Hoje: as mesmas respostas prontas da janela do lead, com as mesmas chaves. */
@@ -14003,6 +14003,10 @@ function bindSectionEvents(sections, data, rerender, saveKey){
     const tog = box.querySelector('[data-crmhp-tog]'), corpo = box.querySelector('.crmhp-corpo');
     const setAberta = ab=>{ crmhAbertas[ak] = ab; box.classList.toggle('aberta', ab); corpo.hidden = !ab; tog.querySelector('.crmlm-mais').innerHTML = `· <b>${ab ? 'Ocultar' : 'Ver mais'}</b> ${crmSeta(ab)}`; };
     tog.addEventListener('click', ()=>setAberta(!crmhAbertas[ak]));
+    box.querySelector('[data-crmhp-enviada]').addEventListener('click', ()=>{
+      const l = achar(); if(!l) return; l.enviadas = l.enviadas || {};
+      if(l.enviadas[chave]) delete l.enviadas[chave]; else l.enviadas[chave] = Date.now(); persist(); rerender();
+    });
     box.querySelector('[data-crmhp-editar]').addEventListener('click', ()=>{
       const l = achar(); if(!l) return; setAberta(true);
       const cp = box.querySelector('[data-crmh-copiar]'); const atual = cp ? cp.dataset.crmhCopiar : '';
