@@ -1967,6 +1967,29 @@
   .crm-msgs-btn{width:100%;height:30px;margin-top:6px;border-radius:8px;border:1px dashed var(--border);background:transparent;color:var(--accent-2,var(--accent));font:inherit;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;}
   .crm-msgs-btn.on{border-style:solid;border-color:var(--accent);}
   .crm-card-msgs{display:flex;flex-direction:column;gap:8px;margin-top:8px;cursor:auto;}
+  .crmlm-ov{position:fixed;inset:0;z-index:300;background:rgba(5,5,10,.6);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;}
+  .crmlm{width:100%;max-width:560px;background:var(--bg-card,var(--bg-elev));border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.45);}
+  .crmlm-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .crmlm-tit small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute);}
+  .crmlm-tit strong{display:block;font-size:18px;margin-top:2px;}
+  .crmlm-x{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .crmlm-reg{border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--bg-elev);}
+  .crmlm-reg .ps-label{margin:4px 0 0;}
+  .crmlm-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .crmlm-2 > div{min-width:0;display:flex;flex-direction:column;gap:4px;}
+  .crmlm-wa{margin-top:6px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#5fd38a;text-decoration:none;}
+  .crmlm-sec{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-top:8px;}
+  .crmlm-msg{border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--bg-elev);}
+  .crmlm-msg.enviada{border-color:var(--success);}
+  .crmlm-rot{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute);}
+  .crmlm-txt{font-size:14px;line-height:1.5;}
+  .crmlm-msg.enviada .crmlm-txt{color:var(--text-dim);}
+  .crmlm-bts{display:flex;gap:8px;}
+  .crmlm-bt{flex:1 1 0;height:36px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--accent-2,var(--accent));font:inherit;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;}
+  .crmlm-bt.on, .crmlm-bt.ok{border-color:var(--success);color:var(--success);background:rgba(70,167,88,.1);}
+  .crmlm-resp{display:flex;flex-direction:column;gap:6px;}
+  .crmlm-resp-tit{font-size:13.5px;font-weight:700;margin-top:4px;}
+  @media (max-width:640px){ .crmlm-ov{padding:8px;} .crmlm{padding:14px;} .crmlm-2{grid-template-columns:1fr;} }
   .crm-card-msgs .crmh-msg{font-size:12.5px;line-height:1.45;padding:8px 10px;}
   .crm-card-msgs .crmh-acoes{flex-wrap:wrap;gap:6px;margin-top:6px;}
   .crm-card-msgs .crmh-btn{height:32px;font-size:11.5px;flex:1 1 90px;}
@@ -5566,6 +5589,100 @@ function crmCardMsgsHtml(lead, val, skey){
       <div class="crmh-resps">${lista.map(x=>`<button type="button" class="crmh-fx ${x.k===ab?'on':''}" data-crmh-resp="${x.k}" data-crmh-id="${lead.id}" data-skey="${skey}">${x.rot}</button>`).join('')}</div>
       ${r ? `${r.dica ? `<p class="crmh-dica">${escapeHtml(r.dica)}</p>` : ''}${crmPecasHtml(r.pecas, lead, preco, skey)}` : '<p class="crmh-dica">Toque no que a pessoa respondeu para ver a resposta pronta.</p>'}` : ''}
   </div>`;
+}
+/* Mover o lead de etapa (arrastar no quadro ou escolher a etapa na janela do lead). */
+function crmMoverPara(lead, alvo){
+  const z = n=>String(n).padStart(2,'0');
+  if(alvo==='conversa'){ lead.conversa = true; if(!CRM_CADENCIA.includes(lead.stage)) lead.stage = 'novo'; return; }
+  if(alvo==='hoje'){ lead.stage = 'agendado'; lead.conversa = false; lead.agendouEm = lead.agendouEm || Date.now(); const d = crmDataDe(lead) || new Date(); const h = new Date(); h.setHours(d.getHours()||9, d.getMinutes()||0, 0, 0); lead.consultaEm = `${h.getFullYear()}-${z(h.getMonth()+1)}-${z(h.getDate())}T${z(h.getHours())}:${z(h.getMinutes())}`; return; }
+  lead.stage = alvo; lead.conversa = false; lead.fimPendente = false;
+  if(CRM_CADENCIA.includes(alvo)) lead.proxEm = Date.now();
+  if(alvo==='agendado') lead.agendouEm = lead.agendouEm || Date.now();
+  if(alvo==='paciente') lead.pacienteEm = lead.pacienteEm || Date.now();
+}
+/* Janela do lead (29/11/2026): ao clicar no card do Funil completo abre por cima do CRM, com o registro do
+   lead no topo (nome, WhatsApp, como chegou) e as mensagens da etapa, cada uma com Copiar e Enviada; embaixo,
+   as possibilidades de resposta, também com Copiar e Enviada. "Enviada" fica guardado no lead (enviadas). */
+function crmLeadAbrir(lead, val, persist, aoFechar){
+  let ov = document.getElementById('crmlm-ov'); if(ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'crmlm-ov'; ov.className = 'crmlm-ov'; document.body.appendChild(ov);
+  let textos = [];
+  const fechar = ()=>{ document.removeEventListener('keydown', esc, true); ov.remove(); if(aoFechar) aoFechar(); };
+  const esc = e=>{ if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); fechar(); } };
+  document.addEventListener('keydown', esc, true);
+  const linha = (chave, rot, msg)=>{ const t = crmTexto(msg, lead, val.precoConsulta); const i = textos.push(t) - 1; const env = lead.enviadas && lead.enviadas[chave];
+    return `<div class="crmlm-msg ${env?'enviada':''}">
+      ${rot ? `<div class="crmlm-rot">${escapeHtml(rot)}</div>` : ''}
+      <div class="crmlm-txt">${escapeHtml(t).replace(/\n/g,'<br>')}</div>
+      <div class="crmlm-bts"><button type="button" class="crmlm-bt" data-lm-copiar="${i}">${icon('copy','tiny')} Copiar</button><button type="button" class="crmlm-bt ${env?'on':''}" data-lm-enviada="${escapeAttr(chave)}">${icon('check','tiny')} ${env ? 'Enviada' : 'Marcar enviada'}</button></div>
+    </div>`; };
+  const render = ()=>{
+    textos = [];
+    const col = crmColuna(lead);
+    let agora = [], dica = '', resps = false;
+    if(col==='conversa') resps = true;
+    else if(CRM_CADENCIA.includes(lead.stage)){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {pecas:[]}; agora = f.pecas; dica = f.dica || ''; resps = true; }
+    else if(col==='hoje'){ agora = [{msg:CRM_CONFIRMACAO.hoje}]; dica = CRM_CONFIRMACAO.dica; }
+    else if(col==='agendado'){ if(crmDataDe(lead)){ agora = [{rot:'Na véspera da consulta', msg:CRM_CONFIRMACAO.amanha}]; dica = CRM_CONFIRMACAO.dica; } else dica = 'Coloque a data e a hora da consulta acima para a confirmação já sair com o horário certo.'; }
+    else if(col==='remarcar'){ agora = CRM_REMARCAR.pecas; dica = CRM_REMARCAR.dica; }
+    else if(col==='faltou'){ agora = CRM_FALTOU.pecas; dica = CRM_FALTOU.dica; }
+    else if(col==='proposta'){ agora = CRM_PROPOSTA.pecas; dica = CRM_PROPOSTA.dica; }
+    else if(col==='paciente') dica = 'Siga a Jornada do Usuário no Painel do Método: registro, pagamento, orientações e retorno.';
+    const lista = (crmFluxoDe(lead)==='reativacao' && lead.stage==='novo' ? CRM_RESPOSTAS_REAT : []).concat(CRM_RESPOSTAS);
+    const wa = crmWaLink(lead.whatsapp, '').replace(/\?text=$/, '');
+    const usaData = ['agendado','hoje','remarcar','faltou','paciente'].includes(col);
+    const proxDia = CRM_CADENCIA.includes(lead.stage) && col!=='conversa' ? (lead.stage==='d5' ? null : CRM_ORDEM[CRM_ORDEM.indexOf(lead.stage)+1]) : null;
+    ov.innerHTML = `<div class="crmlm" role="dialog" aria-label="Lead ${escapeAttr(lead.nome||'')}">
+      <div class="crmlm-top">
+        <div class="crmlm-tit"><small>${escapeHtml(crmDiaRot(col))}</small><strong>${escapeHtml(lead.nome||'Lead sem nome')}</strong></div>
+        <button type="button" class="crmlm-x" data-lm-fechar="1" title="Fechar">${icon('x')}</button>
+      </div>
+      <div class="crmlm-reg">
+        <label class="ps-label">Nome</label><input class="ps-input" id="lm-nome" value="${escapeAttr(lead.nome||'')}">
+        <div class="crmlm-2">
+          <div><label class="ps-label">WhatsApp</label><input class="ps-input" id="lm-fone" type="tel" value="${escapeAttr(lead.whatsapp||'')}" placeholder="(11) 99999-9999"></div>
+          <div><label class="ps-label">Por onde chegou</label><select class="ps-input" id="lm-meio"><option value="">Escolha</option>${CRM_MEIOS.map(m=>`<option ${lead.meio===m?'selected':''}>${escapeHtml(m)}</option>`).join('')}</select></div>
+        </div>
+        <label class="ps-label">Como chegou</label>
+        <div class="crmh-fluxo">${[['Cliente Procurou','Ele me procurou'],['Profissional Procurou','Eu procurei (paciente antigo)']].map(([t,r])=>`<button type="button" class="crmh-fx ${(lead.tipo||'Cliente Procurou')===t?'on':''}" data-lm-tipo="${escapeAttr(t)}">${r}</button>`).join('')}</div>
+        <div class="crmlm-2">
+          <div><label class="ps-label">Etapa</label><select class="ps-input" id="lm-etapa">${CRM_STAGES.map(st=>`<option value="${st.key}" ${st.key===col?'selected':''}>${escapeHtml(st.label)}</option>`).join('')}</select></div>
+          ${usaData ? `<div><label class="ps-label">Data e hora da consulta</label><input class="ps-input" id="lm-data" type="datetime-local" value="${escapeAttr(lead.consultaEm||'')}"></div>` : '<div></div>'}
+        </div>
+        ${wa ? `<a class="crmlm-wa" href="${escapeAttr(wa)}" target="_blank" rel="noopener">${icon('send','tiny')} Abrir conversa no WhatsApp</a>` : ''}
+      </div>
+      ${agora.length ? `<div class="crmlm-sec">${agora.length>1 ? 'Mensagens desta etapa' : 'Mensagem desta etapa'}</div>${agora.map((pc,i)=>linha(col+':'+lead.stage+':'+i, pc.rot || (agora.length>1 ? 'Mensagem '+(i+1) : ''), pc.msg)).join('')}` : ''}
+      ${dica ? `<p class="crmh-dica">${escapeHtml(dica)}</p>` : ''}
+      ${proxDia || lead.stage==='d5' ? `<button type="button" class="crmh-main crmh-cheio" data-lm-avancar="1">${icon('check','tiny')} ${proxDia ? 'Já enviei · próxima mensagem no ' + crmDiaRot(proxDia).replace(' de 5','') : 'Já enviei a última mensagem'}</button>` : ''}
+      ${resps ? `<div class="crmlm-sec">Se responder</div>${lista.map(x=>`<div class="crmlm-resp"><div class="crmlm-resp-tit">${escapeHtml(x.rot)}</div>${x.dica ? `<p class="crmh-dica">${escapeHtml(x.dica)}</p>` : ''}${x.pecas.map((pc,i)=>linha('r:'+x.k+':'+i, pc.rot || '', pc.msg)).join('')}</div>`).join('')}` : ''}
+    </div>`;
+  };
+  ov.addEventListener('click', async e=>{
+    if(e.target===ov){ fechar(); return; }
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.lmFechar){ fechar(); return; }
+    if(b.dataset.lmCopiar!=null){ const t = textos[+b.dataset.lmCopiar]; let ok = false;
+      try{ await navigator.clipboard.writeText(t); ok = true; }catch(err){ try{ const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); }catch(_){} }
+      const orig = b.innerHTML; b.innerHTML = `${icon('check','tiny')} ${ok ? 'Copiado' : 'Não deu para copiar'}`; b.classList.add('ok'); setTimeout(()=>{ b.innerHTML = orig; b.classList.remove('ok'); }, 1500); return; }
+    if(b.dataset.lmEnviada){ lead.enviadas = lead.enviadas || {}; const k = b.dataset.lmEnviada; if(lead.enviadas[k]) delete lead.enviadas[k]; else lead.enviadas[k] = Date.now(); persist(); render(); return; }
+    if(b.dataset.lmTipo){ lead.tipo = b.dataset.lmTipo; persist(); render(); return; }
+    if(b.dataset.lmAvancar){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {}; lead.enviadoEm = Date.now();
+      if(lead.stage==='d5'){ lead.fimPendente = true; lead.proxEm = crmAmanha(); }
+      else { const i = CRM_ORDEM.indexOf(lead.stage); lead.stage = CRM_ORDEM[Math.min(i+1,5)] || 'd1'; lead.proxEm = f.horas ? Date.now() + f.horas*3600000 : crmAmanha(); }
+      persist(); render(); return; }
+  });
+  ov.addEventListener('input', e=>{ const t = e.target;
+    if(t.id==='lm-nome'){ lead.nome = t.value; persist(); const h = ov.querySelector('.crmlm-tit strong'); if(h) h.textContent = t.value || 'Lead sem nome'; }
+    else if(t.id==='lm-fone'){ lead.whatsapp = t.value; persist(); }
+  });
+  ov.addEventListener('change', e=>{ const t = e.target;
+    if(t.id==='lm-meio'){ lead.meio = t.value; persist(); }
+    else if(t.id==='lm-etapa'){ crmMoverPara(lead, t.value); persist(); render(); }
+    else if(t.id==='lm-data'){ lead.consultaEm = t.value; lead.confirmadoPara = null; if(t.value && !['agendado','remarcar','faltou','paciente'].includes(lead.stage)) crmMoverPara(lead,'agendado'); else if(t.value && (lead.stage==='remarcar' || lead.stage==='faltou')) lead.stage = 'agendado'; persist(); render(); }
+    else if(t.id==='lm-fone'){ render(); }
+  });
+  render();
+  const n = ov.querySelector('#lm-nome'); if(n && !(lead.nome||'').trim()) n.focus();
 }
 function crmHojeHtml(section, val){
   const skey = section.key, preco = val.precoConsulta;
@@ -13383,7 +13500,7 @@ function renderSectionHTML(section, data){
       const isExpanded = !!lead.expanded || !temNome;
       const nameField = isExpanded
         ? `<input class="ps-input crm-card-name" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="nome" value="${escapeAttr(lead.nome||'')}" placeholder="Nome do lead / @">`
-        : `<span class="crm-card-name-display" data-crmtoggle="${lead.id}" data-skey="${section.key}" title="Clique para ver Tipo, Meio e WhatsApp">${escapeHtml(lead.nome)}</span>`;
+        : `<span class="crm-card-name-display" data-crmabrir="${lead.id}" data-skey="${section.key}" title="Abrir o lead: registro e mensagens">${escapeHtml(lead.nome)}</span>`;
       const toggleBtn = temNome
         ? `<button type="button" class="crm-toggle-btn" data-crmtoggle="${lead.id}" data-skey="${section.key}" title="${isExpanded?'Recolher':'Expandir'}">${icon(isExpanded?'up':'down','tiny')}</button>`
         : '';
@@ -13404,7 +13521,7 @@ function renderSectionHTML(section, data){
       </select>
       <input class="ps-input crm-card-input" type="tel" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="whatsapp" value="${escapeAttr(lead.whatsapp||'')}" placeholder="WhatsApp">
       ${['agendado','remarcar','faltou','paciente'].includes(lead.stage) ? `<label class="ps-label" style="margin:4px 0 0">Data e hora da consulta</label><input class="ps-input crm-card-input" type="datetime-local" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="consultaEm" value="${escapeAttr(lead.consultaEm||'')}">` : ''}` : ''}
-      ${temNome ? `<button type="button" class="crm-msgs-btn ${lead.msgsAbertas?'on':''}" data-crmmsgs="${lead.id}" data-skey="${section.key}">${icon('comment','tiny')} ${lead.msgsAbertas ? 'Ocultar mensagens' : 'Mensagens'}</button>${lead.msgsAbertas ? crmCardMsgsHtml(lead, val, section.key) : ''}` : ''}
+      ${temNome ? `<button type="button" class="crm-msgs-btn" data-crmabrir="${lead.id}" data-skey="${section.key}">${icon('comment','tiny')} Abrir mensagens</button>` : ''}
     </div>`;
     };
     const board = `<div class="crm-board">
@@ -13664,9 +13781,7 @@ function bindSectionEvents(sections, data, rerender, saveKey){
       const lead = val.leads.find(l=>l.id===leadId);
       if(lead){
         const alvo = col.dataset.crmstage;
-        if(alvo==='conversa'){ lead.conversa = true; if(!CRM_CADENCIA.includes(lead.stage)) lead.stage = 'novo'; }
-        else if(alvo==='hoje'){ lead.stage = 'agendado'; lead.conversa = false; lead.agendouEm = lead.agendouEm || Date.now(); const d = crmDataDe(lead) || new Date(); const h = new Date(); h.setHours(d.getHours()||9, d.getMinutes()||0, 0, 0); const z = n=>String(n).padStart(2,'0'); lead.consultaEm = `${h.getFullYear()}-${z(h.getMonth()+1)}-${z(h.getDate())}T${z(h.getHours())}:${z(h.getMinutes())}`; }
-        else { lead.stage = alvo; lead.conversa = false; lead.fimPendente = false; if(CRM_CADENCIA.includes(alvo)) lead.proxEm = Date.now(); if(alvo==='agendado') lead.agendouEm = lead.agendouEm || Date.now(); if(alvo==='paciente') lead.pacienteEm = lead.pacienteEm || Date.now(); }
+        crmMoverPara(lead, alvo);
         /* Ao soltar o lead numa coluna, guarda a etapa/lead pro roteiro — assim, QUANDO o roteiro for
            aberto (clicando em "Ver roteiro de mensagens"), ele já mostra a etapa certa com o nome desse
            lead preenchido. Não abre o painel sozinho — só arrastar não deve abrir nada na tela. */
@@ -13801,7 +13916,7 @@ function bindSectionEvents(sections, data, rerender, saveKey){
     if(!vv){ if(inp){ inp.focus(); inp.classList.add('erro'); } return; }
     l.consultaEm = vv; l.stage = 'agendado'; l.confirmadoPara = null; l.agendouEm = l.agendouEm || Date.now(); persist(); rerender();
   }));
-  modalEl.querySelectorAll('[data-crmmsgs]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmmsgs); if(!l) return; l.msgsAbertas = !l.msgsAbertas; persist(); rerender(); }));
+  modalEl.querySelectorAll('[data-crmabrir]').forEach(b=>b.addEventListener('click', e=>{ e.stopPropagation(); const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmabrir); if(!l) return; crmLeadAbrir(l, v, persist, ()=>rerender()); }));
   modalEl.querySelectorAll('[data-crmh-confirmei]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhConfirmei); if(!l) return; l.confirmadoPara = l.consultaEm; persist(); rerender(); }));
   modalEl.querySelectorAll('[data-crmh-ir]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhId); if(!l) return;
     l.stage = b.dataset.crmhIr; l.conversa = false; l.fimPendente = false; if(l.stage==='paciente') l.pacienteEm = Date.now(); if(l.stage==='remarcar' || l.stage==='faltou') l.confirmadoPara = null; persist(); rerender(); }));
