@@ -5405,7 +5405,7 @@ const PAYMENT_TYPES = ['Pix','Dinheiro','Cartão de Crédito','Cartão de Débit
    discarded, agora com motivo (CRM_MOTIVOS). */
 const CRM_STAGES = [
   {key:'novo',label:'Novo lead'},{key:'d1',label:'Dia 1'},{key:'d2',label:'Dia 2'},{key:'d3',label:'Dia 3'},
-  {key:'d4',label:'Dia 4'},{key:'d5',label:'Dia 5'},{key:'conversa',label:'Em conversa'},
+  {key:'d4',label:'Dia 4'},{key:'d5',label:'Dia 5'},
   {key:'hoje',label:'Consulta hoje'},{key:'agendado',label:'Consulta agendada'},{key:'remarcar',label:'Remarcar'},
   {key:'faltou',label:'Faltou'},{key:'proposta',label:'Proposta sem fechar'},{key:'paciente',label:'Virou paciente'},
 ];
@@ -5419,7 +5419,6 @@ function crmMesmoDia(a, b){ return a && b && a.getFullYear()===b.getFullYear() &
 function crmConsultaHoje(l){ return l.stage==='agendado' && crmMesmoDia(crmDataDe(l), new Date()); }
 function crmConsultaAmanha(l){ const a = new Date(); a.setDate(a.getDate()+1); return l.stage==='agendado' && crmMesmoDia(crmDataDe(l), a); }
 function crmColuna(l){
-  if(l.conversa && CRM_CADENCIA.includes(l.stage)) return 'conversa';
   if(crmConsultaHoje(l)) return 'hoje';
   return CRM_STAGES.some(st=>st.key===l.stage) ? l.stage : 'novo';
 }
@@ -5724,7 +5723,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     if(b.dataset.lmAgendou){ crmMoverPara(lead, 'agendado'); lead.consultaEm = lead.consultaEm || ''; lead.confirmadoPara = null; persist(); fechar(); return; }
     if(b.dataset.lmAvancar){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {}; lead.enviadoEm = Date.now();
       if(lead.stage==='d5'){ lead.discarded = true; lead.fimPendente = false; lead.motivo = 'cadencia'; persist(); fechar(); return; }
-      const i = CRM_ORDEM.indexOf(lead.stage); lead.stage = CRM_ORDEM[Math.min(i+1,5)] || 'd1'; lead.proxEm = f.horas ? Date.now() + f.horas*3600000 : crmAmanha();
+      lead.conversa = false; const i = CRM_ORDEM.indexOf(lead.stage); lead.stage = CRM_ORDEM[Math.min(i+1,5)] || 'd1'; lead.proxEm = f.horas ? Date.now() + f.horas*3600000 : crmAmanha();
       persist(); fechar(); return; }
   });
   ov.addEventListener('input', e=>{ const t = e.target;
