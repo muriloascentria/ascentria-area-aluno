@@ -2001,7 +2001,12 @@
   .crmlm-caps{text-transform:uppercase;letter-spacing:.06em;}
   .crmlm-nresp{margin-top:14px;}
   .crmlm-ed{width:100%;min-height:110px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;}
-  .crmlm-tog{display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--border);padding:10px 0;cursor:pointer;font-family:inherit;}
+  .crmlm-tog{display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:100%;text-align:left;background:none;border:0;padding:0;margin:0!important;cursor:pointer;font-family:inherit;}
+  .crmlm-box{border:1px solid var(--border);border-radius:12px;background:var(--bg-elev);padding:12px;display:flex;flex-direction:column;gap:10px;}
+  .crmlm-box.enviada{border-color:var(--success);}
+  .crmlm-box .crmlm-txt{font-size:14px;line-height:1.5;background:var(--bg-card,transparent);border:1px solid var(--border);border-radius:9px;padding:10px 12px;}
+  .crmlm-box.enviada .crmlm-txt{color:var(--text-dim);}
+  .crmlm-box .crmh-dica{margin:0;}
   .crmlm-mais{display:inline-flex;align-items:center;gap:3px;color:var(--accent-2,var(--accent));}
   .crmlm-seta{width:13px;height:13px;transition:transform .15s;}
   .crmlm-seta.up{transform:rotate(180deg);}
@@ -5487,8 +5492,8 @@ const CRM_FLUXO = {
     novo: { pecas:[
       {rot:'Mensagem 1 · Abertura', msg:'Olá, [nome]! É um prazer compartilhar mais sobre como funciona o meu trabalho. Antes de tudo, quero entender melhor o que você está buscando, para que eu possa te orientar da melhor forma e se meu trabalho pode atender sua demanda.'},
       {rot:'Mensagem 2 · Como funciona o seu atendimento', msg:'O meu atendimento é focado em [explicar sua abordagem]. Avalio o momento que você está vivendo e crio um plano personalizado que une diversas intervenções para alcançar os resultados que você deseja.'},
-      {rot:'Mensagem 3 · Use esta se já atendeu casos parecidos', msg:'Já acompanhei muitas pessoas em situações parecidas com a sua e sei como pode ser desafiador dar o primeiro passo. Muitos clientes relatam mudanças significativas.'},
-      {rot:'Mensagem 3 · Ou esta, se ainda não atendeu', msg:'As intervenções que utilizo têm resultados expressivos para essa demanda.'},
+      {rot:'Mensagem 3A · Se já atendeu casos parecidos', msg:'Já acompanhei muitas pessoas em situações parecidas com a sua e sei como pode ser desafiador dar o primeiro passo. Muitos clientes relatam mudanças significativas.'},
+      {rot:'Mensagem 3B · Se ainda não atendeu', msg:'As intervenções que utilizo têm resultados expressivos para essa demanda.'},
       {rot:'Mensagem 4 · Preço e convite', msg:'O investimento para uma consulta é de [valor]. Podemos agendar o seu atendimento? Qual período fica melhor para você?'},
     ], dica:'Envie as mensagens nesta ordem, uma depois da outra. Se tiver depoimentos ou exemplos, mande junto. Se o lead não responder em 3 horas, o app traz a próxima mensagem.', horas:3 },
     d1: { pecas:[{msg:'Oi, [nome]. Você tem mais alguma dúvida?'}] },
@@ -5642,19 +5647,18 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
   const esc = e=>{ if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); if(editando){ editando = null; render(); } else fechar(); } };
   document.addEventListener('keydown', esc, true);
   const SE_RESP = {duvida:'Se responder nova dúvida', semduvida:'Se responder sem mais dúvidas', pensar:'Se responder vou pensar', caro:'Se responder está caro', agendar:'Se quiser agendar', reat1:'Se responder o oi', reat2:'Se disser que pode falar'};
-  const linha = (chave, rot, msg)=>{
-    const original = crmTexto(msg, lead, val.precoConsulta);
+  const linha = (chave, rot, msg, dicaBox)=>{
+    rot = rot || 'Resposta';
+    const original = msg!=null ? crmTexto(msg, lead, val.precoConsulta) : '';
     const editado = lead.editadas && lead.editadas[chave];
     const t = editado || original; const i = textos.push(t) - 1; const env = lead.enviadas && lead.enviadas[chave];
-    rot = rot || 'Resposta';
     const aberta = abertas[chave] || editando===chave;
-    if(!aberta) return `<button type="button" class="crmlm-rot crmlm-tog" data-lm-tog="${escapeAttr(chave)}">${escapeHtml(rot)}${editado ? ' <em>· editada</em>' : ''}${env ? ' <em class="ok">· enviada</em>' : ''} <span class="crmlm-mais">· Ver mais ${seta(false)}</span></button>`;
-    if(editando===chave) return `${rot ? `<div class="crmlm-rot">${escapeHtml(rot)}</div>` : ''}
-      <div class="crmlm-msg editando"><textarea class="ps-input crmlm-ed" id="lm-ed" rows="5">${escapeHtml(t)}</textarea>
-      <div class="crmlm-bts"><button type="button" class="crmlm-bt on" data-lm-salvar="${escapeAttr(chave)}">${icon('check','tiny')} Salvar</button><button type="button" class="crmlm-bt" data-lm-cancelar="1">Cancelar</button>${editado ? `<button type="button" class="crmlm-bt" data-lm-original="${escapeAttr(chave)}">Voltar ao original</button>` : ''}</div></div>`;
-    return `<button type="button" class="crmlm-rot crmlm-tog" data-lm-tog="${escapeAttr(chave)}">${escapeHtml(rot)}${editado ? ' <em>· editada</em>' : ''}${env ? ' <em class="ok">· enviada</em>' : ''} <span class="crmlm-mais">· Ocultar ${seta(true)}</span></button>
-      <div class="crmlm-msg ${env?'enviada':''}"><div class="crmlm-txt">${escapeHtml(t).replace(/\n/g,'<br>')}</div></div>
-      <div class="crmlm-bts"><button type="button" class="crmlm-bt" data-lm-copiar="${i}">${icon('copy','tiny')} Copiar</button><button type="button" class="crmlm-bt" data-lm-editar="${escapeAttr(chave)}">${icon('edit','tiny')} Editar</button><button type="button" class="crmlm-bt ${env?'on':''}" data-lm-enviada="${escapeAttr(chave)}">${icon('check','tiny')} ${env ? 'Enviada' : 'Marcar enviada'}</button></div>`; };
+    const cab = `<button type="button" class="crmlm-rot crmlm-tog" data-lm-tog="${escapeAttr(chave)}">${escapeHtml(rot)}${editado ? ' <em>· editada</em>' : ''}${env ? ' <em class="ok">· enviada</em>' : ''} <span class="crmlm-mais">· ${aberta ? 'Ocultar' : 'Ver mais'} ${seta(aberta)}</span></button>`;
+    const corpo = !aberta ? '' : `${dicaBox ? `<p class="crmh-dica">${escapeHtml(dicaBox)}</p>` : ''}${msg==null ? '' : editando===chave ? `<textarea class="ps-input crmlm-ed" id="lm-ed" rows="5">${escapeHtml(t)}</textarea>` : `<div class="crmlm-txt">${escapeHtml(t).replace(/\n/g,'<br>')}</div>`}`;
+    const bts = msg==null ? '' : editando===chave
+      ? `<div class="crmlm-bts"><button type="button" class="crmlm-bt on" data-lm-salvar="${escapeAttr(chave)}">${icon('check','tiny')} Salvar</button><button type="button" class="crmlm-bt" data-lm-cancelar="1">Cancelar</button>${editado ? `<button type="button" class="crmlm-bt" data-lm-original="${escapeAttr(chave)}">Voltar ao original</button>` : ''}</div>`
+      : `<div class="crmlm-bts"><button type="button" class="crmlm-bt" data-lm-copiar="${i}">${icon('copy','tiny')} Copiar</button><button type="button" class="crmlm-bt" data-lm-editar="${escapeAttr(chave)}">${icon('edit','tiny')} Editar</button><button type="button" class="crmlm-bt ${env?'on':''}" data-lm-enviada="${escapeAttr(chave)}">${icon('check','tiny')} ${env ? 'Enviada' : 'Marcar enviada'}</button></div>`;
+    return `<div class="crmlm-box ${env?'enviada':''} ${aberta?'aberta':''}">${cab}${corpo}${bts}</div>`; };
   const render = ()=>{
     textos = [];
     const col = crmColuna(lead);
@@ -5692,7 +5696,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
       </div>
       ${agora.length ? `<div class="crmlm-sec">${agora.length>1 ? 'Mensagens desta etapa' : 'Mensagem desta etapa'}</div>${agora.map((pc,i)=>linha(col+':'+lead.stage+':'+i, pc.rot || (agora.length>1 ? 'Mensagem '+(i+1) : 'Mensagem'), pc.msg)).join('')}` : ''}
       ${dica ? `<p class="crmh-dica">${escapeHtml(dica)}</p>` : ''}
-      ${resps ? `<div class="crmlm-sec">Se responder</div>${lista.map(x=>`<div class="crmlm-resp"><div class="crmlm-resp-tit">${escapeHtml(SE_RESP[x.k] || ('Se responder ' + x.rot.toLowerCase()))}</div>${x.dica ? `<p class="crmh-dica">${escapeHtml(x.dica)}</p>` : ''}${x.pecas.map((pc,i)=>linha('r:'+x.k+':'+i, pc.rot || '', pc.msg)).join('')}</div>`).join('')}` : ''}
+      ${resps ? `<div class="crmlm-sec">Se responder</div>${lista.map(x=>x.pecas.length ? x.pecas.map((pc,i)=>linha('r:'+x.k+':'+i, x.rot + (pc.rot ? ' · ' + pc.rot : ''), pc.msg, i===0 ? x.dica : '')).join('') : linha('r:'+x.k+':dica', x.rot, null, x.dica)).join('')}` : ''}
       ${proxDia || (lead.stage==='d5' && col!=='conversa') ? `<button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp" data-lm-avancar="1">${proxDia ? `Não respondeu? Mover para o ${crmDiaRot(proxDia).replace(' de 5','')}` : 'Não respondeu ao Dia 5? Mover para perdidos'}</button>` : ''}
     </div>`;
     if(editando){ const ta = ov.querySelector('#lm-ed'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
