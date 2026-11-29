@@ -1431,6 +1431,10 @@
   .cob-pago{color:var(--success);} .cob-sem_resposta,.cob-recusou,.cob-juridico{color:var(--danger,#b4443a);} .cob-prometeu,.cob-negociado{color:#a07a2c;}
   .ps-swatch-dot.ps-swatch-na{background:none !important;border:1.5px dashed var(--border);}
   .ps-locked .ps-nao-tenho{display:none;}
+  .ps-nao-tenho.on{display:inline-flex;align-items:center;gap:4px;border-color:var(--success);color:var(--success);background:var(--success-soft,rgba(70,167,88,.12));}
+  .ps-nao-tenho.on:hover{border-color:var(--success);color:var(--success);}
+  .ps-locked .ps-nao-tenho.on{display:inline-flex;pointer-events:none;}
+  textarea.ps-input.ps-na{opacity:.55;cursor:not-allowed;}
   .ps-rowlabel .ps-nao-tenho-row{display:block;margin:6px 0 0;}
   .ps-row-acoes{display:flex;align-items:center;gap:6px;}
   .ps-row-acoes .ps-nao-tenho-row{margin:0;}
@@ -13358,9 +13362,10 @@ function renderSectionHTML(section, data){
     return `<div class="ps-section">
       <h4 class="ps-h">${section.label}</h4>
       ${section.fields.map(f=>`
-        <div class="ps-label-row"><label class="ps-label">${f.label}</label>${(val[f.key]||'').trim() ? '' : `<button type="button" class="ps-nao-tenho" data-nao-tenho="${section.key}|${f.key}" title="Marque se isso não se aplica a você">Não se aplica</button>`}</div>
+        ${(()=>{ const na = String(val[f.key]||'').trim()===PS_NA; const vazio = !String(val[f.key]||'').trim();
+          return `<div class="ps-label-row"><label class="ps-label">${f.label}</label>${na || vazio ? `<button type="button" class="ps-nao-tenho ${na?'on':''}" data-nao-tenho="${section.key}|${f.key}" aria-pressed="${na}" title="${na ? 'Clique para voltar a preencher este campo' : 'Marque se isso não se aplica a você'}">${na ? icon('check','tiny') + ' ' : ''}Não se aplica</button>` : ''}</div>
         ${f.gabarito? `<div class="gabarito">${f.gabarito}</div>`:''}
-        <textarea class="ps-input" rows="1" data-fkind="fields" data-skey="${section.key}" data-fkey="${f.key}">${escapeAttr(val[f.key]||'')}</textarea>
+        <textarea class="ps-input ${na?'ps-na':''}" rows="1" data-fkind="fields" data-skey="${section.key}" data-fkey="${f.key}" ${na ? 'disabled placeholder="Não se aplica"' : ''}>${na ? '' : escapeAttr(val[f.key]||'')}</textarea>`; })()}
       `).join('')}
     </div>`;
   }
@@ -13735,7 +13740,8 @@ function bindSectionEvents(sections, data, rerender, saveKey){
   modalEl.querySelectorAll('[data-nao-tenho]').forEach(b=>b.addEventListener('click', ()=>{
     const [skey, fkey] = b.dataset.naoTenho.split('|');
     const section = sections.find(x=>x.key===skey); if(!section) return;
-    sectionValue(data, section)[fkey] = PS_NA;
+    const v = sectionValue(data, section);
+    v[fkey] = String(v[fkey]||'').trim()===PS_NA ? '' : PS_NA;
     persist(); rerender();
   }));
   modalEl.querySelectorAll('[data-nao-tenho-row]').forEach(b=>b.addEventListener('click', ()=>{
