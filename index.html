@@ -1969,7 +1969,7 @@
   .crm-roteiro-item strong{display:block;font-size:11px;color:var(--accent-2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
   .crm-roteiro-item p{font-size:12.5px;color:var(--text-dim);line-height:1.5;margin:0;}
   .crm-board{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;}
-  .crm-tb4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px;}
+  .crm-tb4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px;}
   .crm-tb{height:44px;box-sizing:border-box;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 8px;cursor:pointer;min-width:0;white-space:normal;line-height:1.15;text-align:center;}
   .crm-tb > span{min-width:0;}
   .crm-tb .icon{flex-shrink:0;margin:0;}
@@ -1977,7 +1977,7 @@
   .crm-tb-main{border-color:var(--accent);color:var(--accent-2,var(--accent));}
   .crm-tb-preco{cursor:text;justify-content:center;gap:8px;}
   .crm-tb-preco input{width:72px;flex-shrink:0;min-width:0;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--bg-card,transparent);color:var(--text);font:inherit;font-size:13px;padding:0 8px;text-align:center;}
-  @media (max-width:640px){ .crm-tb4{grid-template-columns:repeat(2,minmax(0,1fr));} .crm-tb{flex-direction:row-reverse;} .crm-tb-preco{flex-direction:row;} }
+  @media (max-width:640px){ .crm-tb4{grid-template-columns:repeat(2,minmax(0,1fr));} .crm-tb4 > .crm-tb-preco{grid-column:1 / -1;order:3;} .crm-tb{flex-direction:row-reverse;} .crm-tb-preco{flex-direction:row;} }
   .crm-card-novo{color:var(--text-mute);font-style:italic;}
   .crm-card-tag{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);font-size:11px;font-weight:700;color:var(--text-mute);}
   .crm-msgs-btn{width:100%;height:30px;margin-top:6px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;}
@@ -13654,7 +13654,6 @@ function renderSectionHTML(section, data){
       ${abasCrm}
       <div class="crm-tb4">
         <button type="button" class="crm-tb crm-tb-main" data-crmadd="1" data-skey="${section.key}">${icon('plus','tiny')}<span>Novo lead</span></button>
-        <button type="button" class="crm-tb" data-crmcollapseall="1" data-skey="${section.key}" ${filledLeads.length?'':'disabled'}>${icon(anyExpanded?'up':'down','tiny')}<span>${anyExpanded?'Ver só nomes':'Ver detalhes de todos'}</span></button>
         <label class="crm-tb crm-tb-preco"><span>Valor da consulta</span><input type="number" step="0.01" min="0" class="pr-recalc crm-preco-input" data-fkind="crm-preco" data-skey="${section.key}" value="${val.precoConsulta!=null && val.precoConsulta!==''? escapeAttr(val.precoConsulta) : ''}" placeholder="${simboloAluno()}"></label>
         <button type="button" class="crm-tb" data-crmdiscview="1" data-skey="${section.key}">${icon('folder','tiny')}<span>${val.showDiscarded?'Ver quadro':`Ver perdidos (${discardedLeads.length})`}</span></button>
       </div>
