@@ -2004,6 +2004,9 @@
   .crmlm-nresp{margin-top:14px;}
   .crmlm-fr{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   .crmlm-fr .crmlm-nresp{margin:0;}
+  .crmlm-esis{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;height:40px;border-radius:10px;background:#182858;border:1px solid #2a3d7a;color:#fff!important;font-size:13px;font-weight:700;text-decoration:none;}
+  .crmlm-esis[hidden]{display:none;}
+  .crmlm-esis:hover{background:#101C40;}
   .crmlm-agendou{background:var(--success)!important;border-color:var(--success)!important;}
   .crmlm-nresp-sub{margin:-2px 0 0;text-align:center;font-size:12px;color:var(--text-mute);}
   .crmlm-ed{width:100%;min-height:110px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;}
@@ -5645,6 +5648,21 @@ function crmMoverPara(lead, alvo){
 /* Janela do lead (29/11/2026): ao clicar no card do Funil completo abre por cima do CRM, com o registro do
    lead no topo (nome, WhatsApp, como chegou) e as mensagens da etapa, cada uma com Copiar e Enviada; embaixo,
    as possibilidades de resposta, também com Copiar e Enviada. "Enviada" fica guardado no lead (enviadas). */
+/* Botão "Inserir na agenda eSIS" (29/11/2026): abre o eSIS com ?agendar=data e hora, e o eSIS já abre
+   "Novo agendamento" preenchido. Só para quem tem o eSIS (mentorados); aluno do Método não vê. */
+function crmEsisTem(){ const n = document.getElementById('nav-prontuarios'); return !!n && n.dataset.locked!=='1'; }
+function crmEsisUrl(lead, quando){
+  if(!quando) return '';
+  const q = new URLSearchParams({agendar: quando});
+  if((lead.nome||'').trim()) q.set('nome', lead.nome.trim());
+  if((lead.whatsapp||'').trim()) q.set('obs', 'WhatsApp: ' + lead.whatsapp.trim());
+  return 'https://esis.digital/?' + q.toString();
+}
+function crmEsisBtn(id, lead, quando){
+  if(!crmEsisTem()) return '';
+  const u = crmEsisUrl(lead, quando);
+  return `<a class="crmlm-esis" id="${id}" href="${escapeAttr(u||'#')}" target="_blank" rel="noopener" ${u?'':'hidden'}>${icon('calendar','tiny')} Inserir na agenda eSIS</a>`;
+}
 function crmLeadAbrir(lead, val, persist, aoFechar){
   let ov = document.getElementById('crmlm-ov'); if(ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'crmlm-ov'; ov.className = 'crmlm-ov'; document.body.appendChild(ov);
@@ -5701,8 +5719,8 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
           <div><label class="ps-label">Etapa</label><select class="ps-input" id="lm-etapa">${CRM_STAGES.map(st=>`<option value="${st.key}" ${st.key===col?'selected':''}>${escapeHtml(st.label)}</option>`).join('')}</select></div>
           <div><label class="ps-label">&nbsp;</label>${wa ? `<a class="crmlm-wa" href="${escapeAttr(wa)}" target="_blank" rel="noopener">${icon('send','tiny')} Abrir conversa no WhatsApp</a>` : `<span class="crmlm-wa off">${icon('send','tiny')} Coloque o WhatsApp</span>`}</div>
         </div>
-        ${usaData ? `<label class="ps-label">Data e hora da consulta</label><input class="ps-input" id="lm-data" type="datetime-local" value="${escapeAttr(lead.consultaEm||'')}">` : ''}
-        ${col==='retorno' ? `<label class="ps-label">Data e hora do retorno</label><input class="ps-input" id="lm-retorno" type="datetime-local" value="${escapeAttr(lead.retornoEm||'')}">` : ''}
+        ${usaData ? `<label class="ps-label">Data e hora da consulta</label><input class="ps-input" id="lm-data" type="datetime-local" value="${escapeAttr(lead.consultaEm||'')}">${['agendado','remarcar','faltou'].includes(col) ? crmEsisBtn('lm-esis-data', lead, lead.consultaEm) : ''}` : ''}
+        ${col==='retorno' ? `<label class="ps-label">Data e hora do retorno</label><input class="ps-input" id="lm-retorno" type="datetime-local" value="${escapeAttr(lead.retornoEm||'')}">${crmEsisBtn('lm-esis-ret', lead, lead.retornoEm)}` : ''}
         ${col==='protocolo' ? `<label class="ps-label">Protocolo</label><select class="ps-input" id="lm-protocolo"><option value="">Escolha o protocolo</option>${Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${String(lead.protocolo)===String(n)?'selected':''}>Protocolo ${n}</option>`).join('')}</select>` : ''}
       </div>
       ${agora.length ? `<div class="crmlm-sec">${agora.length>1 ? 'Mensagens desta etapa' : 'Mensagem desta etapa'}</div>${agora.map((pc,i)=>linha(col+':'+lead.stage+':'+i, pc.rot || (agora.length>1 ? 'Mensagem '+(i+1) : 'Mensagem'), pc.msg)).join('')}` : ''}
@@ -5746,7 +5764,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
   ov.addEventListener('change', e=>{ const t = e.target;
     if(t.id==='lm-meio'){ lead.meio = t.value; persist(); }
     else if(t.id==='lm-etapa'){ crmMoverPara(lead, t.value); persist(); render(); }
-    else if(t.id==='lm-retorno'){ lead.retornoEm = t.value; persist(); }
+    else if(t.id==='lm-retorno'){ lead.retornoEm = t.value; persist(); const a = ov.querySelector('#lm-esis-ret'); if(a){ const u = crmEsisUrl(lead, t.value); a.href = u || '#'; a.hidden = !u; } }
     else if(t.id==='lm-protocolo'){ lead.protocolo = t.value; persist(); if(aoFechar) aoFechar(); }
     else if(t.id==='lm-data'){ lead.consultaEm = t.value; lead.confirmadoPara = null; if(t.value && !['agendado','remarcar','faltou','paciente'].includes(lead.stage)) crmMoverPara(lead,'agendado'); else if(t.value && (lead.stage==='remarcar' || lead.stage==='faltou')) lead.stage = 'agendado'; persist(); render(); }
     else if(t.id==='lm-fone' || t.id==='lm-nome'){ render(); }
