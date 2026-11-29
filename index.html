@@ -14269,7 +14269,6 @@ function openTopicModal(quadrant, topicId){
       <div class="modal-body form-modal painel-topic topico-${topic.id}">
         <div class="cat">${quadrant.title}</div>
         <h3>${topic.title}</h3>
-        ${topic.desc? `<p class="desc">${topic.desc}</p>` : ''}
         ${(topic.intro||[]).map(t=>`<div class="topic-note">${t}</div>`).join('')}
         ${!editing? `<div class="ps-saved-note">${icon('check','tiny')} ${filled? 'Salvo — clique em Editar para alterar.' : `Salvo — ainda falta preencher: <strong>${escapeHtml(topicFaltando(topic, data).join('; '))}</strong>. Se algum item não se aplica a você, clique em Editar e use os botões "Não se aplica" (nas tabelas, o botão ao lado do nome da linha marca só os campos vazios).`}</div>` : ''}
         <div class="${editing? '' : 'ps-locked'}">
