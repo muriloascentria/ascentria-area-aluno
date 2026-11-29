@@ -266,6 +266,9 @@
     margin-bottom:2px;width:100%;text-align:left;
   }
   .nav-item:hover{background:var(--bg-card);color:var(--text);}
+  /* Botões com ícone (29/11/2026): o ícone fica sempre na mesma linha da palavra, antes dela, em todo o ePLAT. */
+  button > svg.icon, a > svg.icon, .btn > svg.icon{flex-shrink:0;vertical-align:-0.15em;}
+  .crmh-btn, .crmh-main, .crmh-sec, .crmh-novo-btn, .crmlm-bt, .crmlm-esis{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;}
   .msg-bol{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--danger,#d9534f);color:#fff;font-size:11px;font-weight:700;line-height:1;font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;text-box:trim-both cap alphabetic;text-align:center;box-sizing:border-box;flex-shrink:0;box-shadow:0 0 0 2px var(--bg-sidebar,var(--bg));}
   .nav-item > .msg-bol{margin-left:-2px;min-width:9px;width:9px;height:9px;padding:0;border-radius:50%;font-size:0;color:transparent;}
   #menu-btn{position:relative;}
@@ -1989,7 +1992,7 @@
   .crm-tb-main{border-color:var(--accent);color:var(--accent-2,var(--accent));}
   .crm-tb-preco{cursor:text;justify-content:center;gap:8px;}
   .crm-tb-preco input{width:72px;flex-shrink:0;min-width:0;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--bg-card,transparent);color:var(--text);font:inherit;font-size:13px;padding:0 8px;text-align:center;}
-  @media (max-width:640px){ .crm-tb4{grid-template-columns:repeat(2,minmax(0,1fr));} .crm-tb4 > .crm-tb-preco{grid-column:1 / -1;order:3;} .crm-tb{flex-direction:row-reverse;} .crm-tb-preco{flex-direction:row;} }
+  @media (max-width:640px){ .crm-tb4{grid-template-columns:repeat(2,minmax(0,1fr));} .crm-tb4 > .crm-tb-preco{grid-column:1 / -1;order:3;} }
   .crm-card-novo{color:var(--text-mute);font-style:italic;}
   .crm-card-tag{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);font-size:11px;font-weight:700;color:var(--text-mute);}
   .crm-msgs-btn{width:100%;height:30px;margin-top:6px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;}
@@ -4499,14 +4502,13 @@
   /* Persona: sem a explicação embaixo do título e sem o aviso verde de salvo */
   .topico-persona > .desc, .topico-persona .ps-saved-note{display:none!important;}
   .painel-topic .modal-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
-  /* CRM: botões com ícone e texto lado a lado, ícone depois do texto (nunca em cima) */
+  /* CRM: botões com ícone e texto lado a lado, ícone antes do texto (nunca em cima), igual ao resto do ePLAT */
   .crm-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px!important;align-items:stretch!important;}
-  .crm-toolbar > button{display:inline-flex!important;flex-direction:row-reverse;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 10px!important;margin:0!important;box-sizing:border-box;width:100%;min-width:0;font-size:12.5px;white-space:normal;line-height:1.2;text-align:center;}
+  .crm-toolbar > button{display:inline-flex!important;flex-direction:row;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 10px!important;margin:0!important;box-sizing:border-box;width:100%;min-width:0;font-size:12.5px;white-space:normal;line-height:1.2;text-align:center;}
   .crm-toolbar > button .icon{flex-shrink:0;margin:0!important;}
   .crm-toolbar > .crm-preco-wrap{grid-column:1 / -1;order:10;}
   .crm-toolbar > .crm-preco-wrap .ps-input{width:100%;max-width:none;}
   .crm-toolbar > .ps-add{border:1px solid var(--accent)!important;border-radius:var(--radius-sm,10px);}
-  .crmh-btn, .crmh-main, .crmh-sec, .crmh-novo-btn{flex-direction:row-reverse;}
 
   .mod-check-modal .cat{display:none!important;}
   .dp-aviso .app-confirm-actions{display:flex;flex-direction:row;gap:8px;}
@@ -14270,7 +14272,6 @@ function openTopicModal(quadrant, topicId){
         <div class="cat">${quadrant.title}</div>
         <h3>${topic.title}</h3>
         ${(topic.intro||[]).map(t=>`<div class="topic-note">${t}</div>`).join('')}
-        ${!editing? `<div class="ps-saved-note">${icon('check','tiny')} ${filled? 'Salvo — clique em Editar para alterar.' : `Salvo — ainda falta preencher: <strong>${escapeHtml(topicFaltando(topic, data).join('; '))}</strong>. Se algum item não se aplica a você, clique em Editar e use os botões "Não se aplica" (nas tabelas, o botão ao lado do nome da linha marca só os campos vazios).`}</div>` : ''}
         <div class="${editing? '' : 'ps-locked'}">
           ${(topic.sections||[]).map(sec=>renderSectionHTML(sec, data)).join('')}
         </div>
