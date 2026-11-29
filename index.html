@@ -1964,6 +1964,15 @@
   .crm-roteiro-item strong{display:block;font-size:11px;color:var(--accent-2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
   .crm-roteiro-item p{font-size:12.5px;color:var(--text-dim);line-height:1.5;margin:0;}
   .crm-board{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;}
+  .crm-msgs-btn{width:100%;height:30px;margin-top:6px;border-radius:8px;border:1px dashed var(--border);background:transparent;color:var(--accent-2,var(--accent));font:inherit;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;}
+  .crm-msgs-btn.on{border-style:solid;border-color:var(--accent);}
+  .crm-card-msgs{display:flex;flex-direction:column;gap:8px;margin-top:8px;cursor:auto;}
+  .crm-card-msgs .crmh-msg{font-size:12.5px;line-height:1.45;padding:8px 10px;}
+  .crm-card-msgs .crmh-acoes{flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .crm-card-msgs .crmh-btn{height:32px;font-size:11.5px;flex:1 1 90px;}
+  .crm-card-msgs .crmh-fx{height:28px;padding:0 10px;font-size:11.5px;}
+  .crm-card-msgs .crmh-dica{font-size:11.5px;}
+  .crm-card-msgs .crmh-passo{font-size:10px;}
   .crm-col{flex:0 0 220px;background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;display:flex;flex-direction:column;gap:8px;transition:background .12s,border-color .12s;}
   .crm-col.drag-over{background:var(--accent-soft);border-color:var(--accent);}
   .crm-col-head{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--text-mute);display:flex;align-items:center;justify-content:space-between;}
@@ -5533,6 +5542,30 @@ function crmQuando(ts){
   const dia = Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - h)/86400000);
   const hora = d.getHours()||d.getMinutes() ? ` às ${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}` : '';
   return dia<=0 ? `hoje${hora}` : dia===1 ? 'amanhã' : d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+}
+/* Mensagens dentro do card do Funil completo (29/11/2026): o que mandar na etapa em que o lead está e, se ele
+   responder, a resposta pronta para cada caso, tudo com Copiar e Abrir no WhatsApp. */
+function crmCardMsgsHtml(lead, val, skey){
+  const preco = val.precoConsulta, col = crmColuna(lead);
+  let agora = [], dica = '', resps = false;
+  if(col==='conversa') resps = true;
+  else if(CRM_CADENCIA.includes(lead.stage)){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {pecas:[]}; agora = f.pecas; dica = f.dica || ''; resps = true; }
+  else if(col==='hoje'){ agora = [{msg:CRM_CONFIRMACAO.hoje}]; dica = CRM_CONFIRMACAO.dica; }
+  else if(col==='agendado'){ if(crmDataDe(lead)){ agora = [{rot:'Na véspera da consulta', msg:CRM_CONFIRMACAO.amanha}]; dica = CRM_CONFIRMACAO.dica; } else dica = 'Coloque a data e a hora da consulta nos detalhes do card para a confirmação já sair com o horário certo.'; }
+  else if(col==='remarcar'){ agora = CRM_REMARCAR.pecas; dica = CRM_REMARCAR.dica; }
+  else if(col==='faltou'){ agora = CRM_FALTOU.pecas; dica = CRM_FALTOU.dica; }
+  else if(col==='proposta'){ agora = CRM_PROPOSTA.pecas; dica = CRM_PROPOSTA.dica; }
+  else if(col==='paciente') dica = 'Siga a Jornada do Usuário no Painel do Método: registro, pagamento, orientações e retorno.';
+  const lista = (crmFluxoDe(lead)==='reativacao' && lead.stage==='novo' ? CRM_RESPOSTAS_REAT : []).concat(CRM_RESPOSTAS);
+  const ab = (val.hojeResp && val.hojeResp[lead.id]) || null, r = lista.find(x=>x.k===ab);
+  const n1 = agora.length ? 1 : 0;
+  return `<div class="crm-card-msgs">
+    ${n1 ? `<div class="crmh-passo"><span>1</span> ${agora.length>1 ? 'O que mandar agora' : 'Mande agora'}</div>${crmPecasHtml(agora, lead, preco, skey)}` : ''}
+    ${dica ? `<p class="crmh-dica">${escapeHtml(dica)}</p>` : ''}
+    ${resps ? `<div class="crmh-passo"><span>${n1+1}</span> Se responder</div>
+      <div class="crmh-resps">${lista.map(x=>`<button type="button" class="crmh-fx ${x.k===ab?'on':''}" data-crmh-resp="${x.k}" data-crmh-id="${lead.id}" data-skey="${skey}">${x.rot}</button>`).join('')}</div>
+      ${r ? `${r.dica ? `<p class="crmh-dica">${escapeHtml(r.dica)}</p>` : ''}${crmPecasHtml(r.pecas, lead, preco, skey)}` : '<p class="crmh-dica">Toque no que a pessoa respondeu para ver a resposta pronta.</p>'}` : ''}
+  </div>`;
 }
 function crmHojeHtml(section, val){
   const skey = section.key, preco = val.precoConsulta;
@@ -13371,6 +13404,7 @@ function renderSectionHTML(section, data){
       </select>
       <input class="ps-input crm-card-input" type="tel" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="whatsapp" value="${escapeAttr(lead.whatsapp||'')}" placeholder="WhatsApp">
       ${['agendado','remarcar','faltou','paciente'].includes(lead.stage) ? `<label class="ps-label" style="margin:4px 0 0">Data e hora da consulta</label><input class="ps-input crm-card-input" type="datetime-local" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="consultaEm" value="${escapeAttr(lead.consultaEm||'')}">` : ''}` : ''}
+      ${temNome ? `<button type="button" class="crm-msgs-btn ${lead.msgsAbertas?'on':''}" data-crmmsgs="${lead.id}" data-skey="${section.key}">${icon('comment','tiny')} ${lead.msgsAbertas ? 'Ocultar mensagens' : 'Mensagens'}</button>${lead.msgsAbertas ? crmCardMsgsHtml(lead, val, section.key) : ''}` : ''}
     </div>`;
     };
     const board = `<div class="crm-board">
@@ -13415,7 +13449,6 @@ function renderSectionHTML(section, data){
       ${abasCrm}
       <div class="crm-toolbar">
         <button type="button" class="btn-mini ps-add" data-crmadd="1" data-skey="${section.key}">${icon('plus','ps-plus')} Novo Lead</button>
-        <button type="button" class="btn-outline" data-crmroteiro="1" data-skey="${section.key}">${icon('comment','tiny')} ${val.showRoteiro?'Ocultar roteiro':'Ver roteiro de mensagens'}</button>
         ${filledLeads.length? `<button type="button" class="btn-outline" data-crmcollapseall="1" data-skey="${section.key}">${icon(anyExpanded?'up':'down','tiny')} ${anyExpanded?'Ver só nomes':'Ver detalhes de todos'}</button>` : ''}
         <div class="crm-preco-wrap">
           <label class="ps-label">Valor da consulta</label>
@@ -13423,7 +13456,7 @@ function renderSectionHTML(section, data){
         </div>
         <button type="button" class="btn-outline" data-crmdiscview="1" data-skey="${section.key}">${icon('folder','tiny')} ${val.showDiscarded?'Ver quadro':`Ver perdidos (${discardedLeads.length})`}</button>
       </div>
-      ${val.showRoteiro? `<div class="crm-roteiro">
+      ${false? `<div class="crm-roteiro">
         <div class="topic-note">${crmRoteiroNoteText(roteiroLead)}</div>
         <div class="crm-roteiro-tabs">
           ${CRM_STAGES.map(st=>`<button type="button" class="cf-month-btn ${st.key===roteiroStage?'active':''}" data-crmroteirostage="${st.key}" data-skey="${section.key}">${st.label}</button>`).join('')}
@@ -13768,6 +13801,7 @@ function bindSectionEvents(sections, data, rerender, saveKey){
     if(!vv){ if(inp){ inp.focus(); inp.classList.add('erro'); } return; }
     l.consultaEm = vv; l.stage = 'agendado'; l.confirmadoPara = null; l.agendouEm = l.agendouEm || Date.now(); persist(); rerender();
   }));
+  modalEl.querySelectorAll('[data-crmmsgs]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmmsgs); if(!l) return; l.msgsAbertas = !l.msgsAbertas; persist(); rerender(); }));
   modalEl.querySelectorAll('[data-crmh-confirmei]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhConfirmei); if(!l) return; l.confirmadoPara = l.consultaEm; persist(); rerender(); }));
   modalEl.querySelectorAll('[data-crmh-ir]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhId); if(!l) return;
     l.stage = b.dataset.crmhIr; l.conversa = false; l.fimPendente = false; if(l.stage==='paciente') l.pacienteEm = Date.now(); if(l.stage==='remarcar' || l.stage==='faltou') l.confirmadoPara = null; persist(); rerender(); }));
