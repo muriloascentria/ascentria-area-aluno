@@ -1979,6 +1979,7 @@
   .crm-tb-preco input{width:72px;flex-shrink:0;min-width:0;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--bg-card,transparent);color:var(--text);font:inherit;font-size:13px;padding:0 8px;text-align:right;}
   @media (max-width:640px){ .crm-tb4{grid-template-columns:repeat(2,minmax(0,1fr));} .crm-tb{flex-direction:row-reverse;} .crm-tb-preco{flex-direction:row;} }
   .crm-card-novo{color:var(--text-mute);font-style:italic;}
+  .crm-card-tag{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);font-size:11px;font-weight:700;color:var(--text-mute);}
   .crm-msgs-btn{width:100%;height:30px;margin-top:6px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;}
 
   .crm-card-msgs{display:flex;flex-direction:column;gap:8px;margin-top:8px;cursor:auto;}
@@ -5410,6 +5411,7 @@ const CRM_STAGES = [
   {key:'d4',label:'Dia 4'},{key:'d5',label:'Dia 5'},
   {key:'hoje',label:'Consulta hoje'},{key:'agendado',label:'Consulta agendada'},{key:'remarcar',label:'Remarcar'},
   {key:'faltou',label:'Faltou'},{key:'paciente',label:'Virou paciente'},
+  {key:'retorno',label:'Retorno'},{key:'protocolo',label:'Em protocolo'},
 ];
 const CRM_MOTIVOS = [
   {k:'cadencia',rot:'Não respondeu a cadência'},{k:'desinteresse',rot:'Sem interesse'},
@@ -5677,6 +5679,8 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     else if(col==='faltou'){ agora = CRM_FALTOU.pecas; dica = CRM_FALTOU.dica; }
     else if(col==='proposta'){ agora = CRM_PROPOSTA.pecas; dica = CRM_PROPOSTA.dica; }
     else if(col==='paciente') dica = 'Siga a Jornada do Usuário no Painel do Método: registro, pagamento, orientações e retorno.';
+    else if(col==='retorno') dica = 'Agende a consulta de retorno e coloque a data e a hora acima.';
+    else if(col==='protocolo') dica = 'Escolha acima em qual protocolo o paciente está.';
     const lista = (crmFluxoDe(lead)==='reativacao' && lead.stage==='novo' ? CRM_RESPOSTAS_REAT : []).concat(CRM_RESPOSTAS);
     const wa = crmWaLink(lead.whatsapp, '').replace(/\?text=$/, '');
     const usaData = ['agendado','hoje','remarcar','faltou','paciente'].includes(col);
@@ -5699,6 +5703,8 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
           <div><label class="ps-label">&nbsp;</label>${wa ? `<a class="crmlm-wa" href="${escapeAttr(wa)}" target="_blank" rel="noopener">${icon('send','tiny')} Abrir conversa no WhatsApp</a>` : `<span class="crmlm-wa off">${icon('send','tiny')} Coloque o WhatsApp</span>`}</div>
         </div>
         ${usaData ? `<label class="ps-label">Data e hora da consulta</label><input class="ps-input" id="lm-data" type="datetime-local" value="${escapeAttr(lead.consultaEm||'')}">` : ''}
+        ${col==='retorno' ? `<label class="ps-label">Data e hora do retorno</label><input class="ps-input" id="lm-retorno" type="datetime-local" value="${escapeAttr(lead.retornoEm||'')}">` : ''}
+        ${col==='protocolo' ? `<label class="ps-label">Protocolo</label><select class="ps-input" id="lm-protocolo"><option value="">Escolha o protocolo</option>${Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}" ${String(lead.protocolo)===String(n)?'selected':''}>Protocolo ${n}</option>`).join('')}</select>` : ''}
       </div>
       ${agora.length ? `<div class="crmlm-sec">${agora.length>1 ? 'Mensagens desta etapa' : 'Mensagem desta etapa'}</div>${agora.map((pc,i)=>linha(col+':'+lead.stage+':'+i, pc.rot || (agora.length>1 ? 'Mensagem '+(i+1) : 'Mensagem'), pc.msg)).join('')}` : ''}
       ${dica ? `<p class="crmh-dica">${escapeHtml(dica)}</p>` : ''}
@@ -5707,6 +5713,8 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
       ${CRM_CADENCIA.includes(lead.stage) ? `<button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp crmlm-agendou" data-lm-agendou="1">${icon('calendar','tiny')} Agendou? Clique aqui</button>` : ''}
       ${proxDia || (lead.stage==='d5' && col!=='conversa') ? `<button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp" data-lm-avancar="1">Não respondeu? Clique aqui</button>` : ''}
       ${['agendado','proposta'].includes(lead.stage) ? `<div class="crmlm-fr"><button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp" data-lm-mover="faltou">O paciente faltou</button><button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp" data-lm-mover="remarcar">Precisou remarcar</button></div>` : ''}
+      ${lead.stage==='paciente' ? `<button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp crmlm-agendou" data-lm-mover="retorno" data-lm-foco="lm-retorno">${icon('calendar','tiny')} Agendar retorno? Clique aqui</button>` : ''}
+      ${lead.stage==='retorno' ? `<button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp crmlm-agendou" data-lm-mover="protocolo" data-lm-foco="lm-protocolo">Entrou em protocolo? Clique aqui</button>` : ''}
     </div>`;
     if(editando){ const ta = ov.querySelector('#lm-ed'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
   };
@@ -5725,7 +5733,8 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     if(b.dataset.lmEnviada){ lead.enviadas = lead.enviadas || {}; const k = b.dataset.lmEnviada; if(lead.enviadas[k]) delete lead.enviadas[k]; else lead.enviadas[k] = Date.now(); persist(); render(); return; }
     if(b.dataset.lmTipo){ lead.tipo = b.dataset.lmTipo; persist(); render(); return; }
     if(b.dataset.lmAgendou){ crmMoverPara(lead, 'agendado'); lead.consultaEm = lead.consultaEm || ''; lead.confirmadoPara = null; persist(); if(aoFechar) aoFechar(); render(); const dt = ov.querySelector('#lm-data'); if(dt){ dt.scrollIntoView({block:'center'}); dt.focus(); } return; }
-    if(b.dataset.lmMover){ crmMoverPara(lead, b.dataset.lmMover); lead.confirmadoPara = null; persist(); if(aoFechar) aoFechar(); render(); ov.scrollTop = 0; return; }
+    if(b.dataset.lmMover){ crmMoverPara(lead, b.dataset.lmMover); lead.confirmadoPara = null; persist(); if(aoFechar) aoFechar(); render();
+      const fo = b.dataset.lmFoco && ov.querySelector('#'+b.dataset.lmFoco); if(fo){ fo.scrollIntoView({block:'center'}); fo.focus(); } else ov.scrollTop = 0; return; }
     if(b.dataset.lmAvancar){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {}; lead.enviadoEm = Date.now();
       if(lead.stage==='d5'){ lead.discarded = true; lead.fimPendente = false; lead.motivo = 'cadencia'; persist(); fechar(); return; }
       lead.conversa = false; const i = CRM_ORDEM.indexOf(lead.stage); lead.stage = CRM_ORDEM[Math.min(i+1,5)] || 'd1'; lead.proxEm = f.horas ? Date.now() + f.horas*3600000 : crmAmanha();
@@ -5738,6 +5747,8 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
   ov.addEventListener('change', e=>{ const t = e.target;
     if(t.id==='lm-meio'){ lead.meio = t.value; persist(); }
     else if(t.id==='lm-etapa'){ crmMoverPara(lead, t.value); persist(); render(); }
+    else if(t.id==='lm-retorno'){ lead.retornoEm = t.value; persist(); }
+    else if(t.id==='lm-protocolo'){ lead.protocolo = t.value; persist(); if(aoFechar) aoFechar(); }
     else if(t.id==='lm-data'){ lead.consultaEm = t.value; lead.confirmadoPara = null; if(t.value && !['agendado','remarcar','faltou','paciente'].includes(lead.stage)) crmMoverPara(lead,'agendado'); else if(t.value && (lead.stage==='remarcar' || lead.stage==='faltou')) lead.stage = 'agendado'; persist(); render(); }
     else if(t.id==='lm-fone' || t.id==='lm-nome'){ render(); }
   });
@@ -5758,7 +5769,7 @@ function crmHojeHtml(section, val){
   const remarcar = ativos.filter(l=>l.stage==='remarcar' || l.stage==='faltou');
   const proposta = ativos.filter(l=>l.stage==='proposta');
   const agendados = ativos.filter(l=>l.stage==='agendado' && crmDataDe(l) && !crmConsultaHoje(l) && !confirmar.includes(l)).sort((a,b)=>crmDataDe(a)-crmDataDe(b));
-  const pacientes = ativos.filter(l=>l.stage==='paciente');
+  const pacientes = ativos.filter(l=>['paciente','retorno','protocolo'].includes(l.stage));
   const seta = '<svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const origem = l=>crmFluxoDe(l)==='reativacao' ? 'Você procurou' : 'Procurou você';
   const cab = lead=>`<div class="crmh-cab"><div class="crmh-cab-txt"><strong>${escapeHtml(lead.nome)}</strong><small>${CRM_CADENCIA.includes(lead.stage) ? crmDiaRot(lead.stage) + ' · ' + origem(lead) + (crmAtrasado(lead) ? ' · <span class="crmh-atraso">atrasado</span>' : '') : crmDiaRot(crmColuna(lead)) + (crmDataDe(lead) && ['agendado','hoje'].includes(crmColuna(lead)) ? ' · ' + crmDataTxt(lead) : '')}</small></div>${CRM_CADENCIA.includes(lead.stage) ? crmPontos(lead) : ''}</div>`;
@@ -13129,7 +13140,7 @@ function computeCrmStats(sid){
     const d = new Date(l.createdAt);
     return d.getFullYear()===y && d.getMonth()===m;
   });
-  const agendadosMes = leadsMes.filter(l=>l.agendouEm || ['agendado','remarcar','faltou','paciente'].includes(l.stage));
+  const agendadosMes = leadsMes.filter(l=>l.agendouEm || ['agendado','remarcar','faltou','paciente','retorno','protocolo'].includes(l.stage));
   return {
     leadsMesCount: leadsMes.length,
     conversaoPct: leadsMes.length? Math.round((agendadosMes.length/leadsMes.length)*100) : null,
@@ -13580,6 +13591,7 @@ function renderSectionHTML(section, data){
       </select>
       <input class="ps-input crm-card-input" type="tel" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="whatsapp" value="${escapeAttr(lead.whatsapp||'')}" placeholder="WhatsApp">
       ${['agendado','remarcar','faltou','paciente'].includes(lead.stage) ? `<label class="ps-label" style="margin:4px 0 0">Data e hora da consulta</label><input class="ps-input crm-card-input" type="datetime-local" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="consultaEm" value="${escapeAttr(lead.consultaEm||'')}">` : ''}` : ''}
+      ${lead.stage==='protocolo' && lead.protocolo ? `<span class="crm-card-tag">Protocolo ${escapeHtml(String(lead.protocolo))}</span>` : ''}${lead.stage==='retorno' && lead.retornoEm ? `<span class="crm-card-tag">Retorno ${escapeHtml(new Date(lead.retornoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</span>` : ''}
       <button type="button" class="crm-msgs-btn" data-crmabrir="${lead.id}" data-skey="${section.key}">${icon(temNome?'comment':'edit','tiny')} ${temNome ? 'Abrir mensagens' : 'Preencher dados'}</button>
     </div>`;
     };
