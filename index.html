@@ -1978,6 +1978,7 @@
   .crm-tb-preco{cursor:text;justify-content:space-between;}
   .crm-tb-preco input{width:72px;flex-shrink:0;min-width:0;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--bg-card,transparent);color:var(--text);font:inherit;font-size:13px;padding:0 8px;text-align:right;}
   @media (max-width:640px){ .crm-tb4{grid-template-columns:repeat(2,minmax(0,1fr));} .crm-tb{flex-direction:row-reverse;} .crm-tb-preco{flex-direction:row;} }
+  .crm-card-novo{color:var(--text-mute);font-style:italic;}
   .crm-msgs-btn{width:100%;height:30px;margin-top:6px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;}
 
   .crm-card-msgs{display:flex;flex-direction:column;gap:8px;margin-top:8px;cursor:auto;}
@@ -5678,7 +5679,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     const proxDia = CRM_CADENCIA.includes(lead.stage) && col!=='conversa' ? (lead.stage==='d5' ? null : CRM_ORDEM[CRM_ORDEM.indexOf(lead.stage)+1]) : null;
     ov.innerHTML = `<div class="crmlm" role="dialog" aria-label="Lead ${escapeAttr(lead.nome||'')}">
       <div class="crmlm-top">
-        <div class="crmlm-tit"><small>${escapeHtml(crmDiaRot(col))}</small><strong>${escapeHtml(lead.nome||'Lead sem nome')}</strong></div>
+        <div class="crmlm-tit"><small>${escapeHtml(crmDiaRot(col))}</small><strong>${escapeHtml(lead.nome||'Novo lead')}</strong></div>
         <button type="button" class="crmlm-x" data-lm-fechar="1" title="Fechar">${icon('x')}</button>
       </div>
       <div class="crmlm-reg">
@@ -5723,7 +5724,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
       persist(); render(); return; }
   });
   ov.addEventListener('input', e=>{ const t = e.target;
-    if(t.id==='lm-nome'){ lead.nome = t.value; persist(); const h = ov.querySelector('.crmlm-tit strong'); if(h) h.textContent = t.value || 'Lead sem nome'; }
+    if(t.id==='lm-nome'){ lead.nome = t.value; persist(); const h = ov.querySelector('.crmlm-tit strong'); if(h) h.textContent = t.value || 'Novo lead'; }
     else if(t.id==='lm-fone'){ lead.whatsapp = t.value; persist(); }
   });
   ov.addEventListener('change', e=>{ const t = e.target;
@@ -13549,10 +13550,10 @@ function renderSectionHTML(section, data){
          nome (ou no ícone de expandir) ele abre com Tipo, Meio e WhatsApp pra edição — e continua
          aberto até você recolher de novo. Sem nome ainda, força aberto (senão não dá pra digitar). */
       const temNome = (lead.nome||'').trim()!=='';
-      const isExpanded = !!lead.expanded || !temNome;
+      const isExpanded = !!lead.expanded && temNome;
       const nameField = isExpanded
         ? `<input class="ps-input crm-card-name" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="nome" value="${escapeAttr(lead.nome||'')}" placeholder="Nome do lead / @">`
-        : `<span class="crm-card-name-display" data-crmabrir="${lead.id}" data-skey="${section.key}" title="Abrir o lead: registro e mensagens">${escapeHtml(lead.nome)}</span>`;
+        : `<span class="crm-card-name-display ${temNome?'':'crm-card-novo'}" data-crmabrir="${lead.id}" data-skey="${section.key}" title="${temNome ? 'Abrir o lead: registro e mensagens' : 'Clique para preencher os dados do lead'}">${temNome ? escapeHtml(lead.nome) : 'Novo lead'}</span>`;
       const toggleBtn = temNome
         ? `<button type="button" class="crm-toggle-btn" data-crmtoggle="${lead.id}" data-skey="${section.key}" title="${isExpanded?'Recolher':'Expandir'}">${icon(isExpanded?'up':'down','tiny')}</button>`
         : '';
@@ -13573,7 +13574,7 @@ function renderSectionHTML(section, data){
       </select>
       <input class="ps-input crm-card-input" type="tel" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="whatsapp" value="${escapeAttr(lead.whatsapp||'')}" placeholder="WhatsApp">
       ${['agendado','remarcar','faltou','paciente'].includes(lead.stage) ? `<label class="ps-label" style="margin:4px 0 0">Data e hora da consulta</label><input class="ps-input crm-card-input" type="datetime-local" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="consultaEm" value="${escapeAttr(lead.consultaEm||'')}">` : ''}` : ''}
-      ${temNome ? `<button type="button" class="crm-msgs-btn" data-crmabrir="${lead.id}" data-skey="${section.key}">${icon('comment','tiny')} Abrir mensagens</button>` : ''}
+      <button type="button" class="crm-msgs-btn" data-crmabrir="${lead.id}" data-skey="${section.key}">${icon(temNome?'comment':'edit','tiny')} ${temNome ? 'Abrir mensagens' : 'Preencher dados'}</button>
     </div>`;
     };
     const board = `<div class="crm-board">
@@ -13981,7 +13982,7 @@ function bindSectionEvents(sections, data, rerender, saveKey){
       const skey = btn.dataset.skey;
       const section = sections.find(s=>s.key===skey);
       const val = sectionValue(data, section);
-      val.leads.push({ id:'lead'+Date.now()+Math.random().toString(36).slice(2,7), nome:'', tipo:'', meio:'', whatsapp:'', stage:'novo', discarded:false, expanded:true, createdAt:Date.now() });
+      val.leads.push({ id:'lead'+Date.now()+Math.random().toString(36).slice(2,7), nome:'', tipo:'', meio:'', whatsapp:'', stage:'novo', discarded:false, expanded:false, createdAt:Date.now(), proxEm:Date.now() });
       persist();
       rerender();
     });
