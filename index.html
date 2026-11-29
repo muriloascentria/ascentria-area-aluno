@@ -1964,8 +1964,17 @@
   .crm-roteiro-item strong{display:block;font-size:11px;color:var(--accent-2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
   .crm-roteiro-item p{font-size:12.5px;color:var(--text-dim);line-height:1.5;margin:0;}
   .crm-board{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;}
-  .crm-msgs-btn{width:100%;height:30px;margin-top:6px;border-radius:8px;border:1px dashed var(--border);background:transparent;color:var(--accent-2,var(--accent));font:inherit;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;}
-  .crm-msgs-btn.on{border-style:solid;border-color:var(--accent);}
+  .crm-tb4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px;}
+  .crm-tb{height:44px;box-sizing:border-box;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;padding:0 8px;cursor:pointer;min-width:0;white-space:normal;line-height:1.15;text-align:center;}
+  .crm-tb > span{min-width:0;}
+  .crm-tb .icon{flex-shrink:0;margin:0;}
+  .crm-tb:disabled{opacity:.45;cursor:default;}
+  .crm-tb-main{border-color:var(--accent);color:var(--accent-2,var(--accent));}
+  .crm-tb-preco{cursor:text;justify-content:space-between;}
+  .crm-tb-preco input{width:72px;flex-shrink:0;min-width:0;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--bg-card,transparent);color:var(--text);font:inherit;font-size:13px;padding:0 8px;text-align:right;}
+  @media (max-width:640px){ .crm-tb4{grid-template-columns:repeat(2,minmax(0,1fr));} .crm-tb{flex-direction:row-reverse;} .crm-tb-preco{flex-direction:row;} }
+  .crm-msgs-btn{width:100%;height:30px;margin-top:6px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;}
+
   .crm-card-msgs{display:flex;flex-direction:column;gap:8px;margin-top:8px;cursor:auto;}
   .crmlm-ov{position:fixed;inset:0;z-index:300;background:rgba(5,5,10,.6);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;}
   .crmlm{width:100%;max-width:560px;background:var(--bg-card,var(--bg-elev));border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.45);}
@@ -1977,19 +1986,29 @@
   .crmlm-reg .ps-label{margin:4px 0 0;}
   .crmlm-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .crmlm-2 > div{min-width:0;display:flex;flex-direction:column;gap:4px;}
-  .crmlm-wa{margin-top:6px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#5fd38a;text-decoration:none;}
+  .crmlm-wa{height:40px;box-sizing:border-box;border-radius:9px;border:1px solid rgba(37,211,102,.45);display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:700;color:#5fd38a;text-decoration:none!important;padding:0 10px;white-space:nowrap;}
+  .crmlm-wa.off{color:var(--text-mute);border-color:var(--border);}
+  .crmlm-3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;}
+  .crmlm-3 > div{min-width:0;display:flex;flex-direction:column;gap:4px;}
+  .crmlm-como{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .crmlm-como .crmh-fx{height:38px;width:100%;}
+  .crmlm-reg .ps-input{height:40px;box-sizing:border-box;}
+  .crmlm-caps{text-transform:uppercase;letter-spacing:.06em;}
+  .crmlm-ed{width:100%;min-height:110px;resize:vertical;font:inherit;font-size:14px;line-height:1.5;}
+  .crmlm-rot em{font-style:normal;color:var(--accent-2,var(--accent));text-transform:none;letter-spacing:0;}
   .crmlm-sec{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-top:8px;}
   .crmlm-msg{border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--bg-elev);}
+  .crmlm-msg + .crmlm-bts{margin-top:-2px;margin-bottom:6px;}
   .crmlm-msg.enviada{border-color:var(--success);}
-  .crmlm-rot{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute);}
+  .crmlm-rot{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute);margin-top:6px;}
   .crmlm-txt{font-size:14px;line-height:1.5;}
   .crmlm-msg.enviada .crmlm-txt{color:var(--text-dim);}
   .crmlm-bts{display:flex;gap:8px;}
   .crmlm-bt{flex:1 1 0;height:36px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--accent-2,var(--accent));font:inherit;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;}
   .crmlm-bt.on, .crmlm-bt.ok{border-color:var(--success);color:var(--success);background:rgba(70,167,88,.1);}
   .crmlm-resp{display:flex;flex-direction:column;gap:6px;}
-  .crmlm-resp-tit{font-size:13.5px;font-weight:700;margin-top:4px;}
-  @media (max-width:640px){ .crmlm-ov{padding:8px;} .crmlm{padding:14px;} .crmlm-2{grid-template-columns:1fr;} }
+  .crmlm-resp-tit{font-size:13.5px;font-weight:700;margin-top:10px;}
+  @media (max-width:640px){ .crmlm-ov{padding:8px;} .crmlm{padding:14px;} .crmlm-3{grid-template-columns:1fr 1fr;} .crmlm-3 > div:first-child{grid-column:1 / -1;} .crmlm-bt{font-size:11.5px;padding:0 4px;} .crmlm-wa{white-space:normal;text-align:center;line-height:1.2;font-size:12px;} }
   .crm-card-msgs .crmh-msg{font-size:12.5px;line-height:1.45;padding:8px 10px;}
   .crm-card-msgs .crmh-acoes{flex-wrap:wrap;gap:6px;margin-top:6px;}
   .crm-card-msgs .crmh-btn{height:32px;font-size:11.5px;flex:1 1 90px;}
@@ -5606,24 +5625,29 @@ function crmMoverPara(lead, alvo){
 function crmLeadAbrir(lead, val, persist, aoFechar){
   let ov = document.getElementById('crmlm-ov'); if(ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'crmlm-ov'; ov.className = 'crmlm-ov'; document.body.appendChild(ov);
-  let textos = [];
+  let textos = [], editando = null;
   const fechar = ()=>{ document.removeEventListener('keydown', esc, true); ov.remove(); if(aoFechar) aoFechar(); };
-  const esc = e=>{ if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); fechar(); } };
+  const esc = e=>{ if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); if(editando){ editando = null; render(); } else fechar(); } };
   document.addEventListener('keydown', esc, true);
-  const linha = (chave, rot, msg)=>{ const t = crmTexto(msg, lead, val.precoConsulta); const i = textos.push(t) - 1; const env = lead.enviadas && lead.enviadas[chave];
-    return `<div class="crmlm-msg ${env?'enviada':''}">
-      ${rot ? `<div class="crmlm-rot">${escapeHtml(rot)}</div>` : ''}
-      <div class="crmlm-txt">${escapeHtml(t).replace(/\n/g,'<br>')}</div>
-      <div class="crmlm-bts"><button type="button" class="crmlm-bt" data-lm-copiar="${i}">${icon('copy','tiny')} Copiar</button><button type="button" class="crmlm-bt ${env?'on':''}" data-lm-enviada="${escapeAttr(chave)}">${icon('check','tiny')} ${env ? 'Enviada' : 'Marcar enviada'}</button></div>
-    </div>`; };
+  const SE_RESP = {duvida:'Se responder nova dúvida', semduvida:'Se responder sem mais dúvidas', pensar:'Se responder vou pensar', caro:'Se responder está caro', agendar:'Se quiser agendar', reat1:'Se responder o oi', reat2:'Se disser que pode falar'};
+  const linha = (chave, rot, msg)=>{
+    const original = crmTexto(msg, lead, val.precoConsulta);
+    const editado = lead.editadas && lead.editadas[chave];
+    const t = editado || original; const i = textos.push(t) - 1; const env = lead.enviadas && lead.enviadas[chave];
+    if(editando===chave) return `${rot ? `<div class="crmlm-rot">${escapeHtml(rot)}</div>` : ''}
+      <div class="crmlm-msg editando"><textarea class="ps-input crmlm-ed" id="lm-ed" rows="5">${escapeHtml(t)}</textarea>
+      <div class="crmlm-bts"><button type="button" class="crmlm-bt on" data-lm-salvar="${escapeAttr(chave)}">${icon('check','tiny')} Salvar</button><button type="button" class="crmlm-bt" data-lm-cancelar="1">Cancelar</button>${editado ? `<button type="button" class="crmlm-bt" data-lm-original="${escapeAttr(chave)}">Voltar ao original</button>` : ''}</div></div>`;
+    return `${rot ? `<div class="crmlm-rot">${escapeHtml(rot)}${editado ? ' <em>· editada</em>' : ''}</div>` : ''}
+      <div class="crmlm-msg ${env?'enviada':''}"><div class="crmlm-txt">${escapeHtml(t).replace(/\n/g,'<br>')}</div></div>
+      <div class="crmlm-bts"><button type="button" class="crmlm-bt" data-lm-copiar="${i}">${icon('copy','tiny')} Copiar</button><button type="button" class="crmlm-bt" data-lm-editar="${escapeAttr(chave)}">${icon('edit','tiny')} Editar</button><button type="button" class="crmlm-bt ${env?'on':''}" data-lm-enviada="${escapeAttr(chave)}">${icon('check','tiny')} ${env ? 'Enviada' : 'Marcar enviada'}</button></div>`; };
   const render = ()=>{
     textos = [];
     const col = crmColuna(lead);
     let agora = [], dica = '', resps = false;
     if(col==='conversa') resps = true;
     else if(CRM_CADENCIA.includes(lead.stage)){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {pecas:[]}; agora = f.pecas; dica = f.dica || ''; resps = true; }
-    else if(col==='hoje'){ agora = [{msg:CRM_CONFIRMACAO.hoje}]; dica = CRM_CONFIRMACAO.dica; }
-    else if(col==='agendado'){ if(crmDataDe(lead)){ agora = [{rot:'Na véspera da consulta', msg:CRM_CONFIRMACAO.amanha}]; dica = CRM_CONFIRMACAO.dica; } else dica = 'Coloque a data e a hora da consulta acima para a confirmação já sair com o horário certo.'; }
+    else if(col==='hoje'){ agora = [{rot:'Confirmação de hoje', msg:CRM_CONFIRMACAO.hoje}]; dica = CRM_CONFIRMACAO.dica; }
+    else if(col==='agendado'){ if(crmDataDe(lead)){ agora = [{rot:'Confirmação na véspera', msg:CRM_CONFIRMACAO.amanha}]; dica = CRM_CONFIRMACAO.dica; } else dica = 'Coloque a data e a hora da consulta acima para a confirmação já sair com o horário certo.'; }
     else if(col==='remarcar'){ agora = CRM_REMARCAR.pecas; dica = CRM_REMARCAR.dica; }
     else if(col==='faltou'){ agora = CRM_FALTOU.pecas; dica = CRM_FALTOU.dica; }
     else if(col==='proposta'){ agora = CRM_PROPOSTA.pecas; dica = CRM_PROPOSTA.dica; }
@@ -5638,24 +5662,25 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
         <button type="button" class="crmlm-x" data-lm-fechar="1" title="Fechar">${icon('x')}</button>
       </div>
       <div class="crmlm-reg">
-        <label class="ps-label">Nome</label><input class="ps-input" id="lm-nome" value="${escapeAttr(lead.nome||'')}">
-        <div class="crmlm-2">
+        <div class="crmlm-3">
+          <div><label class="ps-label">Nome</label><input class="ps-input" id="lm-nome" value="${escapeAttr(lead.nome||'')}"></div>
           <div><label class="ps-label">WhatsApp</label><input class="ps-input" id="lm-fone" type="tel" value="${escapeAttr(lead.whatsapp||'')}" placeholder="(11) 99999-9999"></div>
           <div><label class="ps-label">Por onde chegou</label><select class="ps-input" id="lm-meio"><option value="">Escolha</option>${CRM_MEIOS.map(m=>`<option ${lead.meio===m?'selected':''}>${escapeHtml(m)}</option>`).join('')}</select></div>
         </div>
         <label class="ps-label">Como chegou</label>
-        <div class="crmh-fluxo">${[['Cliente Procurou','Ele me procurou'],['Profissional Procurou','Eu procurei (paciente antigo)']].map(([t,r])=>`<button type="button" class="crmh-fx ${(lead.tipo||'Cliente Procurou')===t?'on':''}" data-lm-tipo="${escapeAttr(t)}">${r}</button>`).join('')}</div>
+        <div class="crmlm-como">${[['Cliente Procurou','Ele me procurou'],['Profissional Procurou','Eu procurei (paciente antigo)']].map(([t,r])=>`<button type="button" class="crmh-fx ${(lead.tipo||'Cliente Procurou')===t?'on':''}" data-lm-tipo="${escapeAttr(t)}">${r}</button>`).join('')}</div>
         <div class="crmlm-2">
           <div><label class="ps-label">Etapa</label><select class="ps-input" id="lm-etapa">${CRM_STAGES.map(st=>`<option value="${st.key}" ${st.key===col?'selected':''}>${escapeHtml(st.label)}</option>`).join('')}</select></div>
-          ${usaData ? `<div><label class="ps-label">Data e hora da consulta</label><input class="ps-input" id="lm-data" type="datetime-local" value="${escapeAttr(lead.consultaEm||'')}"></div>` : '<div></div>'}
+          <div><label class="ps-label">&nbsp;</label>${wa ? `<a class="crmlm-wa" href="${escapeAttr(wa)}" target="_blank" rel="noopener">${icon('send','tiny')} Abrir conversa no WhatsApp</a>` : `<span class="crmlm-wa off">${icon('send','tiny')} Coloque o WhatsApp</span>`}</div>
         </div>
-        ${wa ? `<a class="crmlm-wa" href="${escapeAttr(wa)}" target="_blank" rel="noopener">${icon('send','tiny')} Abrir conversa no WhatsApp</a>` : ''}
+        ${usaData ? `<label class="ps-label">Data e hora da consulta</label><input class="ps-input" id="lm-data" type="datetime-local" value="${escapeAttr(lead.consultaEm||'')}">` : ''}
       </div>
-      ${agora.length ? `<div class="crmlm-sec">${agora.length>1 ? 'Mensagens desta etapa' : 'Mensagem desta etapa'}</div>${agora.map((pc,i)=>linha(col+':'+lead.stage+':'+i, pc.rot || (agora.length>1 ? 'Mensagem '+(i+1) : ''), pc.msg)).join('')}` : ''}
+      ${agora.length ? `<div class="crmlm-sec">${agora.length>1 ? 'Mensagens desta etapa' : 'Mensagem desta etapa'}</div>${agora.map((pc,i)=>linha(col+':'+lead.stage+':'+i, pc.rot || (agora.length>1 ? 'Mensagem '+(i+1) : 'Mensagem'), pc.msg)).join('')}` : ''}
       ${dica ? `<p class="crmh-dica">${escapeHtml(dica)}</p>` : ''}
-      ${proxDia || lead.stage==='d5' ? `<button type="button" class="crmh-main crmh-cheio" data-lm-avancar="1">${icon('check','tiny')} ${proxDia ? 'Já enviei · próxima mensagem no ' + crmDiaRot(proxDia).replace(' de 5','') : 'Já enviei a última mensagem'}</button>` : ''}
-      ${resps ? `<div class="crmlm-sec">Se responder</div>${lista.map(x=>`<div class="crmlm-resp"><div class="crmlm-resp-tit">${escapeHtml(x.rot)}</div>${x.dica ? `<p class="crmh-dica">${escapeHtml(x.dica)}</p>` : ''}${x.pecas.map((pc,i)=>linha('r:'+x.k+':'+i, pc.rot || '', pc.msg)).join('')}</div>`).join('')}` : ''}
+      ${proxDia || lead.stage==='d5' ? `<button type="button" class="crmh-main crmh-cheio crmlm-caps" data-lm-avancar="1">${icon('check','tiny')} ${proxDia ? 'Já enviei · próxima mensagem no ' + crmDiaRot(proxDia).replace(' de 5','') : 'Já enviei a última mensagem'}</button>` : ''}
+      ${resps ? `<div class="crmlm-sec">Se responder</div>${lista.map(x=>`<div class="crmlm-resp"><div class="crmlm-resp-tit">${escapeHtml(SE_RESP[x.k] || ('Se responder ' + x.rot.toLowerCase()))}</div>${x.dica ? `<p class="crmh-dica">${escapeHtml(x.dica)}</p>` : ''}${x.pecas.map((pc,i)=>linha('r:'+x.k+':'+i, pc.rot || '', pc.msg)).join('')}</div>`).join('')}` : ''}
     </div>`;
+    if(editando){ const ta = ov.querySelector('#lm-ed'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
   };
   ov.addEventListener('click', async e=>{
     if(e.target===ov){ fechar(); return; }
@@ -5663,7 +5688,11 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     if(b.dataset.lmFechar){ fechar(); return; }
     if(b.dataset.lmCopiar!=null){ const t = textos[+b.dataset.lmCopiar]; let ok = false;
       try{ await navigator.clipboard.writeText(t); ok = true; }catch(err){ try{ const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); }catch(_){} }
-      const orig = b.innerHTML; b.innerHTML = `${icon('check','tiny')} ${ok ? 'Copiado' : 'Não deu para copiar'}`; b.classList.add('ok'); setTimeout(()=>{ b.innerHTML = orig; b.classList.remove('ok'); }, 1500); return; }
+      const orig = b.innerHTML; b.innerHTML = `${icon('check','tiny')} ${ok ? 'Copiado' : 'Não copiou'}`; b.classList.add('ok'); setTimeout(()=>{ b.innerHTML = orig; b.classList.remove('ok'); }, 1500); return; }
+    if(b.dataset.lmEditar){ editando = b.dataset.lmEditar; render(); return; }
+    if(b.dataset.lmCancelar){ editando = null; render(); return; }
+    if(b.dataset.lmSalvar){ const ta = ov.querySelector('#lm-ed'); lead.editadas = lead.editadas || {}; const v = ta ? ta.value.trim() : ''; if(v) lead.editadas[b.dataset.lmSalvar] = v; else delete lead.editadas[b.dataset.lmSalvar]; editando = null; persist(); render(); return; }
+    if(b.dataset.lmOriginal){ if(lead.editadas) delete lead.editadas[b.dataset.lmOriginal]; editando = null; persist(); render(); return; }
     if(b.dataset.lmEnviada){ lead.enviadas = lead.enviadas || {}; const k = b.dataset.lmEnviada; if(lead.enviadas[k]) delete lead.enviadas[k]; else lead.enviadas[k] = Date.now(); persist(); render(); return; }
     if(b.dataset.lmTipo){ lead.tipo = b.dataset.lmTipo; persist(); render(); return; }
     if(b.dataset.lmAvancar){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {}; lead.enviadoEm = Date.now();
@@ -5679,7 +5708,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     if(t.id==='lm-meio'){ lead.meio = t.value; persist(); }
     else if(t.id==='lm-etapa'){ crmMoverPara(lead, t.value); persist(); render(); }
     else if(t.id==='lm-data'){ lead.consultaEm = t.value; lead.confirmadoPara = null; if(t.value && !['agendado','remarcar','faltou','paciente'].includes(lead.stage)) crmMoverPara(lead,'agendado'); else if(t.value && (lead.stage==='remarcar' || lead.stage==='faltou')) lead.stage = 'agendado'; persist(); render(); }
-    else if(t.id==='lm-fone'){ render(); }
+    else if(t.id==='lm-fone' || t.id==='lm-nome'){ render(); }
   });
   render();
   const n = ov.querySelector('#lm-nome'); if(n && !(lead.nome||'').trim()) n.focus();
@@ -13555,7 +13584,7 @@ function renderSectionHTML(section, data){
     const anyExpanded = filledLeads.some(l=>l.expanded);
     const modoCrm = val.modo || (ehCel() ? 'hoje' : 'funil');
     const nHoje = activeLeads.filter(l=>(l.nome||'').trim() && ((CRM_CADENCIA.includes(l.stage) && !l.conversa && crmVencido(l)) || crmConsultaHoje(l) || (crmConsultaAmanha(l) && l.confirmadoPara!==l.consultaEm) || ['remarcar','faltou','proposta'].includes(l.stage) || (l.stage==='agendado' && !crmDataDe(l)))).length;
-    const abasCrm = `<div class="crmh-abas"><button type="button" class="crmh-aba ${modoCrm==='hoje'?'on':''}" data-crmh-modo="hoje" data-skey="${section.key}">Hoje${nHoje ? ` <span>${nHoje}</span>` : ''}</button><button type="button" class="crmh-aba ${modoCrm==='funil'?'on':''}" data-crmh-modo="funil" data-skey="${section.key}">Funil completo</button></div>`;
+    const abasCrm = `<div class="crmh-abas"><button type="button" class="crmh-aba ${modoCrm==='funil'?'on':''}" data-crmh-modo="funil" data-skey="${section.key}">Funil completo</button><button type="button" class="crmh-aba ${modoCrm==='hoje'?'on':''}" data-crmh-modo="hoje" data-skey="${section.key}">Hoje${nHoje ? ` <span>${nHoje}</span>` : ''}</button></div>`;
     if(modoCrm==='hoje') return `<div class="ps-section">
       <h4 class="ps-h">${section.label}</h4>
       ${abasCrm}
@@ -13564,14 +13593,11 @@ function renderSectionHTML(section, data){
     return `<div class="ps-section">
       <h4 class="ps-h">${section.label}</h4>
       ${abasCrm}
-      <div class="crm-toolbar">
-        <button type="button" class="btn-mini ps-add" data-crmadd="1" data-skey="${section.key}">${icon('plus','ps-plus')} Novo Lead</button>
-        ${filledLeads.length? `<button type="button" class="btn-outline" data-crmcollapseall="1" data-skey="${section.key}">${icon(anyExpanded?'up':'down','tiny')} ${anyExpanded?'Ver só nomes':'Ver detalhes de todos'}</button>` : ''}
-        <div class="crm-preco-wrap">
-          <label class="ps-label">Valor da consulta</label>
-          <input type="number" step="0.01" min="0" class="ps-input pr-recalc crm-preco-input" data-fkind="crm-preco" data-skey="${section.key}" value="${val.precoConsulta!=null && val.precoConsulta!==''? escapeAttr(val.precoConsulta) : ''}" placeholder="${simboloAluno()}">
-        </div>
-        <button type="button" class="btn-outline" data-crmdiscview="1" data-skey="${section.key}">${icon('folder','tiny')} ${val.showDiscarded?'Ver quadro':`Ver perdidos (${discardedLeads.length})`}</button>
+      <div class="crm-tb4">
+        <button type="button" class="crm-tb crm-tb-main" data-crmadd="1" data-skey="${section.key}">${icon('plus','tiny')}<span>Novo lead</span></button>
+        <button type="button" class="crm-tb" data-crmcollapseall="1" data-skey="${section.key}" ${filledLeads.length?'':'disabled'}>${icon(anyExpanded?'up':'down','tiny')}<span>${anyExpanded?'Ver só nomes':'Ver detalhes de todos'}</span></button>
+        <label class="crm-tb crm-tb-preco"><span>Valor da consulta</span><input type="number" step="0.01" min="0" class="pr-recalc crm-preco-input" data-fkind="crm-preco" data-skey="${section.key}" value="${val.precoConsulta!=null && val.precoConsulta!==''? escapeAttr(val.precoConsulta) : ''}" placeholder="${simboloAluno()}"></label>
+        <button type="button" class="crm-tb" data-crmdiscview="1" data-skey="${section.key}">${icon('folder','tiny')}<span>${val.showDiscarded?'Ver quadro':`Ver perdidos (${discardedLeads.length})`}</span></button>
       </div>
       ${false? `<div class="crm-roteiro">
         <div class="topic-note">${crmRoteiroNoteText(roteiroLead)}</div>
