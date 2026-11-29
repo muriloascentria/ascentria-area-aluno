@@ -5911,23 +5911,13 @@ function crmHojeHtml(section, val){
     </div>` : `<button type="button" class="crmh-novo-btn" data-crmh-form="1" data-skey="${skey}">${icon('plus','tiny')} Novo lead</button>`;
   return `
     <div class="crmh">
-      <details class="ep-nota-det crmh-det crmh-como"><summary><span>Como funciona</span>${seta}</summary>
-        <ol class="crmh-como-lista"><li><b>Cadastre o lead</b> em "Novo lead", com o nome e, se tiver, o WhatsApp.</li><li><b>Todo dia</b>, veja quem está em "Para enviar hoje". A mensagem já vem pronta: copie (ou abra no WhatsApp) e envie.</li><li><b>Toque em "Já enviei".</b> O lead some da lista e volta sozinho no dia seguinte com a próxima mensagem.</li><li><b>Se o lead responder</b>, toque em "O lead respondeu", escolha o que ele disse e copie a resposta pronta.</li><li><b>Quando agendar</b>, coloque a data e a hora. Na véspera o app traz a mensagem de confirmação, e no dia você marca se a pessoa compareceu, faltou ou pediu para remarcar.</li></ol>
-      </details>
-      ${form}
-      ${sec('Para enviar hoje', enviar.length + fim.length, (fim.map(cardFim).join('') + enviar.map(cardEnviar).join('')) || '<p class="crmh-vazio">Nenhuma mensagem para enviar agora. Volte amanhã ou cadastre um novo lead.</p>')}
+      ${!(enviar.length+fim.length+conversa.length+hojeC.length+confirmar.length+semData.length+remarcar.length) ? '<p class="crmh-vazio">Nada pendente agora. Quando chegar a hora do próximo passo de algum lead, ele aparece aqui.</p>' : ''}
+      ${enviar.length + fim.length ? sec('Para enviar agora', enviar.length + fim.length, fim.map(cardFim).join('') + enviar.map(cardEnviar).join('')) : ''}
       ${conversa.length ? sec('Responderam', conversa.length, conversa.map(cardConversa).join(''), 'Continue a conversa com a resposta pronta.') : ''}
       ${hojeC.length ? sec('Consultas de hoje', hojeC.length, hojeC.map(cardHoje).join('')) : ''}
       ${confirmar.length ? sec('Confirmar para amanhã', confirmar.length, confirmar.map(l=>cardConfirmar(l,'amanha')).join(''), 'Mensagem de Confirmação do Método Essência.') : ''}
       ${semData.length ? sec('Agendaram, falta a data', semData.length, semData.map(cardSemData).join('')) : ''}
       ${remarcar.length ? sec('Remarcar', remarcar.length, remarcar.map(cardRemarcar).join(''), 'Não deixe o paciente sem uma nova data.') : ''}
-      ${depois.length ? `<details class="ep-nota-det crmh-det"><summary><span>Próximas mensagens (${depois.length})</span>${seta}</summary>${depois.sort((a,b)=>(a.proxEm||0)-(b.proxEm||0)).map(l=>`<div class="crmh-linha"><span>${escapeHtml(l.nome)}</span><small>${crmDiaRot(l.stage)} · ${crmQuando(l.proxEm)}</small></div>`).join('')}</details>` : ''}
-      ${agendados.length ? `<details class="ep-nota-det crmh-det"><summary><span>Consultas agendadas (${agendados.length})</span>${seta}</summary>${agendados.map(l=>`<div class="crmh-linha"><span>${escapeHtml(l.nome)}</span><small>${crmDataTxt(l)}${l.confirmadoPara===l.consultaEm ? ' · confirmada' : ''}</small></div>`).join('')}</details>` : ''}
-      ${pacientes.length ? `<details class="ep-nota-det crmh-det"><summary><span>Viraram pacientes (${pacientes.length})</span>${seta}</summary>${pacientes.map(l=>`<div class="crmh-linha"><span>${escapeHtml(l.nome)}</span><small>${l.pacienteEm ? new Date(l.pacienteEm).toLocaleDateString('pt-BR') : 'paciente'}</small></div>`).join('')}</details>` : ''}
-      <div class="crm-preco-wrap crmh-preco">
-        <label class="ps-label">Valor da sua consulta (entra nas mensagens)</label>
-        <input type="number" step="0.01" min="0" class="ps-input pr-recalc crm-preco-input" data-fkind="crm-preco" data-skey="${skey}" value="${preco!=null && preco!==''? escapeAttr(preco) : ''}" placeholder="${simboloAluno()}">
-      </div>
     </div>`;
 }
 /* Compartilhadas entre o render normal do roteiro e a atualização "leve" (refreshCrmRoteiroPanel) que
