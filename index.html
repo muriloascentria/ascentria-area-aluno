@@ -1639,6 +1639,13 @@
   .ps-swatch{display:flex;align-items:center;gap:6px;}
   .ps-swatch-dot{width:20px;height:20px;border-radius:6px;border:1px solid var(--border);flex-shrink:0;}
   .ps-swatch .ps-input{width:88px;}
+  .ps-sw-qtd{max-width:none;width:100%;margin-bottom:12px;}
+  .ps-swatches.ps-sw-grid{display:grid;grid-template-columns:repeat(var(--sw-n),minmax(0,1fr));gap:10px;width:100%;}
+  .ps-sw-grid .ps-swatch{min-width:0;}
+  .ps-sw-grid .ps-swatch{gap:6px;}
+  .ps-sw-grid .ps-swatch .ps-input{width:100%;min-width:0;flex:1 1 auto;padding-left:8px!important;padding-right:6px!important;font-size:13px;letter-spacing:0;}
+  @media (max-width:640px){ .ps-swatches.ps-sw-grid{grid-template-columns:repeat(min(var(--sw-n),3),minmax(0,1fr));} }
+  .painel-topic .modal-actions{margin-top:28px;}
   .ps-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:480px;}
   .ps-table th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--text-mute);padding:6px 8px;white-space:nowrap;}
   .ps-table td{padding:4px 6px;}
@@ -13395,11 +13402,22 @@ function renderSectionHTML(section, data){
     </div>`;
   }
   if(section.type==='swatches'){
-    const swVazio = val.some(v=>!String(v||'').trim());
+    /* Paleta de Cores (29/11/2026): primeiro escolhe quantas cores (1 a 6) no menu; os espaços abrem na
+       linha de baixo, dividindo a linha inteira, qualquer que seja a quantidade. */
+    const nEsc = data[section.key+'__n'];
+    const algum = val.some(v=>String(v||'').trim());
+    const n = nEsc ? Math.min(6, Math.max(1, +nEsc)) : (algum ? Math.min(6, val.length) : 0);
+    const lista = n ? val.slice(0, n) : [];
+    const swVazio = lista.some(v=>!String(v||'').trim());
     return `<div class="ps-section">
       <div class="ps-label-row"><h4 class="ps-h">${section.label}</h4>${swVazio ? `<button type="button" class="ps-nao-tenho" data-nao-tenho-sw="${section.key}" title="Marca como Não se aplica as cores que ficaram vazias">Cores vazias: não se aplica</button>` : ''}</div>
-      <div class="ps-swatches">
-        ${val.map((v,i)=>{
+      <label class="ps-label">Quantidade de cores</label>
+      <select class="ps-input ps-sw-qtd" data-sw-qtd="${section.key}">
+        <option value="" ${n?'':'selected'} disabled>Selecione de 1 a 6 cores</option>
+        ${[1,2,3,4,5,6].map(k=>`<option value="${k}" ${k===n?'selected':''}>${k} ${k===1?'cor':'cores'}</option>`).join('')}
+      </select>
+      ${n ? `<div class="ps-swatches ps-sw-grid" style="--sw-n:${n}">
+        ${lista.map((v,i)=>{
           const na = psEhNA(v);
           const hex = /^#([0-9a-f]{3}){1,2}$/i.test(v)? v : '#1c1e19';
           return `<div class="ps-swatch">
@@ -13407,7 +13425,7 @@ function renderSectionHTML(section, data){
             <input class="ps-input" data-fkind="swatches" data-skey="${section.key}" data-idx="${i}" value="${escapeAttr(v)}" placeholder="#xxxxxx">
           </div>`;
         }).join('')}
-      </div>
+      </div>` : ''}
     </div>`;
   }
   if(section.type==='table'){
@@ -13737,6 +13755,12 @@ function renderSectionHTML(section, data){
 function bindSectionEvents(sections, data, rerender, saveKey){
   const modalEl = document.getElementById('modal');
   const persist = ()=>{ if(saveKey) syncPanelData(saveKey.sid, saveKey.topicId, data); };
+  modalEl.querySelectorAll('[data-sw-qtd]').forEach(sel=>sel.addEventListener('change', ()=>{
+    const skey = sel.dataset.swQtd, section = sections.find(x=>x.key===skey); if(!section) return;
+    const n = Math.min(6, Math.max(1, +sel.value || 1)); const arr = sectionValue(data, section);
+    while(arr.length < n) arr.push(''); arr.length = n; data[skey+'__n'] = n;
+    persist(); rerender();
+  }));
   modalEl.querySelectorAll('[data-nao-tenho]').forEach(b=>b.addEventListener('click', ()=>{
     const [skey, fkey] = b.dataset.naoTenho.split('|');
     const section = sections.find(x=>x.key===skey); if(!section) return;
