@@ -5789,7 +5789,7 @@ function crmHojeHtml(section, val){
       <div class="crmh-passo"><span>1</span> ${f.pecas.length>1 ? 'Copie e envie estas mensagens' : 'Copie e envie esta mensagem'}</div>
       ${crmPecasHtml(f.pecas, lead, preco, skey)}
       ${f.dica ? `<p class="crmh-dica">${escapeHtml(f.dica)}</p>` : ''}
-      ${(f.avisos||[]).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')}
+      ${(f.avisos||['Aguarde a resposta para seguir.']).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')}
       <div class="crmh-passo"><span>2</span> Depois de enviar, toque aqui</div>
       <button type="button" class="crmh-main crmh-cheio" data-crmh-enviei="${lead.id}" data-skey="${skey}">${icon('check','tiny')} Já enviei</button>
       <button type="button" class="crmh-link" data-crmh-respondeu="${lead.id}" data-skey="${skey}">O lead respondeu? Toque aqui</button>
