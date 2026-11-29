@@ -5327,10 +5327,34 @@ const PAYMENT_TYPES = ['Pix','Dinheiro','Cartão de Crédito','Cartão de Débit
 /* CRM de Leads (Vendas & Diagnósticos) — etapas do funil de nutrição por dia sem resposta, igual à
    planilha de origem (Novo Lead → D1..D5 → Agendado). "Descartado" não é uma coluna do quadro: é uma
    flag por lead que só aparece na visão "Descartados" (arquivado, nunca excluído de verdade). */
+/* 29/11/2026: mesma estrutura do funil de Mentoria do eCRM (Recebidos, Dia 1-5, Responsivo, Reunião hoje,
+   Reunião agendada, Remarcar, Não compareceu, Perdido apresentado, Fechou), com os nomes da clínica do aluno
+   e as mensagens do Método Essência. "Em conversa" e "Consulta hoje" são colunas calculadas (crmColuna):
+   a primeira vem da flag conversa, a segunda da data da consulta. Os perdidos continuam como flag
+   discarded, agora com motivo (CRM_MOTIVOS). */
 const CRM_STAGES = [
-  {key:'novo',label:'Novo Lead'},{key:'d1',label:'D1'},{key:'d2',label:'D2'},{key:'d3',label:'D3'},
-  {key:'d4',label:'D4'},{key:'d5',label:'D5'},{key:'agendado',label:'Agendado'},
+  {key:'novo',label:'Novo lead'},{key:'d1',label:'Dia 1'},{key:'d2',label:'Dia 2'},{key:'d3',label:'Dia 3'},
+  {key:'d4',label:'Dia 4'},{key:'d5',label:'Dia 5'},{key:'conversa',label:'Em conversa'},
+  {key:'hoje',label:'Consulta hoje'},{key:'agendado',label:'Consulta agendada'},{key:'remarcar',label:'Remarcar'},
+  {key:'faltou',label:'Faltou'},{key:'proposta',label:'Proposta sem fechar'},{key:'paciente',label:'Virou paciente'},
 ];
+const CRM_MOTIVOS = [
+  {k:'cadencia',rot:'Não respondeu a cadência'},{k:'desinteresse',rot:'Sem interesse'},
+  {k:'desqualificado',rot:'Fora do perfil'},{k:'cancelou',rot:'Agendou/comprou e cancelou'},{k:'outro',rot:'Outro motivo'},
+];
+const CRM_CADENCIA = ['novo','d1','d2','d3','d4','d5'];
+function crmDataDe(l){ if(!l || !l.consultaEm) return null; const d = new Date(l.consultaEm); return isNaN(d) ? null : d; }
+function crmMesmoDia(a, b){ return a && b && a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function crmConsultaHoje(l){ return l.stage==='agendado' && crmMesmoDia(crmDataDe(l), new Date()); }
+function crmConsultaAmanha(l){ const a = new Date(); a.setDate(a.getDate()+1); return l.stage==='agendado' && crmMesmoDia(crmDataDe(l), a); }
+function crmColuna(l){
+  if(l.conversa && CRM_CADENCIA.includes(l.stage)) return 'conversa';
+  if(crmConsultaHoje(l)) return 'hoje';
+  return CRM_STAGES.some(st=>st.key===l.stage) ? l.stage : 'novo';
+}
+function crmHoraTxt(l){ const d = crmDataDe(l); return d ? `${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}` : ''; }
+function crmDataTxt(l){ const d = crmDataDe(l); if(!d) return 'sem data'; const hj = new Date(); const am = new Date(); am.setDate(am.getDate()+1);
+  return (crmMesmoDia(d,hj) ? 'hoje' : crmMesmoDia(d,am) ? 'amanhã' : d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})) + ' às ' + crmHoraTxt(l); }
 const CRM_TIPOS = ['Cliente Procurou','Profissional Procurou'];
 const CRM_MEIOS = ['Instagram','WhatsApp','TikTok','Site','Google','Outro'];
 /* Blocos de resposta da planilha que se repetem, idênticos, em TODAS as colunas D1 a D5 (e nos dois
@@ -5437,9 +5461,44 @@ const CRM_RESPOSTAS_REAT = [
   {k:'reat1', rot:'Respondeu o oi', pecas:[{msg:'Oi, [nome]. Tudo bem? Aqui é o Enf. [seu nome]. Estava revendo alguns acompanhamentos e lembrei de você. Posso falar com você rapidinho?'}]},
   {k:'reat2', rot:'Disse que pode falar', pecas:[{msg:'Estava estudando seu prontuário e queria saber como você está hoje em relação a [queixa/objetivo]. Gostaria de fazer uma conversa de aproximadamente 30 minutos com você. Podemos agendar?'}]},
 ];
+/* Mensagens das etapas depois do agendamento, da Mensagem de Confirmação do Método Essência (materiais do
+   módulo). As de "Faltou" são adaptadas dela, com a mesma lógica: assumir que o acompanhamento continua. */
+const CRM_CONFIRMACAO = {
+  amanha: 'Olá, [nome]. Tudo bem?\n\nPassando para confirmar nossa consulta de amanhã, às [hora].\n\nReservei esse horário especialmente para você e já está tudo organizado para darmos continuidade ao seu acompanhamento.\n\nEstá tudo certo para você amanhã?',
+  hoje: 'Olá, [nome]. Tudo bem?\n\nPassando para confirmar nossa consulta de hoje, às [hora].\n\nReservei esse horário especialmente para você e já está tudo organizado para darmos continuidade ao seu acompanhamento.\n\nEstá tudo certo para você hoje?',
+  dica: 'Se o paciente pedir para remarcar, não responda "claro, qual dia você prefere?". Toque em "Pediu para remarcar" e use as respostas prontas, que já oferecem horários concretos.',
+};
+const CRM_REMARCAR = { dica:'Princípios do Método: não reabrir a decisão, tratar a consulta como parte de um acompanhamento e nunca terminar uma remarcação sem uma nova data definida.', pecas:[
+  {rot:'Ofereça duas opções', msg:'Sem problema. Vamos reorganizar para não interrompermos seu acompanhamento.\n\nTenho disponibilidade em [dia], às [horário], ou [dia], às [horário].\n\nQual desses dois horários funciona melhor para você?'},
+  {rot:'Se nenhum servir', msg:'Entendi. Me diga se para você costuma funcionar melhor pela manhã, tarde ou noite que verifico a próxima possibilidade.'},
+  {rot:'Se quiser remarcar sem definir a data', msg:'Tudo bem. Só não gostaria de deixar seu acompanhamento sem uma próxima data definida. Posso verificar duas opções para você e já deixamos reservado?'},
+  {rot:'Se adiar repetidamente', msg:'Entendo. Só quero te sinalizar uma coisa importante: quando espaçamos demais os encontros, perdemos parte da continuidade do acompanhamento e isso pode interferir no que estamos construindo. Vamos tentar encontrar uma data que você realmente consiga manter?'},
+]};
+const CRM_FALTOU = { dica:'Adaptado da Mensagem de Confirmação do Método: não cobre a falta, assuma que o acompanhamento continua e já ofereça a nova data.', pecas:[
+  {rot:'No mesmo dia', msg:'Oi, [nome]. Senti sua falta na nossa consulta de hoje. Está tudo bem com você?'},
+  {rot:'Quando responder', msg:'Que bom que está tudo bem. Vamos reorganizar para não interrompermos seu acompanhamento.\n\nTenho disponibilidade em [dia], às [horário], ou [dia], às [horário].\n\nQual desses dois horários funciona melhor para você?'},
+  {rot:'Se adiar', msg:'Entendo. Só quero te sinalizar uma coisa importante: quando espaçamos demais os encontros, perdemos parte da continuidade do acompanhamento e isso pode interferir no que estamos construindo. Vamos tentar encontrar uma data que você realmente consiga manter?'},
+]};
+const CRM_PROPOSTA = { dica:'O lead recebeu o valor e não fechou. Retome com as respostas de objeção do Método.', pecas:[
+  {rot:'Se disse "vou pensar"', msg:'Claro, sem problema. Só para eu conseguir te orientar melhor: o que você gostaria de avaliar antes de decidir? O investimento ou se ele realmente é indicado para o seu caso?'},
+  {rot:'Depois que ele responder a objeção', msg:'Entendi. [Responder especificamente à objeção.] Nesse caso, acredito que vale fazermos a primeira avaliação para entender com mais segurança o seu caso. Tenho [horário 1] ou [horário 2]. Qual fica melhor para você?'},
+  {rot:'Se disse que está caro', msg:'Entendo, organizar o financeiro é muito importante. Mas deixa eu entender uma coisa, o financeiro é o único impedimento?'},
+  {rot:'Se responder sim', msg:'Se eu te ajudar a encontrar uma forma de encaixar o investimento na sua capacidade de pagamento, ficaria bom?'},
+  {rot:'Se responder sim de novo', msg:'Certo, qual seria um valor de parcela que você conseguiria se comprometer sem gerar ansiedade?'},
+]};
+const crmPecasRoteiro = (bloco, titulo)=>[{titulo:'Como conduzir', texto:bloco.dica}].concat(bloco.pecas.map(p=>({titulo:(titulo?titulo+' · ':'')+p.rot, texto:'"'+p.msg+'"'})));
+Object.assign(CRM_ROTEIRO, {
+  conversa: [{titulo:'O lead respondeu', texto:'Escolha a resposta pronta conforme o que ele disse. Na aba Hoje, toque em "O lead respondeu".'}, ...CRM_ROTEIRO_RESPOSTAS],
+  hoje: [{titulo:'Confirmação no dia', texto:'"'+CRM_CONFIRMACAO.hoje+'"'}, {titulo:'Se pedir para remarcar', texto:CRM_CONFIRMACAO.dica}],
+  agendado: [{titulo:'Confirmação na véspera', texto:'"'+CRM_CONFIRMACAO.amanha+'"'}, {titulo:'Se pedir para remarcar', texto:CRM_CONFIRMACAO.dica}, {titulo:'Depois da consulta', texto:'Siga a Jornada do Usuário (aba Jornada do Usuário do Painel do Método): registro, pagamento e orientações.'}],
+  remarcar: crmPecasRoteiro(CRM_REMARCAR),
+  faltou: crmPecasRoteiro(CRM_FALTOU),
+  proposta: crmPecasRoteiro(CRM_PROPOSTA),
+  paciente: [{titulo:'Próximo passo', texto:'O lead virou paciente. Siga pela Jornada do Usuário (aba Jornada do Usuário do Painel do Método): registro, pagamento, orientações e retorno.'}],
+});
 const CRM_ORDEM = ['novo','d1','d2','d3','d4','d5'];
 function crmFluxoDe(lead){ return lead && lead.tipo==='Profissional Procurou' ? 'reativacao' : 'procurou'; }
-function crmDiaRot(stage){ return stage==='novo' ? 'Primeiro contato' : stage==='agendado' ? 'Agendado' : `Dia ${stage.slice(1)} de 5`; }
+function crmDiaRot(stage){ if(stage==='novo') return 'Primeiro contato'; if(/^d[1-5]$/.test(stage||'')) return `Dia ${stage.slice(1)} de 5`; const st = CRM_STAGES.find(x=>x.key===stage); return st ? st.label : 'Primeiro contato'; }
 function crmAmanha(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+1); return d.getTime(); }
 function crmVencido(lead){ return !lead.proxEm || lead.proxEm <= Date.now(); }
 function crmAtrasado(lead){ if(!lead.proxEm) return false; const h = new Date(); h.setHours(0,0,0,0); return lead.proxEm < h.getTime(); }
@@ -5448,6 +5507,7 @@ function crmTexto(msg, lead, preco){
   let t = crmApplyPlaceholders(pn ? msg.replace(/\[nome[^\]]*\]/gi, pn) : msg, lead, preco);
   let meu = ''; try{ const st = getStudent(currentStudentId); meu = st && st.name ? st.name.split(' ')[0] : ''; }catch(e){}
   if(meu) t = t.replace(/\[seu nome\]/gi, meu);
+  const hr = crmHoraTxt(lead); if(hr) t = t.replace(/\[hora\]/gi, hr);
   return t;
 }
 function crmWaLink(fone, texto){
@@ -5478,13 +5538,51 @@ function crmHojeHtml(section, val){
   const skey = section.key, preco = val.precoConsulta;
   const ativos = val.leads.filter(l=>!l.discarded && (l.nome||'').trim());
   const fim = ativos.filter(l=>l.fimPendente && crmVencido(l));
-  const enviar = ativos.filter(l=>!l.conversa && !l.fimPendente && l.stage!=='agendado' && crmVencido(l)).sort((a,b)=>(a.proxEm||0)-(b.proxEm||0));
-  const conversa = ativos.filter(l=>l.conversa && l.stage!=='agendado');
-  const depois = ativos.filter(l=>!l.conversa && l.stage!=='agendado' && !crmVencido(l));
-  const agendados = ativos.filter(l=>l.stage==='agendado');
+  const cad = l=>CRM_CADENCIA.includes(l.stage);
+  const enviar = ativos.filter(l=>cad(l) && !l.conversa && !l.fimPendente && crmVencido(l)).sort((a,b)=>(a.proxEm||0)-(b.proxEm||0));
+  const conversa = ativos.filter(l=>cad(l) && l.conversa);
+  const depois = ativos.filter(l=>cad(l) && !l.conversa && !crmVencido(l));
+  const semData = ativos.filter(l=>l.stage==='agendado' && !crmDataDe(l));
+  const hojeC = ativos.filter(crmConsultaHoje).sort((a,b)=>crmDataDe(a)-crmDataDe(b));
+  const confirmar = ativos.filter(l=>crmConsultaAmanha(l) && l.confirmadoPara!==l.consultaEm);
+  const remarcar = ativos.filter(l=>l.stage==='remarcar' || l.stage==='faltou');
+  const proposta = ativos.filter(l=>l.stage==='proposta');
+  const agendados = ativos.filter(l=>l.stage==='agendado' && crmDataDe(l) && !crmConsultaHoje(l) && !confirmar.includes(l)).sort((a,b)=>crmDataDe(a)-crmDataDe(b));
+  const pacientes = ativos.filter(l=>l.stage==='paciente');
   const seta = '<svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const origem = l=>crmFluxoDe(l)==='reativacao' ? 'Você procurou' : 'Procurou você';
-  const cab = lead=>`<div class="crmh-cab"><div class="crmh-cab-txt"><strong>${escapeHtml(lead.nome)}</strong><small>${crmDiaRot(lead.stage)} · ${origem(lead)}${crmAtrasado(lead) ? ' · <span class="crmh-atraso">atrasado</span>' : ''}</small></div>${crmPontos(lead)}</div>`;
+  const cab = lead=>`<div class="crmh-cab"><div class="crmh-cab-txt"><strong>${escapeHtml(lead.nome)}</strong><small>${CRM_CADENCIA.includes(lead.stage) ? crmDiaRot(lead.stage) + ' · ' + origem(lead) + (crmAtrasado(lead) ? ' · <span class="crmh-atraso">atrasado</span>' : '') : crmDiaRot(crmColuna(lead)) + (crmDataDe(lead) && ['agendado','hoje'].includes(crmColuna(lead)) ? ' · ' + crmDataTxt(lead) : '')}</small></div>${CRM_CADENCIA.includes(lead.stage) ? crmPontos(lead) : ''}</div>`;
+  const campoData = (lead, rotulo, botao)=>`<label class="ps-label">${rotulo}</label><input class="ps-input" type="datetime-local" id="crmh-dt-${lead.id}" value="${escapeAttr(lead.consultaEm||'')}">
+      <button type="button" class="crmh-main crmh-cheio" data-crmh-data="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} ${botao}</button>`;
+  const cardSemData = lead=>`<div class="crmh-card">${cab(lead)}<p class="crmh-dica">Este lead agendou. Coloque a data e a hora da consulta para o app lembrar você de confirmar na véspera.</p>${campoData(lead,'Data e hora da consulta','Salvar data')}</div>`;
+  const cardConfirmar = (lead, quando)=>`<div class="crmh-card">${cab(lead)}
+      <div class="crmh-passo"><span>1</span> Confirme a consulta</div>
+      ${crmPecasHtml([{msg:CRM_CONFIRMACAO[quando]}], lead, preco, skey)}
+      <p class="crmh-dica">${escapeHtml(CRM_CONFIRMACAO.dica)}</p>
+      <div class="crmh-passo"><span>2</span> Depois de enviar</div>
+      <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-confirmei="${lead.id}" data-skey="${skey}">${icon('check','tiny')} Já enviei</button><button type="button" class="crmh-sec" data-crmh-ir="remarcar" data-crmh-id="${lead.id}" data-skey="${skey}">Pediu para remarcar</button></div>
+    </div>`;
+  const cardHoje = lead=>`<div class="crmh-card">${cab(lead)}
+      ${lead.confirmadoPara!==lead.consultaEm ? `<div class="crmh-passo"><span>1</span> Ainda não confirmou? Envie agora</div>${crmPecasHtml([{msg:CRM_CONFIRMACAO.hoje}], lead, preco, skey)}<button type="button" class="crmh-link" data-crmh-confirmei="${lead.id}" data-skey="${skey}">Já enviei a confirmação</button>` : ''}
+      <div class="crmh-passo"><span>${lead.confirmadoPara!==lead.consultaEm ? 2 : 1}</span> Depois da consulta</div>
+      <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-ir="paciente" data-crmh-id="${lead.id}" data-skey="${skey}">${icon('check','tiny')} Compareceu</button><button type="button" class="crmh-sec" data-crmh-ir="faltou" data-crmh-id="${lead.id}" data-skey="${skey}">Faltou</button></div>
+      <button type="button" class="crmh-link" data-crmh-ir="remarcar" data-crmh-id="${lead.id}" data-skey="${skey}">Pediu para remarcar</button>
+    </div>`;
+  const cardRemarcar = lead=>{ const b = lead.stage==='faltou' ? CRM_FALTOU : CRM_REMARCAR;
+    return `<div class="crmh-card">${cab(lead)}
+      <div class="crmh-passo"><span>1</span> ${lead.stage==='faltou' ? 'Retome o contato' : 'Combine a nova data'}</div>
+      ${crmPecasHtml(b.pecas, lead, preco, skey)}
+      <p class="crmh-dica">${escapeHtml(b.dica)}</p>
+      <div class="crmh-passo"><span>2</span> Quando combinar</div>
+      ${campoData(lead,'Nova data e hora','Remarcou')}
+      <button type="button" class="crmh-link" data-crmh-perdido="${lead.id}" data-skey="${skey}">Não quer remarcar (mover para perdidos)</button>
+    </div>`; };
+  const cardProposta = lead=>`<div class="crmh-card">${cab(lead)}
+      <div class="crmh-passo"><span>1</span> Retome a conversa</div>
+      ${crmPecasHtml(CRM_PROPOSTA.pecas, lead, preco, skey)}
+      <p class="crmh-dica">${escapeHtml(CRM_PROPOSTA.dica)}</p>
+      <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-agendou="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} Agendou</button><button type="button" class="crmh-sec" data-crmh-perdido="${lead.id}" data-skey="${skey}">Não fechou</button></div>
+    </div>`;
   const cardEnviar = lead=>{ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {pecas:[]};
     return `<div class="crmh-card">${cab(lead)}
       <div class="crmh-passo"><span>1</span> ${f.pecas.length>1 ? 'Copie e envie estas mensagens' : 'Copie e envie esta mensagem'}</div>
@@ -5501,6 +5599,7 @@ function crmHojeHtml(section, val){
       <div class="crmh-resps">${lista.map(x=>`<button type="button" class="crmh-fx ${x.k===ab?'on':''}" data-crmh-resp="${x.k}" data-crmh-id="${lead.id}" data-skey="${skey}">${x.rot}</button>`).join('')}</div>
       ${r ? `<div class="crmh-passo"><span>2</span> ${r.pecas.length ? 'Copie e responda' : 'Próximo passo'}</div>${r.dica ? `<p class="crmh-dica">${escapeHtml(r.dica)}</p>` : ''}${crmPecasHtml(r.pecas, lead, preco, skey)}` : ''}
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-agendou="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} Agendou</button><button type="button" class="crmh-sec" data-crmh-parou="${lead.id}" data-skey="${skey}">Não respondeu</button></div>
+      <button type="button" class="crmh-link" data-crmh-ir="proposta" data-crmh-id="${lead.id}" data-skey="${skey}">Recebeu o valor e não fechou</button>
     </div>`; };
   const cardFim = lead=>`<div class="crmh-card">${cab(lead)}<p class="crmh-dica">Você já enviou as 5 mensagens e o lead não respondeu. Quer encerrar este lead?</p>
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-encerrar="${lead.id}" data-skey="${skey}">Encerrar lead</button><button type="button" class="crmh-sec" data-crmh-recomecar="${lead.id}" data-skey="${skey}">Recomeçar</button></div></div>`;
@@ -5515,13 +5614,19 @@ function crmHojeHtml(section, val){
   return `
     <div class="crmh">
       <details class="ep-nota-det crmh-det crmh-como"><summary><span>Como funciona</span>${seta}</summary>
-        <ol class="crmh-como-lista"><li><b>Cadastre o lead</b> em "Novo lead", com o nome e, se tiver, o WhatsApp.</li><li><b>Todo dia</b>, veja quem está em "Para enviar hoje". A mensagem já vem pronta: copie (ou abra no WhatsApp) e envie.</li><li><b>Toque em "Já enviei".</b> O lead some da lista e volta sozinho no dia seguinte com a próxima mensagem.</li><li><b>Se o lead responder</b>, toque em "O lead respondeu", escolha o que ele disse e copie a resposta pronta.</li></ol>
+        <ol class="crmh-como-lista"><li><b>Cadastre o lead</b> em "Novo lead", com o nome e, se tiver, o WhatsApp.</li><li><b>Todo dia</b>, veja quem está em "Para enviar hoje". A mensagem já vem pronta: copie (ou abra no WhatsApp) e envie.</li><li><b>Toque em "Já enviei".</b> O lead some da lista e volta sozinho no dia seguinte com a próxima mensagem.</li><li><b>Se o lead responder</b>, toque em "O lead respondeu", escolha o que ele disse e copie a resposta pronta.</li><li><b>Quando agendar</b>, coloque a data e a hora. Na véspera o app traz a mensagem de confirmação, e no dia você marca se a pessoa compareceu, faltou ou pediu para remarcar.</li></ol>
       </details>
       ${form}
       ${sec('Para enviar hoje', enviar.length + fim.length, (fim.map(cardFim).join('') + enviar.map(cardEnviar).join('')) || '<p class="crmh-vazio">Nenhuma mensagem para enviar agora. Volte amanhã ou cadastre um novo lead.</p>')}
       ${conversa.length ? sec('Responderam', conversa.length, conversa.map(cardConversa).join(''), 'Continue a conversa com a resposta pronta.') : ''}
+      ${hojeC.length ? sec('Consultas de hoje', hojeC.length, hojeC.map(cardHoje).join('')) : ''}
+      ${confirmar.length ? sec('Confirmar para amanhã', confirmar.length, confirmar.map(l=>cardConfirmar(l,'amanha')).join(''), 'Mensagem de Confirmação do Método Essência.') : ''}
+      ${semData.length ? sec('Agendaram, falta a data', semData.length, semData.map(cardSemData).join('')) : ''}
+      ${remarcar.length ? sec('Remarcar', remarcar.length, remarcar.map(cardRemarcar).join(''), 'Não deixe o paciente sem uma nova data.') : ''}
+      ${proposta.length ? sec('Proposta sem fechar', proposta.length, proposta.map(cardProposta).join('')) : ''}
       ${depois.length ? `<details class="ep-nota-det crmh-det"><summary><span>Próximas mensagens (${depois.length})</span>${seta}</summary>${depois.sort((a,b)=>(a.proxEm||0)-(b.proxEm||0)).map(l=>`<div class="crmh-linha"><span>${escapeHtml(l.nome)}</span><small>${crmDiaRot(l.stage)} · ${crmQuando(l.proxEm)}</small></div>`).join('')}</details>` : ''}
-      ${agendados.length ? `<details class="ep-nota-det crmh-det"><summary><span>Agendados (${agendados.length})</span>${seta}</summary>${agendados.map(l=>`<div class="crmh-linha"><span>${escapeHtml(l.nome)}</span><small>Agendado</small></div>`).join('')}</details>` : ''}
+      ${agendados.length ? `<details class="ep-nota-det crmh-det"><summary><span>Consultas agendadas (${agendados.length})</span>${seta}</summary>${agendados.map(l=>`<div class="crmh-linha"><span>${escapeHtml(l.nome)}</span><small>${crmDataTxt(l)}${l.confirmadoPara===l.consultaEm ? ' · confirmada' : ''}</small></div>`).join('')}</details>` : ''}
+      ${pacientes.length ? `<details class="ep-nota-det crmh-det"><summary><span>Viraram pacientes (${pacientes.length})</span>${seta}</summary>${pacientes.map(l=>`<div class="crmh-linha"><span>${escapeHtml(l.nome)}</span><small>${l.pacienteEm ? new Date(l.pacienteEm).toLocaleDateString('pt-BR') : 'paciente'}</small></div>`).join('')}</details>` : ''}
       <div class="crm-preco-wrap crmh-preco">
         <label class="ps-label">Valor da sua consulta (entra nas mensagens)</label>
         <input type="number" step="0.01" min="0" class="ps-input pr-recalc crm-preco-input" data-fkind="crm-preco" data-skey="${skey}" value="${preco!=null && preco!==''? escapeAttr(preco) : ''}" placeholder="${simboloAluno()}">
@@ -12815,7 +12920,7 @@ function computeCrmStats(sid){
     const d = new Date(l.createdAt);
     return d.getFullYear()===y && d.getMonth()===m;
   });
-  const agendadosMes = leadsMes.filter(l=>l.stage==='agendado');
+  const agendadosMes = leadsMes.filter(l=>l.agendouEm || ['agendado','remarcar','faltou','paciente'].includes(l.stage));
   return {
     leadsMesCount: leadsMes.length,
     conversaoPct: leadsMes.length? Math.round((agendadosMes.length/leadsMes.length)*100) : null,
@@ -13264,14 +13369,16 @@ function renderSectionHTML(section, data){
         <option value="">Meio</option>
         ${CRM_MEIOS.map(m=>`<option value="${escapeAttr(m)}" ${lead.meio===m?'selected':''}>${escapeHtml(m)}</option>`).join('')}
       </select>
-      <input class="ps-input crm-card-input" type="tel" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="whatsapp" value="${escapeAttr(lead.whatsapp||'')}" placeholder="WhatsApp">` : ''}
+      <input class="ps-input crm-card-input" type="tel" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="whatsapp" value="${escapeAttr(lead.whatsapp||'')}" placeholder="WhatsApp">
+      ${['agendado','remarcar','faltou','paciente'].includes(lead.stage) ? `<label class="ps-label" style="margin:4px 0 0">Data e hora da consulta</label><input class="ps-input crm-card-input" type="datetime-local" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="consultaEm" value="${escapeAttr(lead.consultaEm||'')}">` : ''}` : ''}
     </div>`;
     };
     const board = `<div class="crm-board">
       ${CRM_STAGES.map(st=>{
-        const cardsHtml = activeLeads.filter(l=>l.stage===st.key).map(renderCard).join('');
+        const naCol = activeLeads.filter(l=>crmColuna(l)===st.key);
+        const cardsHtml = naCol.map(renderCard).join('');
         return `<div class="crm-col" data-crmstage="${st.key}" data-skey="${section.key}">
-          <div class="crm-col-head">${st.label} <span class="crm-col-count">${activeLeads.filter(l=>l.stage===st.key).length}</span></div>
+          <div class="crm-col-head">${st.label} <span class="crm-col-count">${naCol.length}</span></div>
           <div class="crm-col-body">${cardsHtml || '<div class="crm-col-empty">Arraste um lead pra cá</div>'}</div>
         </div>`;
       }).join('')}
@@ -13284,7 +13391,11 @@ function renderSectionHTML(section, data){
           <button type="button" class="ps-remove" data-crmdelete="${lead.id}" data-skey="${section.key}" title="Excluir definitivamente">${icon('trash')}</button>
         </div>
         <div class="crm-card-meta">${escapeHtml(lead.tipo||'—')} · ${escapeHtml(lead.meio||'—')}${lead.whatsapp? ' · '+escapeHtml(lead.whatsapp) : ''}</div>
-      </div>`).join('') : '<div class="empty-state">Nenhum lead descartado.</div>'}
+        <select class="ps-input crm-card-select" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="motivo" title="Por que este lead foi perdido">
+          <option value="">Motivo da perda</option>
+          ${CRM_MOTIVOS.map(m=>`<option value="${m.k}" ${lead.motivo===m.k?'selected':''}>${escapeHtml(m.rot)}</option>`).join('')}
+        </select>
+      </div>`).join('') : '<div class="empty-state">Nenhum lead perdido.</div>'}
     </div>`;
     const roteiroLead = val.leads.find(l=>l.id===val.roteiroLeadId) || null;
     /* Com muitos leads no quadro, abrir/fechar card por card cansa — este botão recolhe (ou reabre) de
@@ -13292,7 +13403,7 @@ function renderSectionHTML(section, data){
     const filledLeads = activeLeads.filter(l=>(l.nome||'').trim()!=='');
     const anyExpanded = filledLeads.some(l=>l.expanded);
     const modoCrm = val.modo || (ehCel() ? 'hoje' : 'funil');
-    const nHoje = activeLeads.filter(l=>(l.nome||'').trim() && l.stage!=='agendado' && !l.conversa && crmVencido(l)).length;
+    const nHoje = activeLeads.filter(l=>(l.nome||'').trim() && ((CRM_CADENCIA.includes(l.stage) && !l.conversa && crmVencido(l)) || crmConsultaHoje(l) || (crmConsultaAmanha(l) && l.confirmadoPara!==l.consultaEm) || ['remarcar','faltou','proposta'].includes(l.stage) || (l.stage==='agendado' && !crmDataDe(l)))).length;
     const abasCrm = `<div class="crmh-abas"><button type="button" class="crmh-aba ${modoCrm==='hoje'?'on':''}" data-crmh-modo="hoje" data-skey="${section.key}">Hoje${nHoje ? ` <span>${nHoje}</span>` : ''}</button><button type="button" class="crmh-aba ${modoCrm==='funil'?'on':''}" data-crmh-modo="funil" data-skey="${section.key}">Funil completo</button></div>`;
     if(modoCrm==='hoje') return `<div class="ps-section">
       <h4 class="ps-h">${section.label}</h4>
@@ -13310,7 +13421,7 @@ function renderSectionHTML(section, data){
           <label class="ps-label">Valor da consulta</label>
           <input type="number" step="0.01" min="0" class="ps-input pr-recalc crm-preco-input" data-fkind="crm-preco" data-skey="${section.key}" value="${val.precoConsulta!=null && val.precoConsulta!==''? escapeAttr(val.precoConsulta) : ''}" placeholder="${simboloAluno()}">
         </div>
-        <button type="button" class="btn-outline" data-crmdiscview="1" data-skey="${section.key}">${icon('folder','tiny')} ${val.showDiscarded?'Ver quadro':`Ver descartados (${discardedLeads.length})`}</button>
+        <button type="button" class="btn-outline" data-crmdiscview="1" data-skey="${section.key}">${icon('folder','tiny')} ${val.showDiscarded?'Ver quadro':`Ver perdidos (${discardedLeads.length})`}</button>
       </div>
       ${val.showRoteiro? `<div class="crm-roteiro">
         <div class="topic-note">${crmRoteiroNoteText(roteiroLead)}</div>
@@ -13519,11 +13630,14 @@ function bindSectionEvents(sections, data, rerender, saveKey){
       const val = sectionValue(data, section);
       const lead = val.leads.find(l=>l.id===leadId);
       if(lead){
-        lead.stage = col.dataset.crmstage;
+        const alvo = col.dataset.crmstage;
+        if(alvo==='conversa'){ lead.conversa = true; if(!CRM_CADENCIA.includes(lead.stage)) lead.stage = 'novo'; }
+        else if(alvo==='hoje'){ lead.stage = 'agendado'; lead.conversa = false; lead.agendouEm = lead.agendouEm || Date.now(); const d = crmDataDe(lead) || new Date(); const h = new Date(); h.setHours(d.getHours()||9, d.getMinutes()||0, 0, 0); const z = n=>String(n).padStart(2,'0'); lead.consultaEm = `${h.getFullYear()}-${z(h.getMonth()+1)}-${z(h.getDate())}T${z(h.getHours())}:${z(h.getMinutes())}`; }
+        else { lead.stage = alvo; lead.conversa = false; lead.fimPendente = false; if(CRM_CADENCIA.includes(alvo)) lead.proxEm = Date.now(); if(alvo==='agendado') lead.agendouEm = lead.agendouEm || Date.now(); if(alvo==='paciente') lead.pacienteEm = lead.pacienteEm || Date.now(); }
         /* Ao soltar o lead numa coluna, guarda a etapa/lead pro roteiro — assim, QUANDO o roteiro for
            aberto (clicando em "Ver roteiro de mensagens"), ele já mostra a etapa certa com o nome desse
            lead preenchido. Não abre o painel sozinho — só arrastar não deve abrir nada na tela. */
-        val.roteiroStage = col.dataset.crmstage;
+        val.roteiroStage = alvo;
         val.roteiroLeadId = lead.id;
         persist();
         rerender();
@@ -13647,12 +13761,22 @@ function bindSectionEvents(sections, data, rerender, saveKey){
   }));
   modalEl.querySelectorAll('[data-crmh-respondeu]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhRespondeu); if(!l) return; l.conversa = true; persist(); rerender(); }));
   modalEl.querySelectorAll('[data-crmh-resp]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey); if(!v) return; v.hojeResp = v.hojeResp || {}; v.hojeResp[b.dataset.crmhId] = b.dataset.crmhResp; rerender(); }));
-  modalEl.querySelectorAll('[data-crmh-agendou]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhAgendou); if(!l) return; l.stage = 'agendado'; l.conversa = false; l.fimPendente = false; persist(); rerender(); }));
+  modalEl.querySelectorAll('[data-crmh-agendou]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhAgendou); if(!l) return; l.stage = 'agendado'; l.conversa = false; l.fimPendente = false; l.consultaEm = ''; l.confirmadoPara = null; l.agendouEm = l.agendouEm || Date.now(); persist(); rerender(); }));
+  modalEl.querySelectorAll('[data-crmh-data]').forEach(b=>b.addEventListener('click', ()=>{
+    const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhData); if(!l) return;
+    const inp = modalEl.querySelector(`#crmh-dt-${b.dataset.crmhData}`); const vv = inp && inp.value;
+    if(!vv){ if(inp){ inp.focus(); inp.classList.add('erro'); } return; }
+    l.consultaEm = vv; l.stage = 'agendado'; l.confirmadoPara = null; l.agendouEm = l.agendouEm || Date.now(); persist(); rerender();
+  }));
+  modalEl.querySelectorAll('[data-crmh-confirmei]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhConfirmei); if(!l) return; l.confirmadoPara = l.consultaEm; persist(); rerender(); }));
+  modalEl.querySelectorAll('[data-crmh-ir]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhId); if(!l) return;
+    l.stage = b.dataset.crmhIr; l.conversa = false; l.fimPendente = false; if(l.stage==='paciente') l.pacienteEm = Date.now(); if(l.stage==='remarcar' || l.stage==='faltou') l.confirmadoPara = null; persist(); rerender(); }));
+  modalEl.querySelectorAll('[data-crmh-perdido]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhPerdido); if(!l) return; l.discarded = true; l.motivo = l.motivo || (l.stage==='proposta' ? 'desinteresse' : (l.stage==='remarcar' || l.stage==='faltou') ? 'cancelou' : 'desinteresse'); persist(); rerender(); }));
   modalEl.querySelectorAll('[data-crmh-parou]').forEach(b=>b.addEventListener('click', ()=>{
     const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhParou); if(!l) return;
     l.conversa = false; if(l.stage==='novo') l.stage = 'd1'; l.proxEm = crmAmanha(); persist(); rerender();
   }));
-  modalEl.querySelectorAll('[data-crmh-encerrar]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhEncerrar); if(!l) return; l.discarded = true; l.fimPendente = false; persist(); rerender(); }));
+  modalEl.querySelectorAll('[data-crmh-encerrar]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhEncerrar); if(!l) return; l.discarded = true; l.fimPendente = false; l.motivo = 'cadencia'; persist(); rerender(); }));
   modalEl.querySelectorAll('[data-crmh-recomecar]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhRecomecar); if(!l) return; l.stage = 'd1'; l.fimPendente = false; l.proxEm = Date.now(); persist(); rerender(); }));
   modalEl.querySelectorAll('[data-crmadd]').forEach(btn=>{
     btn.addEventListener('click',()=>{
