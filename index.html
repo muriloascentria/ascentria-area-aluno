@@ -28291,7 +28291,7 @@ function renderVisaoGeral(){
   if(METAS_COBR===null && currentRole==='staff'){ metasCobrCarregar().then(()=>{ if(currentView==='visaogeral') renderVisaoGeral(); }); }
   const mentoradosTodos = STUDENTS.filter(s=>s.tier!=='curso');
   const cursoTodos = STUDENTS.filter(s=>s.tier==='curso' && !s.pos);
-  const posTodos = STUDENTS.filter(s=>s.tier==='curso' && s.pos);
+  const posTodos = STUDENTS.filter(s=>s.pos); /* inclui Pós + Mentoria (que também aparecem em Mentorados) */
   const porNome = (lista, q)=>{ const n = normTxt(q).trim(); return n? lista.filter(s=>normTxt(s.name).includes(n) || normTxt((s.cadastro||{}).nomeCompleto).includes(n)) : lista; };
   const canceladosNoFim = l=>l.slice().filter(x=>vgVerCancelados || !acessoCancelado(x.id)).sort((a,b)=>(acessoCancelado(a.id)?1:0)-(acessoCancelado(b.id)?1:0));
   const nCanc = l=>l.filter(x=>acessoCancelado(x.id)).length;
@@ -28399,7 +28399,7 @@ function renderVisaoGeral(){
 
     ${cursoSec('curso','film','Alunos do Curso Gravado', cursoTodos, cursoAlunos, 'Buscar aluno do Método pelo nome…', 'Sem mentoria individual: Aulas, Dashboard e Painel do Método (aulas liberadas de 3 em 3, como para todos os alunos) e uma comunidade própria, separada da dos mentorados.', 'Nenhum aluno do curso ainda.')}
 
-    ${cursoSec('pos','award','Alunos da Pós-graduação', posTodos, posAlunos, 'Buscar aluno da Pós-graduação pelo nome…', 'Alunos da Pós-graduação, com acesso às aulas gravadas da pós. O campo "Acesso" muda o perfil da pessoa.', 'Nenhum aluno da Pós-graduação ainda.')}
+    ${cursoSec('pos','award','Alunos da Pós-graduação', posTodos, posAlunos, 'Buscar aluno da Pós-graduação pelo nome…', 'Todos os alunos da Pós-graduação: só a Pós e Pós + Mentoria (estes também aparecem em Mentorados). O campo "Acesso" muda o perfil da pessoa.', 'Nenhum aluno da Pós-graduação ainda.')}
 
     ${secHead('codigos','idcard','Códigos de Acesso', ACCESS_CODES.filter(c=>!c.usedBy).length, ACCESS_CODES.filter(c=>!c.usedBy).length)}
     <div id="vg-sec-codigos" style="${vgAberto.codigos?'':'display:none'}">
