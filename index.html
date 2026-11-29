@@ -5409,7 +5409,7 @@ const PAYMENT_TYPES = ['Pix','Dinheiro','Cartão de Crédito','Cartão de Débit
 const CRM_STAGES = [
   {key:'novo',label:'Novo lead'},{key:'d1',label:'Dia 1'},{key:'d2',label:'Dia 2'},{key:'d3',label:'Dia 3'},
   {key:'d4',label:'Dia 4'},{key:'d5',label:'Dia 5'},
-  {key:'hoje',label:'Consulta hoje'},{key:'agendado',label:'Consulta agendada'},{key:'remarcar',label:'Remarcar'},
+  {key:'agendado',label:'Consulta agendada'},{key:'remarcar',label:'Remarcar'},
   {key:'faltou',label:'Faltou'},{key:'paciente',label:'Virou paciente'},
   {key:'retorno',label:'Retorno'},{key:'protocolo',label:'Em protocolo'},
 ];
@@ -5423,7 +5423,6 @@ function crmMesmoDia(a, b){ return a && b && a.getFullYear()===b.getFullYear() &
 function crmConsultaHoje(l){ return l.stage==='agendado' && crmMesmoDia(crmDataDe(l), new Date()); }
 function crmConsultaAmanha(l){ const a = new Date(); a.setDate(a.getDate()+1); return l.stage==='agendado' && crmMesmoDia(crmDataDe(l), a); }
 function crmColuna(l){
-  if(crmConsultaHoje(l)) return 'hoje';
   if(l.stage==='proposta') return 'agendado';
   return CRM_STAGES.some(st=>st.key===l.stage) ? l.stage : 'novo';
 }
@@ -5616,7 +5615,7 @@ function crmCardMsgsHtml(lead, val, skey){
   let agora = [], dica = '', resps = false;
   if(col==='conversa') resps = true;
   else if(CRM_CADENCIA.includes(lead.stage)){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {pecas:[]}; agora = f.pecas; dica = f.dica || ''; resps = true; }
-  else if(col==='hoje'){ agora = [{msg:CRM_CONFIRMACAO.hoje}]; dica = CRM_CONFIRMACAO.dica; }
+  else if(col==='agendado' && crmConsultaHoje(lead)){ agora = [{msg:CRM_CONFIRMACAO.hoje}]; dica = CRM_CONFIRMACAO.dica; }
   else if(col==='agendado'){ if(crmDataDe(lead)){ agora = [{rot:'Na véspera da consulta', msg:CRM_CONFIRMACAO.amanha}]; dica = CRM_CONFIRMACAO.dica; } else dica = 'Coloque a data e a hora da consulta nos detalhes do card para a confirmação já sair com o horário certo.'; }
   else if(col==='remarcar'){ agora = CRM_REMARCAR.pecas; dica = CRM_REMARCAR.dica; }
   else if(col==='faltou'){ agora = CRM_FALTOU.pecas; dica = CRM_FALTOU.dica; }
@@ -5673,7 +5672,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     let agora = [], dica = '', resps = false, avisos = [];
     if(col==='conversa') resps = true;
     else if(CRM_CADENCIA.includes(lead.stage)){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {pecas:[]}; agora = f.pecas; dica = f.dica || ''; resps = true; avisos = f.avisos || ['Aguarde a resposta para seguir.']; }
-    else if(col==='hoje'){ agora = [{rot:'Confirmação de hoje', msg:CRM_CONFIRMACAO.hoje}]; dica = CRM_CONFIRMACAO.dica; }
+    else if(col==='agendado' && crmConsultaHoje(lead)){ agora = [{rot:'Confirmação de hoje', msg:CRM_CONFIRMACAO.hoje}]; dica = CRM_CONFIRMACAO.dica; }
     else if(col==='agendado'){ if(crmDataDe(lead)){ agora = [{rot:'Confirmação na véspera', msg:CRM_CONFIRMACAO.amanha}]; dica = CRM_CONFIRMACAO.dica; } else dica = 'Coloque a data e a hora da consulta acima para a confirmação já sair com o horário certo.'; }
     else if(col==='remarcar'){ agora = CRM_REMARCAR.pecas; dica = CRM_REMARCAR.dica; }
     else if(col==='faltou'){ agora = CRM_FALTOU.pecas; dica = CRM_FALTOU.dica; }
