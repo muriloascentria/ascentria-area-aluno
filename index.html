@@ -272,9 +272,9 @@
   #menu-btn > .msg-bol{position:absolute;top:-3px;right:-5px;}
   .equipe-card{position:relative;}
   .quadrant-card{position:relative;}
-  .quadrant-card > .crm-bol, .topic-row > .crm-bol{position:absolute;top:10px;right:10px;}
-  .topic-row{position:relative;}
-  .topic-row > .crm-bol{top:50%;right:auto;left:-6px;transform:translateY(-50%);}
+  .quadrant-card > .crm-bol{position:absolute;top:31px;right:20px;}
+  .topic-row .title > .crm-bol{margin-left:8px;vertical-align:2px;}
+  .nav-item > .crm-bol{position:relative;top:3px;}
   .crm-lead-bol{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--danger,#d9534f);margin-right:6px;vertical-align:middle;box-shadow:0 0 0 3px rgba(217,83,79,.18);}
   .crmh-aba span.crmh-n-alerta{background:var(--danger,#d9534f);}
   .equipe-card > .msg-bol{position:absolute;top:12px;right:12px;min-width:24px;height:24px;line-height:1;font-size:12.5px;border-radius:12px;}
@@ -4460,6 +4460,7 @@
   #view-painel .quadrant-grid{gap:12px;}
   #view-painel .quadrant-card{padding:18px 16px;}
   #view-painel .quadrant-card .qi{width:40px;height:40px;margin-bottom:12px;}
+  #view-painel .quadrant-card > .crm-bol{top:28px;right:16px;}
   #view-painel .quadrant-card .title{font-size:15px;font-weight:700;margin-bottom:4px;}
   #view-painel .quadrant-card .meta{font-size:12.5px;line-height:1.5;color:var(--text-dim);margin-bottom:14px;}
   #view-painel .quadrant-card .frac{font-size:11px!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute)!important;margin-top:8px!important;}
@@ -5612,7 +5613,7 @@ function crmBolinhas(){
     const n = (typeof currentRole!=='undefined' && currentRole==='aluno') ? crmPendentesN(currentStudentId) : 0;
     crmBolinha(document.querySelector('.nav-item[data-view="painel"]'), n);
     crmBolinha(document.querySelector('#view-painel [data-quadrant="vendas"]'), n, true);
-    crmBolinha(document.querySelector('#view-painel [data-topic="diagnosticos-leads"]'), n, true);
+    crmBolinha(document.querySelector('#view-painel [data-topic="diagnosticos-leads"] .title'), n, true);
   }catch(e){}
 }
 setInterval(crmBolinhas, 60000);
