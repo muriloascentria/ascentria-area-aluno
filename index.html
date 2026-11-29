@@ -1999,6 +1999,11 @@
   .crmlm-3 > div{min-width:0;display:flex;flex-direction:column;gap:4px;}
   .crmlm-como{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .crmlm-como .crmh-fx{height:38px;width:100%;}
+  .crmh-fluxo.crmh-fluxo-linha{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .crmh-fluxo.crmh-fluxo-linha .crmh-fx{height:38px;width:100%;}
+  .crmlm-box.crmhp, .crmlm-box.crmhp-sem{margin-bottom:8px;}
+  .crmh-card .crmlm-nresp + .crmlm-nresp{margin-top:8px;}
+  a.crmlm-bt{text-decoration:none;}
   .crmlm-reg .ps-input{height:40px;box-sizing:border-box;}
   .crmlm-caps{text-transform:uppercase;letter-spacing:.06em;}
   .crmlm-nresp{margin-top:14px;}
@@ -5592,12 +5597,30 @@ function crmWaLink(fone, texto){
   if(d.length<=11) d = '55' + d.replace(/^0+/, '');
   return `https://wa.me/${d}?text=${encodeURIComponent(texto)}`;
 }
-function crmPecasHtml(pecas, lead, preco, skey){
-  return pecas.map(pc=>{ const t = crmTexto(pc.msg, lead, preco); const wa = crmWaLink(lead.whatsapp, t);
-    return `<div class="crmh-peca">${pc.rot ? `<div class="crmh-peca-rot">${escapeHtml(pc.rot)}</div>` : ''}
-      <div class="crmh-msg">${escapeHtml(t).replace(/\n/g,'<br>')}</div>
-      <div class="crmh-acoes"><button type="button" class="crmh-btn" data-crmh-copiar="${escapeAttr(t)}">${icon('copy','tiny')} Copiar</button>${wa ? `<a class="crmh-btn crmh-wa" href="${escapeAttr(wa)}" target="_blank" rel="noopener">${icon('send','tiny')} Abrir no WhatsApp</a>` : ''}</div>
+/* Mensagens da aba Hoje (29/11/2026): mesmo formato da janela do lead no Funil completo. Cada mensagem é um
+   box com o rótulo e "Ver mais" (o texto só aparece aberto) e, sempre visíveis, Copiar, Editar e Abrir no
+   WhatsApp. A edição fica em lead.editadas com a mesma chave da janela, então vale nos dois lugares. */
+const crmhAbertas = {};
+function crmSeta(up){ return `<svg class="crmlm-seta ${up?'up':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`; }
+function crmPecasHtml(pecas, lead, preco, skey, pref){
+  pref = pref || 'h';
+  return pecas.map((pc,i)=>{ const chave = pref + ':' + i; const original = crmTexto(pc.msg, lead, preco);
+    const editado = lead.editadas && lead.editadas[chave]; const t = editado || original; const wa = crmWaLink(lead.whatsapp, t);
+    const ak = lead.id + '|' + chave, aberta = !!crmhAbertas[ak];
+    const rot = pc.rot || (pecas.length>1 ? 'Mensagem ' + (i+1) : 'Mensagem');
+    return `<div class="crmlm-box crmhp ${aberta?'aberta':''}" data-crmhp="${escapeAttr(chave)}" data-crmhp-lead="${lead.id}" data-skey="${skey}" data-crmhp-ak="${escapeAttr(ak)}">
+      <button type="button" class="crmlm-rot crmlm-tog" data-crmhp-tog="1">${escapeHtml(rot)}${editado ? ' <em>· editada</em>' : ''} <span class="crmlm-mais">· <b>${aberta ? 'Ocultar' : 'Ver mais'}</b> ${crmSeta(aberta)}</span></button>
+      <div class="crmhp-corpo" ${aberta?'':'hidden'}><div class="crmlm-txt">${escapeHtml(t).replace(/\n/g,'<br>')}</div></div>
+      <div class="crmlm-bts"><button type="button" class="crmlm-bt" data-crmh-copiar="${escapeAttr(t)}">${icon('copy','tiny')} Copiar</button><button type="button" class="crmlm-bt" data-crmhp-editar="1">${icon('edit','tiny')} Editar</button>${wa ? `<a class="crmlm-bt crmh-wa" href="${escapeAttr(wa)}" target="_blank" rel="noopener">${icon('send','tiny')} Abrir no WhatsApp</a>` : ''}</div>
     </div>`; }).join('');
+}
+/* "Se responder" da aba Hoje: as mesmas respostas prontas da janela do lead, com as mesmas chaves. */
+function crmhRespostasHtml(lead, preco, skey){
+  const lista = (crmFluxoDe(lead)==='reativacao' && lead.stage==='novo' ? CRM_RESPOSTAS_REAT : []).concat(CRM_RESPOSTAS);
+  return lista.map(x=>(x.pecas.length
+      ? crmPecasHtml(x.pecas.map(pc=>({rot: x.rot + (pc.rot ? ' · ' + pc.rot : ''), msg: pc.msg})), lead, preco, skey, 'r:'+x.k) + (x.dica ? `<p class="crmh-dica">${escapeHtml(x.dica)}</p>` : '')
+      : `<div class="crmlm-box crmhp-sem"><div class="crmlm-rot" style="margin:0">${escapeHtml(x.rot)}</div>${x.dica ? `<p class="crmh-dica">${escapeHtml(x.dica)}</p>` : ''}</div>`)
+    + (x.avisos||[]).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')).join('');
 }
 function crmPontos(lead){
   if(lead.stage==='novo') return '';
@@ -5798,10 +5821,10 @@ function crmHojeHtml(section, val){
       ${crmPecasHtml([{msg:CRM_CONFIRMACAO[quando]}], lead, preco, skey)}
       <p class="crmh-dica">${escapeHtml(CRM_CONFIRMACAO.dica)}</p>
       <div class="crmh-passo"><span>2</span> Depois de enviar</div>
-      <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-confirmei="${lead.id}" data-skey="${skey}">${icon('check','tiny')} Já enviei</button><button type="button" class="crmh-sec" data-crmh-ir="remarcar" data-crmh-id="${lead.id}" data-skey="${skey}">Pediu para remarcar</button></div>
+      <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-confirmei="${lead.id}" data-skey="${skey}">${icon('check','tiny')} JÁ ENVIEI</button><button type="button" class="crmh-sec" data-crmh-ir="remarcar" data-crmh-id="${lead.id}" data-skey="${skey}">Pediu para remarcar</button></div>
     </div>`;
   const cardHoje = lead=>`<div class="crmh-card">${cab(lead)}
-      ${lead.confirmadoPara!==lead.consultaEm ? `<div class="crmh-passo"><span>1</span> Ainda não confirmou? Envie agora</div>${crmPecasHtml([{msg:CRM_CONFIRMACAO.hoje}], lead, preco, skey)}<button type="button" class="crmh-link" data-crmh-confirmei="${lead.id}" data-skey="${skey}">Já enviei a confirmação</button>` : ''}
+      ${lead.confirmadoPara!==lead.consultaEm ? `<div class="crmh-passo"><span>1</span> Ainda não confirmou? Envie agora</div>${crmPecasHtml([{msg:CRM_CONFIRMACAO.hoje}], lead, preco, skey)}<button type="button" class="crmh-link" data-crmh-confirmei="${lead.id}" data-skey="${skey}">JÁ ENVIEI A CONFIRMAÇÃO</button>` : ''}
       <div class="crmh-passo"><span>${lead.confirmadoPara!==lead.consultaEm ? 2 : 1}</span> Depois da consulta</div>
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-ir="paciente" data-crmh-id="${lead.id}" data-skey="${skey}">${icon('check','tiny')} Compareceu</button><button type="button" class="crmh-sec" data-crmh-ir="faltou" data-crmh-id="${lead.id}" data-skey="${skey}">Faltou</button></div>
       <button type="button" class="crmh-link" data-crmh-ir="remarcar" data-crmh-id="${lead.id}" data-skey="${skey}">Pediu para remarcar</button>
@@ -5824,19 +5847,21 @@ function crmHojeHtml(section, val){
   const cardEnviar = lead=>{ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {pecas:[]};
     return `<div class="crmh-card">${cab(lead)}
       <div class="crmh-passo"><span>1</span> ${f.pecas.length>1 ? 'Copie e envie estas mensagens' : 'Copie e envie esta mensagem'}</div>
-      ${crmPecasHtml(f.pecas, lead, preco, skey)}
+      ${crmPecasHtml(f.pecas, lead, preco, skey, crmColuna(lead)+':'+lead.stage)}
       ${f.dica ? `<p class="crmh-dica">${escapeHtml(f.dica)}</p>` : ''}
       ${(f.avisos||['Aguarde a resposta para seguir.']).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')}
-      <div class="crmh-passo"><span>2</span> Depois de enviar, toque aqui</div>
-      <button type="button" class="crmh-main crmh-cheio" data-crmh-enviei="${lead.id}" data-skey="${skey}">${icon('check','tiny')} Já enviei</button>
-      <button type="button" class="crmh-link" data-crmh-respondeu="${lead.id}" data-skey="${skey}">O lead respondeu? Toque aqui</button>
+      <div class="crmh-passo"><span>2</span> Se responder</div>
+      ${crmhRespostasHtml(lead, preco, skey)}
+      <div class="crmh-passo"><span>3</span> Como ficou</div>
+      <button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp crmlm-agendou" data-crmh-agendou="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} Agendou? Clique aqui</button>
+      <button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp" data-crmh-enviei="${lead.id}" data-skey="${skey}">Não respondeu? Clique aqui</button>
     </div>`; };
   const cardConversa = lead=>{ const lista = (crmFluxoDe(lead)==='reativacao' && lead.stage==='novo' ? CRM_RESPOSTAS_REAT : []).concat(CRM_RESPOSTAS);
     const ab = (val.hojeResp && val.hojeResp[lead.id]) || null; const r = lista.find(x=>x.k===ab);
     return `<div class="crmh-card">${cab(lead)}
       <div class="crmh-passo"><span>1</span> O que o lead respondeu?</div>
       <div class="crmh-resps">${lista.map(x=>`<button type="button" class="crmh-fx ${x.k===ab?'on':''}" data-crmh-resp="${x.k}" data-crmh-id="${lead.id}" data-skey="${skey}">${x.rot}</button>`).join('')}</div>
-      ${r ? `<div class="crmh-passo"><span>2</span> ${r.pecas.length ? 'Copie e responda' : 'Próximo passo'}</div>${crmPecasHtml(r.pecas, lead, preco, skey)}${(r.avisos||[]).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')}${r.dica ? `<p class="crmh-dica">${escapeHtml(r.dica)}</p>` : ''}` : ''}
+      ${r ? `<div class="crmh-passo"><span>2</span> ${r.pecas.length ? 'Copie e responda' : 'Próximo passo'}</div>${crmPecasHtml(r.pecas, lead, preco, skey, 'r:'+r.k)}${(r.avisos||[]).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')}${r.dica ? `<p class="crmh-dica">${escapeHtml(r.dica)}</p>` : ''}` : ''}
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-agendou="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} Agendou</button><button type="button" class="crmh-sec" data-crmh-parou="${lead.id}" data-skey="${skey}">Não respondeu</button></div>
     </div>`; };
   const cardFim = lead=>`<div class="crmh-card">${cab(lead)}<p class="crmh-dica">Você já enviou as 5 mensagens e o lead não respondeu. Quer encerrar este lead?</p>
@@ -5846,7 +5871,7 @@ function crmHojeHtml(section, val){
       <label class="ps-label">Nome do lead</label><input class="ps-input" id="crmh-nome-${skey}" placeholder="Ex.: Maria Souza">
       <label class="ps-label">WhatsApp (se tiver)</label><input class="ps-input" id="crmh-fone-${skey}" type="tel" placeholder="(11) 99999-9999">
       <label class="ps-label">Como esse lead chegou?</label>
-      <div class="crmh-fluxo">${[['Cliente Procurou','Ele me procurou'],['Profissional Procurou','Eu procurei (paciente antigo)']].map(([t,r],i)=>`<button type="button" class="crmh-fx ${(val.hojeFormTipo||'Cliente Procurou')===t?'on':''}" data-crmh-formtipo="${escapeAttr(t)}" data-skey="${skey}">${r}</button>`).join('')}</div>
+      <div class="crmh-fluxo crmh-fluxo-linha">${[['Cliente Procurou','Ele me procurou'],['Profissional Procurou','Eu procurei (paciente antigo)']].map(([t,r],i)=>`<button type="button" class="crmh-fx ${(val.hojeFormTipo||'Cliente Procurou')===t?'on':''}" data-crmh-formtipo="${escapeAttr(t)}" data-skey="${skey}">${r}</button>`).join('')}</div>
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-add="${skey}">Adicionar</button><button type="button" class="crmh-sec" data-crmh-form="0" data-skey="${skey}">Cancelar</button></div>
     </div>` : `<button type="button" class="crmh-novo-btn" data-crmh-form="1" data-skey="${skey}">${icon('plus','tiny')} Novo lead</button>`;
   return `
@@ -13972,6 +13997,26 @@ function bindSectionEvents(sections, data, rerender, saveKey){
     try{ await navigator.clipboard.writeText(t); ok = true; }catch(e){ try{ const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); }catch(_){} }
     const orig = b.innerHTML; b.innerHTML = `${icon('check','tiny')} ${ok ? 'Copiado' : 'Não deu para copiar'}`; b.classList.add('ok'); setTimeout(()=>{ b.innerHTML = orig; b.classList.remove('ok'); }, 1600);
   }));
+  modalEl.querySelectorAll('.crmhp').forEach(box=>{
+    const chave = box.dataset.crmhp, ak = box.dataset.crmhpAk;
+    const achar = ()=>crmhLead(crmhVal(box.dataset.skey), box.dataset.crmhpLead);
+    const tog = box.querySelector('[data-crmhp-tog]'), corpo = box.querySelector('.crmhp-corpo');
+    const setAberta = ab=>{ crmhAbertas[ak] = ab; box.classList.toggle('aberta', ab); corpo.hidden = !ab; tog.querySelector('.crmlm-mais').innerHTML = `· <b>${ab ? 'Ocultar' : 'Ver mais'}</b> ${crmSeta(ab)}`; };
+    tog.addEventListener('click', ()=>setAberta(!crmhAbertas[ak]));
+    box.querySelector('[data-crmhp-editar]').addEventListener('click', ()=>{
+      const l = achar(); if(!l) return; setAberta(true);
+      const cp = box.querySelector('[data-crmh-copiar]'); const atual = cp ? cp.dataset.crmhCopiar : '';
+      corpo.innerHTML = `<textarea class="ps-input crmlm-ed" rows="6">${escapeHtml(atual)}</textarea>`;
+      const bts = box.querySelector('.crmlm-bts'), antes = bts.innerHTML;
+      bts.innerHTML = `<button type="button" class="crmlm-bt on" data-x="salvar">${icon('check','tiny')} Salvar</button><button type="button" class="crmlm-bt" data-x="cancelar">Cancelar</button>${l.editadas && l.editadas[chave] ? '<button type="button" class="crmlm-bt" data-x="original">Voltar ao original</button>' : ''}`;
+      const ta = corpo.querySelector('textarea'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+      bts.addEventListener('click', e=>{ const x = e.target.closest('[data-x]'); if(!x) return;
+        if(x.dataset.x==='salvar'){ l.editadas = l.editadas || {}; const v = ta.value.trim(); if(v) l.editadas[chave] = ta.value; else delete l.editadas[chave]; persist(); rerender(); }
+        else if(x.dataset.x==='original'){ if(l.editadas) delete l.editadas[chave]; persist(); rerender(); }
+        else rerender();
+      });
+    });
+  });
   modalEl.querySelectorAll('[data-crmh-form]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey); if(!v) return; v.hojeForm = b.dataset.crmhForm==='1'; rerender(); if(v.hojeForm){ const ni = document.getElementById('modal').querySelector(`#crmh-nome-${b.dataset.skey}`); if(ni) ni.focus(); } }));
   modalEl.querySelectorAll('[data-crmh-formtipo]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey); if(!v) return; v.hojeFormTipo = b.dataset.crmhFormtipo; modalEl.querySelectorAll('[data-crmh-formtipo]').forEach(x=>x.classList.toggle('on', x===b)); }));
   modalEl.querySelectorAll('[data-crmh-add]').forEach(b=>b.addEventListener('click', ()=>{
@@ -13987,7 +14032,8 @@ function bindSectionEvents(sections, data, rerender, saveKey){
     const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhEnviei); if(!l) return;
     const f = (CRM_FLUXO[crmFluxoDe(l)]||{})[l.stage] || {};
     l.enviadoEm = Date.now();
-    if(l.stage==='d5'){ l.fimPendente = true; l.proxEm = crmAmanha(); }
+    l.conversa = false;
+    if(l.stage==='d5'){ l.discarded = true; l.fimPendente = false; l.motivo = 'cadencia'; }
     else { const i = CRM_ORDEM.indexOf(l.stage); l.stage = CRM_ORDEM[Math.min(i+1, 5)] || 'd1'; l.proxEm = f.horas ? Date.now() + f.horas*3600000 : crmAmanha(); }
     persist(); rerender();
   }));
