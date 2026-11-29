@@ -5791,7 +5791,7 @@ function crmHojeHtml(section, val){
   const origem = l=>crmFluxoDe(l)==='reativacao' ? 'Você procurou' : 'Procurou você';
   const cab = lead=>`<div class="crmh-cab"><div class="crmh-cab-txt"><strong>${escapeHtml(lead.nome)}</strong><small>${CRM_CADENCIA.includes(lead.stage) ? crmDiaRot(lead.stage) + ' · ' + origem(lead) + (crmAtrasado(lead) ? ' · <span class="crmh-atraso">atrasado</span>' : '') : crmDiaRot(crmColuna(lead)) + (crmDataDe(lead) && ['agendado','hoje'].includes(crmColuna(lead)) ? ' · ' + crmDataTxt(lead) : '')}</small></div>${CRM_CADENCIA.includes(lead.stage) ? crmPontos(lead) : ''}</div>`;
   const campoData = (lead, rotulo, botao)=>`<label class="ps-label">${rotulo}</label><input class="ps-input" type="datetime-local" id="crmh-dt-${lead.id}" value="${escapeAttr(lead.consultaEm||'')}">
-      <button type="button" class="crmh-main crmh-cheio" data-crmh-data="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} ${botao}</button>`;
+      <button type="button" class="crmh-main crmh-cheio" data-crmh-data="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} ${botao}</button>${crmEsisBtn('crmh-esis-'+lead.id, lead, lead.consultaEm)}`;
   const cardSemData = lead=>`<div class="crmh-card">${cab(lead)}<p class="crmh-dica">Este lead agendou. Coloque a data e a hora da consulta para o app lembrar você de confirmar na véspera.</p>${campoData(lead,'Data e hora da consulta','Salvar data')}</div>`;
   const cardConfirmar = (lead, quando)=>`<div class="crmh-card">${cab(lead)}
       <div class="crmh-passo"><span>1</span> Confirme a consulta</div>
@@ -13994,6 +13994,16 @@ function bindSectionEvents(sections, data, rerender, saveKey){
   modalEl.querySelectorAll('[data-crmh-respondeu]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhRespondeu); if(!l) return; l.conversa = true; persist(); rerender(); }));
   modalEl.querySelectorAll('[data-crmh-resp]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey); if(!v) return; v.hojeResp = v.hojeResp || {}; v.hojeResp[b.dataset.crmhId] = b.dataset.crmhResp; rerender(); }));
   modalEl.querySelectorAll('[data-crmh-agendou]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhAgendou); if(!l) return; l.stage = 'agendado'; l.conversa = false; l.fimPendente = false; l.consultaEm = ''; l.confirmadoPara = null; l.agendouEm = l.agendouEm || Date.now(); persist(); rerender(); }));
+  modalEl.querySelectorAll('input[id^="crmh-dt-"]').forEach(inp=>inp.addEventListener('input', ()=>{
+    const id = inp.id.slice(8), a = modalEl.querySelector('#crmh-esis-'+id), bt = modalEl.querySelector(`[data-crmh-data="${id}"]`); if(!a || !bt) return;
+    const l = crmhLead(crmhVal(bt.dataset.skey), id); if(!l) return;
+    const u = crmEsisUrl(l, inp.value); a.href = u || '#'; a.hidden = !u;
+  }));
+  modalEl.querySelectorAll('a[id^="crmh-esis-"]').forEach(a=>a.addEventListener('click', ()=>{
+    const id = a.id.slice(10), inp = modalEl.querySelector('#crmh-dt-'+id), bt = modalEl.querySelector(`[data-crmh-data="${id}"]`); if(!inp || !inp.value || !bt) return;
+    const l = crmhLead(crmhVal(bt.dataset.skey), id); if(!l) return;
+    l.consultaEm = inp.value; l.stage = 'agendado'; l.confirmadoPara = null; l.agendouEm = l.agendouEm || Date.now(); persist(); setTimeout(rerender, 300);
+  }));
   modalEl.querySelectorAll('[data-crmh-data]').forEach(b=>b.addEventListener('click', ()=>{
     const v = crmhVal(b.dataset.skey), l = crmhLead(v, b.dataset.crmhData); if(!l) return;
     const inp = modalEl.querySelector(`#crmh-dt-${b.dataset.crmhData}`); const vv = inp && inp.value;
