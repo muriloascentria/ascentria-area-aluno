@@ -5713,7 +5713,7 @@ function crmEsisUrl(lead, quando){
   if(!quando) return '';
   const q = new URLSearchParams({agendar: quando});
   if((lead.nome||'').trim()) q.set('nome', lead.nome.trim());
-  if((lead.whatsapp||'').trim()) q.set('obs', 'WhatsApp: ' + lead.whatsapp.trim());
+  if((lead.whatsapp||'').trim()){ q.set('obs', 'WhatsApp: ' + lead.whatsapp.trim()); q.set('whats', lead.whatsapp.trim()); }
   return 'https://esis.digital/?' + q.toString();
 }
 function crmEsisBtn(id, lead, quando){
@@ -13705,7 +13705,7 @@ function renderSectionHTML(section, data){
     const anyExpanded = filledLeads.some(l=>l.expanded);
     const modoCrm = val.modo || (ehCel() ? 'hoje' : 'funil');
     const nHoje = activeLeads.filter(crmPrecisaAcao).length; setTimeout(crmBolinhas, 0);
-    const abasCrm = `<div class="crmh-abas"><button type="button" class="crmh-aba ${modoCrm==='funil'?'on':''}" data-crmh-modo="funil" data-skey="${section.key}">Funil completo</button><button type="button" class="crmh-aba ${modoCrm==='hoje'?'on':''}" data-crmh-modo="hoje" data-skey="${section.key}">Hoje${nHoje ? ` <span class="crmh-n-alerta">${nHoje}</span>` : ''}</button></div>`;
+    const abasCrm = `<div class="crmh-abas"><button type="button" class="crmh-aba ${modoCrm==='funil'?'on':''}" data-crmh-modo="funil" data-skey="${section.key}">Funil completo</button><button type="button" class="crmh-aba ${modoCrm==='hoje'?'on':''}" data-crmh-modo="hoje" data-skey="${section.key}">Pendentes${nHoje ? ` <span class="crmh-n-alerta">${nHoje}</span>` : ''}</button></div>`;
     if(modoCrm==='hoje') return `<div class="ps-section">
       <h4 class="ps-h">${section.label}</h4>
       ${abasCrm}
