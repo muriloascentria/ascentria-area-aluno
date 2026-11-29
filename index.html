@@ -1948,6 +1948,11 @@
   .crmh-form .ps-label{margin:4px 0 0;}
   .crmh-sub{font-size:12.5px;color:var(--text-mute);margin:-4px 0 10px;}
   .crmh-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .crmh-cab-dir{display:flex;align-items:center;gap:10px;flex:none;}
+  .crmh-card.fechado > :not(.crmh-cab){display:none!important;}
+  .crmh-card.fechado .crmh-cab{align-items:center;}
+  .crmh-resolver{height:34px;padding:0 16px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:inherit;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;}
+  .crmh-card:not(.fechado) .crmh-resolver{background:transparent;color:var(--accent-2,var(--accent));}
   .crmh-cab-txt{min-width:0;}
   .crmh-pontos{display:inline-flex;gap:4px;margin-top:6px;flex-shrink:0;}
   .crmh-pontos i{width:8px;height:8px;border-radius:50%;border:1px solid var(--border);display:block;}
@@ -5636,6 +5641,7 @@ function crmWaLink(fone, texto){
    box com o rótulo e "Ver mais" (o texto só aparece aberto) e, sempre visíveis, Copiar, Editar e Abrir no
    WhatsApp. A edição fica em lead.editadas com a mesma chave da janela, então vale nos dois lugares. */
 const crmhAbertas = {};
+const crmhCardsAbertos = {};
 function crmSeta(up){ return `<svg class="crmlm-seta ${up?'up':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`; }
 function crmPecasHtml(pecas, lead, preco, skey, pref){
   pref = pref || 'h';
@@ -5847,25 +5853,25 @@ function crmHojeHtml(section, val){
   const pacientes = ativos.filter(l=>['paciente','retorno','protocolo'].includes(l.stage));
   const seta = '<svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const origem = l=>crmFluxoDe(l)==='reativacao' ? 'Você procurou' : 'Procurou você';
-  const cab = lead=>`<div class="crmh-cab"><div class="crmh-cab-txt"><strong>${escapeHtml(lead.nome)}</strong><small>${CRM_CADENCIA.includes(lead.stage) ? crmDiaRot(lead.stage) + ' · ' + origem(lead) + (crmAtrasado(lead) ? ' · <span class="crmh-atraso">atrasado</span>' : '') : crmDiaRot(crmColuna(lead)) + (crmDataDe(lead) && ['agendado','hoje'].includes(crmColuna(lead)) ? ' · ' + crmDataTxt(lead) : '')}</small></div>${CRM_CADENCIA.includes(lead.stage) ? crmPontos(lead) : ''}</div>`;
+  const cab = lead=>`<div class="crmh-cab"><div class="crmh-cab-txt"><strong>${escapeHtml(lead.nome)}</strong><small>${CRM_CADENCIA.includes(lead.stage) ? crmDiaRot(lead.stage) + ' · ' + origem(lead) + (crmAtrasado(lead) ? ' · <span class="crmh-atraso">atrasado</span>' : '') : crmDiaRot(crmColuna(lead)) + (crmDataDe(lead) && ['agendado','hoje'].includes(crmColuna(lead)) ? ' · ' + crmDataTxt(lead) : '')}</small></div><div class="crmh-cab-dir">${CRM_CADENCIA.includes(lead.stage) ? crmPontos(lead) : ''}<button type="button" class="crmh-resolver" data-crmh-resolver="${lead.id}">${crmhCardsAbertos[lead.id] ? 'Fechar' : 'Resolver'}</button></div></div>`;
   const campoData = (lead, rotulo, botao)=>`<label class="ps-label">${rotulo}</label><input class="ps-input" type="datetime-local" id="crmh-dt-${lead.id}" value="${escapeAttr(lead.consultaEm||'')}">
       <button type="button" class="crmh-main crmh-cheio" data-crmh-data="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} ${botao}</button>${crmEsisBtn('crmh-esis-'+lead.id, lead, lead.consultaEm)}`;
-  const cardSemData = lead=>`<div class="crmh-card">${cab(lead)}<p class="crmh-dica">Este lead agendou. Coloque a data e a hora da consulta para o app lembrar você de confirmar na véspera.</p>${campoData(lead,'Data e hora da consulta','Salvar data')}</div>`;
-  const cardConfirmar = (lead, quando)=>`<div class="crmh-card">${cab(lead)}
+  const cardSemData = lead=>`<div class="crmh-card ${crmhCardsAbertos[lead.id] ? '' : 'fechado'}" data-crmh-card="${lead.id}">${cab(lead)}<p class="crmh-dica">Este lead agendou. Coloque a data e a hora da consulta para o app lembrar você de confirmar na véspera.</p>${campoData(lead,'Data e hora da consulta','Salvar data')}</div>`;
+  const cardConfirmar = (lead, quando)=>`<div class="crmh-card ${crmhCardsAbertos[lead.id] ? '' : 'fechado'}" data-crmh-card="${lead.id}">${cab(lead)}
       <div class="crmh-passo"><span>1</span> Confirme a consulta</div>
       ${crmPecasHtml([{msg:CRM_CONFIRMACAO[quando]}], lead, preco, skey)}
       <p class="crmh-dica">${escapeHtml(CRM_CONFIRMACAO.dica)}</p>
       <div class="crmh-passo"><span>2</span> Depois de enviar</div>
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-confirmei="${lead.id}" data-skey="${skey}">${icon('check','tiny')} JÁ ENVIEI</button><button type="button" class="crmh-sec" data-crmh-ir="remarcar" data-crmh-id="${lead.id}" data-skey="${skey}">Pediu para remarcar</button></div>
     </div>`;
-  const cardHoje = lead=>`<div class="crmh-card">${cab(lead)}
+  const cardHoje = lead=>`<div class="crmh-card ${crmhCardsAbertos[lead.id] ? '' : 'fechado'}" data-crmh-card="${lead.id}">${cab(lead)}
       ${lead.confirmadoPara!==lead.consultaEm ? `<div class="crmh-passo"><span>1</span> Ainda não confirmou? Envie agora</div>${crmPecasHtml([{msg:CRM_CONFIRMACAO.hoje}], lead, preco, skey)}<button type="button" class="crmh-link" data-crmh-confirmei="${lead.id}" data-skey="${skey}">JÁ ENVIEI A CONFIRMAÇÃO</button>` : ''}
       <div class="crmh-passo"><span>${lead.confirmadoPara!==lead.consultaEm ? 2 : 1}</span> Depois da consulta</div>
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-ir="paciente" data-crmh-id="${lead.id}" data-skey="${skey}">${icon('check','tiny')} Compareceu</button><button type="button" class="crmh-sec" data-crmh-ir="faltou" data-crmh-id="${lead.id}" data-skey="${skey}">Faltou</button></div>
       <button type="button" class="crmh-link" data-crmh-ir="remarcar" data-crmh-id="${lead.id}" data-skey="${skey}">Pediu para remarcar</button>
     </div>`;
   const cardRemarcar = lead=>{ const b = lead.stage==='faltou' ? CRM_FALTOU : CRM_REMARCAR;
-    return `<div class="crmh-card">${cab(lead)}
+    return `<div class="crmh-card ${crmhCardsAbertos[lead.id] ? '' : 'fechado'}" data-crmh-card="${lead.id}">${cab(lead)}
       <div class="crmh-passo"><span>1</span> ${lead.stage==='faltou' ? 'Retome o contato' : 'Combine a nova data'}</div>
       ${crmPecasHtml(b.pecas, lead, preco, skey)}
       <p class="crmh-dica">${escapeHtml(b.dica)}</p>
@@ -5873,14 +5879,14 @@ function crmHojeHtml(section, val){
       ${campoData(lead,'Nova data e hora','Remarcou')}
       <button type="button" class="crmh-link" data-crmh-perdido="${lead.id}" data-skey="${skey}">Não quer remarcar (mover para perdidos)</button>
     </div>`; };
-  const cardProposta = lead=>`<div class="crmh-card">${cab(lead)}
+  const cardProposta = lead=>`<div class="crmh-card ${crmhCardsAbertos[lead.id] ? '' : 'fechado'}" data-crmh-card="${lead.id}">${cab(lead)}
       <div class="crmh-passo"><span>1</span> Retome a conversa</div>
       ${crmPecasHtml(CRM_PROPOSTA.pecas, lead, preco, skey)}
       <p class="crmh-dica">${escapeHtml(CRM_PROPOSTA.dica)}</p>
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-agendou="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} Agendou</button><button type="button" class="crmh-sec" data-crmh-perdido="${lead.id}" data-skey="${skey}">Não fechou</button></div>
     </div>`;
   const cardEnviar = lead=>{ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {pecas:[]};
-    return `<div class="crmh-card">${cab(lead)}
+    return `<div class="crmh-card ${crmhCardsAbertos[lead.id] ? '' : 'fechado'}" data-crmh-card="${lead.id}">${cab(lead)}
       <div class="crmh-passo"><span>1</span> ${f.pecas.length>1 ? 'Copie e envie estas mensagens' : 'Copie e envie esta mensagem'}</div>
       ${crmPecasHtml(f.pecas, lead, preco, skey, crmColuna(lead)+':'+lead.stage)}
       ${f.dica ? `<p class="crmh-dica">${escapeHtml(f.dica)}</p>` : ''}
@@ -5893,13 +5899,13 @@ function crmHojeHtml(section, val){
     </div>`; };
   const cardConversa = lead=>{ const lista = (crmFluxoDe(lead)==='reativacao' && lead.stage==='novo' ? CRM_RESPOSTAS_REAT : []).concat(CRM_RESPOSTAS);
     const ab = (val.hojeResp && val.hojeResp[lead.id]) || null; const r = lista.find(x=>x.k===ab);
-    return `<div class="crmh-card">${cab(lead)}
+    return `<div class="crmh-card ${crmhCardsAbertos[lead.id] ? '' : 'fechado'}" data-crmh-card="${lead.id}">${cab(lead)}
       <div class="crmh-passo"><span>1</span> O que o lead respondeu?</div>
       <div class="crmh-resps">${lista.map(x=>`<button type="button" class="crmh-fx ${x.k===ab?'on':''}" data-crmh-resp="${x.k}" data-crmh-id="${lead.id}" data-skey="${skey}">${x.rot}</button>`).join('')}</div>
       ${r ? `<div class="crmh-passo"><span>2</span> ${r.pecas.length ? 'Copie e responda' : 'Próximo passo'}</div>${crmPecasHtml(r.pecas, lead, preco, skey, 'r:'+r.k)}${(r.avisos||[]).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')}${r.dica ? `<p class="crmh-dica">${escapeHtml(r.dica)}</p>` : ''}` : ''}
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-agendou="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} Agendou</button><button type="button" class="crmh-sec" data-crmh-parou="${lead.id}" data-skey="${skey}">Não respondeu</button></div>
     </div>`; };
-  const cardFim = lead=>`<div class="crmh-card">${cab(lead)}<p class="crmh-dica">Você já enviou as 5 mensagens e o lead não respondeu. Quer encerrar este lead?</p>
+  const cardFim = lead=>`<div class="crmh-card ${crmhCardsAbertos[lead.id] ? '' : 'fechado'}" data-crmh-card="${lead.id}">${cab(lead)}<p class="crmh-dica">Você já enviou as 5 mensagens e o lead não respondeu. Quer encerrar este lead?</p>
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-encerrar="${lead.id}" data-skey="${skey}">Encerrar lead</button><button type="button" class="crmh-sec" data-crmh-recomecar="${lead.id}" data-skey="${skey}">Recomeçar</button></div></div>`;
   const sec = (tit, n, corpo, sub)=>`<div class="crmh-sec-tit">${tit}${n!=null ? ` <span>${n}</span>` : ''}</div>${sub ? `<p class="crmh-sub">${sub}</p>` : ''}${corpo}`;
   const form = val.hojeForm ? `<div class="crmh-form">
@@ -14034,6 +14040,10 @@ function bindSectionEvents(sections, data, rerender, saveKey){
     const t = b.dataset.crmhCopiar; let ok = false;
     try{ await navigator.clipboard.writeText(t); ok = true; }catch(e){ try{ const ta = document.createElement('textarea'); ta.value = t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); }catch(_){} }
     const orig = b.innerHTML; b.innerHTML = `${icon('check','tiny')} ${ok ? 'Copiado' : 'Não deu para copiar'}`; b.classList.add('ok'); setTimeout(()=>{ b.innerHTML = orig; b.classList.remove('ok'); }, 1600);
+  }));
+  modalEl.querySelectorAll('[data-crmh-resolver]').forEach(b=>b.addEventListener('click', ()=>{
+    const id = b.dataset.crmhResolver, ab = !crmhCardsAbertos[id]; crmhCardsAbertos[id] = ab;
+    const card = b.closest('.crmh-card'); if(card) card.classList.toggle('fechado', !ab); b.textContent = ab ? 'Fechar' : 'Resolver';
   }));
   modalEl.querySelectorAll('.crmhp').forEach(box=>{
     const chave = box.dataset.crmhp, ak = box.dataset.crmhpAk;
