@@ -2007,6 +2007,7 @@
   .crmlm-box .crmlm-txt{font-size:14px;line-height:1.5;background:var(--bg-card,transparent);border:1px solid var(--border);border-radius:9px;padding:10px 12px;}
   .crmlm-box.enviada .crmlm-txt{color:var(--text-dim);}
   .crmlm-box .crmh-dica{margin:0;}
+  .crmlm-aviso{border:1px solid var(--accent);border-radius:12px;background:rgba(141,145,111,.12);padding:12px 14px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text);line-height:1.45;}
   .crmlm-mais{display:inline-flex;align-items:center;gap:3px;color:var(--accent-2,var(--accent));}
   .crmlm-seta{width:13px;height:13px;transition:transform .15s;}
   .crmlm-seta.up{transform:rotate(180deg);}
@@ -5495,7 +5496,7 @@ const CRM_FLUXO = {
       {rot:'Mensagem 3A · Se já atendeu casos parecidos', msg:'Já acompanhei muitas pessoas em situações parecidas com a sua e sei como pode ser desafiador dar o primeiro passo. Muitos clientes relatam mudanças significativas.'},
       {rot:'Mensagem 3B · Se ainda não atendeu', msg:'As intervenções que utilizo têm resultados expressivos para essa demanda.'},
       {rot:'Mensagem 4 · Preço e convite', msg:'O investimento para uma consulta é de [valor]. Podemos agendar o seu atendimento? Qual período fica melhor para você?'},
-    ], dica:'Envie as mensagens nesta ordem, uma depois da outra. Se tiver depoimentos ou exemplos, mande junto. Se o lead não responder em 3 horas, o app traz a próxima mensagem.', horas:3 },
+    ], dica:'Envie as mensagens nesta ordem, uma depois da outra. Se o lead não responder ou você não fizer novas movimentações, em 3 horas o app vai te notificar para o próximo passo.', avisos:['Aguarde a resposta para seguir.','Se responder o período, ofereça dois dias com horários alternados no período escolhido.'], horas:3 },
     d1: { pecas:[{msg:'Oi, [nome]. Você tem mais alguma dúvida?'}] },
     d2: { pecas:[{msg:'Poderia ouvir o áudio que eu enviei?'}] },
     d3: { pecas:[{msg:'Existe algum motivo para você não querer mais agendar o seu atendimento, para que eu possa encerrar o atendimento e não incomodar mais?'}] },
@@ -5521,7 +5522,7 @@ const CRM_RESPOSTAS = [
     {msg:'Entendo, organizar o financeiro é muito importante. Mas deixa eu entender uma coisa, o financeiro é o único impedimento?'},
     {rot:'Se responder sim', msg:'Se eu te ajudar a encontrar uma forma de encaixar o investimento na sua capacidade de pagamento, ficaria bom?'},
     {rot:'Se responder sim de novo', msg:'Certo, qual seria um valor de parcela que você conseguiria se comprometer sem gerar ansiedade?'}]},
-  {k:'agendar', rot:'Quer agendar', dica:'Siga a Jornada do Paciente no Painel do Método (aba Jornada do Usuário) e toque em "Agendou" quando marcar.', pecas:[]},
+  {k:'agendar', rot:'Quer agendar', pecas:[{msg:'Certo, qual período fica melhor para você?'}], avisos:['Em seguida, ofereça dois dias com horários alternados no período escolhido.'], dica:'Depois, siga a Jornada do Paciente no Painel do Método (aba Jornada do Usuário) e toque em "Agendou" quando marcar.'},
 ];
 /* respostas extras do primeiro contato de reativação (aparecem só nesse caso, antes das demais) */
 const CRM_RESPOSTAS_REAT = [
@@ -5662,9 +5663,9 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
   const render = ()=>{
     textos = [];
     const col = crmColuna(lead);
-    let agora = [], dica = '', resps = false;
+    let agora = [], dica = '', resps = false, avisos = [];
     if(col==='conversa') resps = true;
-    else if(CRM_CADENCIA.includes(lead.stage)){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {pecas:[]}; agora = f.pecas; dica = f.dica || ''; resps = true; }
+    else if(CRM_CADENCIA.includes(lead.stage)){ const f = (CRM_FLUXO[crmFluxoDe(lead)]||{})[lead.stage] || {pecas:[]}; agora = f.pecas; dica = f.dica || ''; resps = true; avisos = f.avisos || ['Aguarde a resposta para seguir.']; }
     else if(col==='hoje'){ agora = [{rot:'Confirmação de hoje', msg:CRM_CONFIRMACAO.hoje}]; dica = CRM_CONFIRMACAO.dica; }
     else if(col==='agendado'){ if(crmDataDe(lead)){ agora = [{rot:'Confirmação na véspera', msg:CRM_CONFIRMACAO.amanha}]; dica = CRM_CONFIRMACAO.dica; } else dica = 'Coloque a data e a hora da consulta acima para a confirmação já sair com o horário certo.'; }
     else if(col==='remarcar'){ agora = CRM_REMARCAR.pecas; dica = CRM_REMARCAR.dica; }
@@ -5696,7 +5697,8 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
       </div>
       ${agora.length ? `<div class="crmlm-sec">${agora.length>1 ? 'Mensagens desta etapa' : 'Mensagem desta etapa'}</div>${agora.map((pc,i)=>linha(col+':'+lead.stage+':'+i, pc.rot || (agora.length>1 ? 'Mensagem '+(i+1) : 'Mensagem'), pc.msg)).join('')}` : ''}
       ${dica ? `<p class="crmh-dica">${escapeHtml(dica)}</p>` : ''}
-      ${resps ? `<div class="crmlm-sec">Se responder</div>${lista.map(x=>x.pecas.length ? x.pecas.map((pc,i)=>linha('r:'+x.k+':'+i, x.rot + (pc.rot ? ' · ' + pc.rot : ''), pc.msg, i===0 ? x.dica : '')).join('') : linha('r:'+x.k+':dica', x.rot, null, x.dica)).join('')}` : ''}
+      ${avisos.map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')}
+      ${resps ? `<div class="crmlm-sec">Se responder</div>${lista.map(x=>(x.pecas.length ? x.pecas.map((pc,i)=>linha('r:'+x.k+':'+i, x.rot + (pc.rot ? ' · ' + pc.rot : ''), pc.msg, i===0 ? x.dica : '')).join('') : linha('r:'+x.k+':dica', x.rot, null, x.dica)) + (x.avisos||[]).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')).join('')}` : ''}
       ${proxDia || (lead.stage==='d5' && col!=='conversa') ? `<button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp" data-lm-avancar="1">${proxDia ? `Não respondeu? Mover para o ${crmDiaRot(proxDia).replace(' de 5','')}` : 'Não respondeu ao Dia 5? Mover para perdidos'}</button>` : ''}
     </div>`;
     if(editando){ const ta = ov.querySelector('#lm-ed'); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
@@ -5787,6 +5789,7 @@ function crmHojeHtml(section, val){
       <div class="crmh-passo"><span>1</span> ${f.pecas.length>1 ? 'Copie e envie estas mensagens' : 'Copie e envie esta mensagem'}</div>
       ${crmPecasHtml(f.pecas, lead, preco, skey)}
       ${f.dica ? `<p class="crmh-dica">${escapeHtml(f.dica)}</p>` : ''}
+      ${(f.avisos||[]).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')}
       <div class="crmh-passo"><span>2</span> Depois de enviar, toque aqui</div>
       <button type="button" class="crmh-main crmh-cheio" data-crmh-enviei="${lead.id}" data-skey="${skey}">${icon('check','tiny')} Já enviei</button>
       <button type="button" class="crmh-link" data-crmh-respondeu="${lead.id}" data-skey="${skey}">O lead respondeu? Toque aqui</button>
@@ -5796,7 +5799,7 @@ function crmHojeHtml(section, val){
     return `<div class="crmh-card">${cab(lead)}
       <div class="crmh-passo"><span>1</span> O que o lead respondeu?</div>
       <div class="crmh-resps">${lista.map(x=>`<button type="button" class="crmh-fx ${x.k===ab?'on':''}" data-crmh-resp="${x.k}" data-crmh-id="${lead.id}" data-skey="${skey}">${x.rot}</button>`).join('')}</div>
-      ${r ? `<div class="crmh-passo"><span>2</span> ${r.pecas.length ? 'Copie e responda' : 'Próximo passo'}</div>${r.dica ? `<p class="crmh-dica">${escapeHtml(r.dica)}</p>` : ''}${crmPecasHtml(r.pecas, lead, preco, skey)}` : ''}
+      ${r ? `<div class="crmh-passo"><span>2</span> ${r.pecas.length ? 'Copie e responda' : 'Próximo passo'}</div>${crmPecasHtml(r.pecas, lead, preco, skey)}${(r.avisos||[]).map(a=>`<div class="crmlm-aviso">${escapeHtml(a)}</div>`).join('')}${r.dica ? `<p class="crmh-dica">${escapeHtml(r.dica)}</p>` : ''}` : ''}
       <div class="crmh-fim"><button type="button" class="crmh-main" data-crmh-agendou="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} Agendou</button><button type="button" class="crmh-sec" data-crmh-parou="${lead.id}" data-skey="${skey}">Não respondeu</button></div>
       <button type="button" class="crmh-link" data-crmh-ir="proposta" data-crmh-id="${lead.id}" data-skey="${skey}">Recebeu o valor e não fechou</button>
     </div>`; };
