@@ -271,6 +271,12 @@
   #menu-btn{position:relative;}
   #menu-btn > .msg-bol{position:absolute;top:-3px;right:-5px;}
   .equipe-card{position:relative;}
+  .quadrant-card{position:relative;}
+  .quadrant-card > .crm-bol, .topic-row > .crm-bol{position:absolute;top:10px;right:10px;}
+  .topic-row{position:relative;}
+  .topic-row > .crm-bol{top:50%;right:auto;left:-6px;transform:translateY(-50%);}
+  .crm-lead-bol{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--danger,#d9534f);margin-right:6px;vertical-align:middle;box-shadow:0 0 0 3px rgba(217,83,79,.18);}
+  .crmh-aba span.crmh-n-alerta{background:var(--danger,#d9534f);}
   .equipe-card > .msg-bol{position:absolute;top:12px;right:12px;min-width:24px;height:24px;line-height:1;font-size:12.5px;border-radius:12px;}
   .nav-item.active{background:var(--accent-soft);color:var(--accent-2);font-weight:700;}
   .nav-item.active .icon{stroke:var(--accent-2);}
@@ -5583,6 +5589,33 @@ function crmFluxoDe(lead){ return lead && lead.tipo==='Profissional Procurou' ? 
 function crmDiaRot(stage){ if(stage==='novo') return 'Primeiro contato'; if(/^d[1-5]$/.test(stage||'')) return `Dia ${stage.slice(1)} de 5`; const st = CRM_STAGES.find(x=>x.key===stage); return st ? st.label : 'Primeiro contato'; }
 function crmAmanha(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+1); return d.getTime(); }
 function crmVencido(lead){ return !lead.proxEm || lead.proxEm <= Date.now(); }
+/* Lead com algo para fazer agora (29/11/2026): é o que acende a bolinha vermelha no menu (Painel do Método),
+   no card Vendas, no CRM, na aba Hoje e no próprio card do lead. A mensagem do Dia 1 só "vence" 3 horas
+   depois do primeiro contato (proxEm), então a bolinha aparece sozinha quando chega a hora. */
+function crmPrecisaAcao(l){
+  if(!l || l.discarded || !(l.nome||'').trim()) return false;
+  return (CRM_CADENCIA.includes(l.stage) && !l.conversa && crmVencido(l)) || crmConsultaHoje(l) || (crmConsultaAmanha(l) && l.confirmadoPara!==l.consultaEm) || ['remarcar','faltou'].includes(l.stage) || (l.stage==='agendado' && !crmDataDe(l));
+}
+function crmPendentesN(sid){
+  if(!sid) return 0;
+  const d = getTopicData(sid, 'diagnosticos-leads'); const leads = (d && d.crmLeads && d.crmLeads.leads) || [];
+  return leads.filter(crmPrecisaAcao).length;
+}
+function crmBolinha(el, n, grande){
+  if(!el) return; let b = el.querySelector(':scope > .msg-bol.crm-bol');
+  if(!n){ if(b) b.remove(); return; }
+  if(!b){ b = document.createElement('span'); b.className = 'msg-bol crm-bol' + (grande ? ' crm-bol-n' : ''); el.appendChild(b); }
+  b.textContent = n>99 ? '99+' : String(n); b.title = n===1 ? '1 lead com algo para fazer no CRM' : n + ' leads com algo para fazer no CRM';
+}
+function crmBolinhas(){
+  try{
+    const n = (typeof currentRole!=='undefined' && currentRole==='aluno') ? crmPendentesN(currentStudentId) : 0;
+    crmBolinha(document.querySelector('.nav-item[data-view="painel"]'), n);
+    crmBolinha(document.querySelector('#view-painel [data-quadrant="vendas"]'), n, true);
+    crmBolinha(document.querySelector('#view-painel [data-topic="diagnosticos-leads"]'), n, true);
+  }catch(e){}
+}
+setInterval(crmBolinhas, 60000);
 function crmAtrasado(lead){ if(!lead.proxEm) return false; const h = new Date(); h.setHours(0,0,0,0); return lead.proxEm < h.getTime(); }
 function crmTexto(msg, lead, preco){
   const pn = ((lead && lead.nome) || '').trim().split(/\s+/)[0] || '';
@@ -13035,6 +13068,7 @@ function renderPainel(){
         }).join('')}
       </div>
     `;
+    crmBolinhas();
     document.querySelectorAll('[data-quadrant]').forEach(elx=>elx.addEventListener('click',()=>{
       panelQuadrantId = elx.dataset.quadrant; renderPainel();
     }));
@@ -13054,6 +13088,7 @@ function renderPainel(){
         </button>`;
       }).join('')}
     `;
+    crmBolinhas();
     document.getElementById('panel-back').addEventListener('click',()=>{panelQuadrantId=null; renderPainel();});
     document.querySelectorAll('[data-topic]').forEach(elx=>elx.addEventListener('click',()=>openTopicModal(q, elx.dataset.topic)));
   }
@@ -13612,7 +13647,7 @@ function renderSectionHTML(section, data){
       const isExpanded = !!lead.expanded && temNome;
       const nameField = isExpanded
         ? `<input class="ps-input crm-card-name" data-fkind="crm-field" data-skey="${section.key}" data-crmid="${lead.id}" data-col="nome" value="${escapeAttr(lead.nome||'')}" placeholder="Nome do lead / @">`
-        : `<span class="crm-card-name-display ${temNome?'':'crm-card-novo'}" data-crmabrir="${lead.id}" data-skey="${section.key}" title="${temNome ? 'Abrir o lead: registro e mensagens' : 'Clique para preencher os dados do lead'}">${temNome ? escapeHtml(lead.nome) : 'Novo lead'}</span>`;
+        : `<span class="crm-card-name-display ${temNome?'':'crm-card-novo'}" data-crmabrir="${lead.id}" data-skey="${section.key}" title="${temNome ? 'Abrir o lead: registro e mensagens' : 'Clique para preencher os dados do lead'}">${crmPrecisaAcao(lead) ? '<i class="crm-lead-bol" title="Tem algo para fazer com este lead agora"></i>' : ''}${temNome ? escapeHtml(lead.nome) : 'Novo lead'}</span>`;
       const toggleBtn = temNome
         ? `<button type="button" class="crm-toggle-btn" data-crmtoggle="${lead.id}" data-skey="${section.key}" title="${isExpanded?'Recolher':'Expandir'}">${icon(isExpanded?'up':'down','tiny')}</button>`
         : '';
@@ -13667,8 +13702,8 @@ function renderSectionHTML(section, data){
     const filledLeads = activeLeads.filter(l=>(l.nome||'').trim()!=='');
     const anyExpanded = filledLeads.some(l=>l.expanded);
     const modoCrm = val.modo || (ehCel() ? 'hoje' : 'funil');
-    const nHoje = activeLeads.filter(l=>(l.nome||'').trim() && ((CRM_CADENCIA.includes(l.stage) && !l.conversa && crmVencido(l)) || crmConsultaHoje(l) || (crmConsultaAmanha(l) && l.confirmadoPara!==l.consultaEm) || ['remarcar','faltou'].includes(l.stage) || (l.stage==='agendado' && !crmDataDe(l)))).length;
-    const abasCrm = `<div class="crmh-abas"><button type="button" class="crmh-aba ${modoCrm==='funil'?'on':''}" data-crmh-modo="funil" data-skey="${section.key}">Funil completo</button><button type="button" class="crmh-aba ${modoCrm==='hoje'?'on':''}" data-crmh-modo="hoje" data-skey="${section.key}">Hoje${nHoje ? ` <span>${nHoje}</span>` : ''}</button></div>`;
+    const nHoje = activeLeads.filter(crmPrecisaAcao).length; setTimeout(crmBolinhas, 0);
+    const abasCrm = `<div class="crmh-abas"><button type="button" class="crmh-aba ${modoCrm==='funil'?'on':''}" data-crmh-modo="funil" data-skey="${section.key}">Funil completo</button><button type="button" class="crmh-aba ${modoCrm==='hoje'?'on':''}" data-crmh-modo="hoje" data-skey="${section.key}">Hoje${nHoje ? ` <span class="crmh-n-alerta">${nHoje}</span>` : ''}</button></div>`;
     if(modoCrm==='hoje') return `<div class="ps-section">
       <h4 class="ps-h">${section.label}</h4>
       ${abasCrm}
@@ -13991,6 +14026,17 @@ function bindSectionEvents(sections, data, rerender, saveKey){
   /* ===== CRM · Mensagens de hoje: ações ===== */
   const crmhVal = skey=>{ const section = sections.find(x=>x.key===skey); return section ? sectionValue(data, section) : null; };
   const crmhLead = (val, id)=>val ? val.leads.find(l=>l.id===id) : null;
+  /* Rodinha do mouse no Funil completo: rola as colunas para os lados (a barra de baixo), a não ser que a
+     coluna embaixo do cursor ainda tenha o que rolar para cima ou para baixo. */
+  modalEl.querySelectorAll('.crm-board').forEach(bd=>bd.addEventListener('wheel', e=>{
+    if(e.ctrlKey || bd.scrollWidth <= bd.clientWidth) return;
+    if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const col = e.target.closest('.crm-col-body');
+    if(col && col.scrollHeight > col.clientHeight + 1){ const desce = e.deltaY > 0;
+      if((desce && col.scrollTop + col.clientHeight < col.scrollHeight - 1) || (!desce && col.scrollTop > 0)) return; }
+    const antes = bd.scrollLeft; bd.scrollLeft += e.deltaY * (e.deltaMode===1 ? 32 : 1);
+    if(bd.scrollLeft !== antes) e.preventDefault();
+  }, {passive:false}));
   modalEl.querySelectorAll('[data-crmh-modo]').forEach(b=>b.addEventListener('click', ()=>{ const v = crmhVal(b.dataset.skey); if(!v) return; v.modo = b.dataset.crmhModo; persist(); rerender(); }));
   modalEl.querySelectorAll('[data-crmh-copiar]').forEach(b=>b.addEventListener('click', async ()=>{
     const t = b.dataset.crmhCopiar; let ok = false;
@@ -18815,6 +18861,7 @@ function msgBolinhas(){
       else { if(!t){ t = document.createElement('span'); t.className = 'reu-badge'; card.appendChild(t); } t.textContent = pend[v].partes.join(' · '); }
     }
   });
+  crmBolinhas();
   /* A bolinha fica só ao lado do item no menu lateral: tira as que existiam no botão do menu e no card do Início. */
   document.querySelectorAll('#menu-btn > .msg-bol, [data-equipe-go="mensagens"] > .msg-bol').forEach(x=>x.remove());
 }
