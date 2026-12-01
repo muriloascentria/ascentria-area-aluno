@@ -8554,7 +8554,7 @@ function syncVendaSessaoDelete(id){
 function mapClienteRow(row){
   return {
     id: row.id, nome: row.nome || '', cpf: row.cpf || '', cnpj: row.cnpj || '',
-    nascimento: row.nascimento || '', whatsapp: row.whatsapp || '', email: row.email || '',
+    nascimento: row.nascimento || '', whatsapp: row.whatsapp || '', email: row.email || '', email2: row.email2 || '',
     cep: row.cep || '', endereco: row.endereco || '', numero: row.numero || '', complemento: row.complemento || '',
     bairro: row.bairro || '', estado: row.estado || '', cidade: row.cidade || '',
     comoConheceu: row.como_conheceu || '', tags: row.tags || [],
@@ -8566,7 +8566,7 @@ function mapClienteRow(row){
 function clientePayload(c){
   return {
     nome: c.nome, cpf: c.cpf || null, cnpj: c.cnpj || null, nascimento: c.nascimento || null,
-    whatsapp: c.whatsapp || null, email: c.email || null, cep: c.cep || null, endereco: c.endereco || null,
+    whatsapp: c.whatsapp || null, email: c.email || null, email2: c.email2 || null, cep: c.cep || null, endereco: c.endereco || null,
     numero: c.numero || null, complemento: c.complemento || null, ponto_referencia: c.pontoReferencia || null,
     bairro: c.bairro || null, estado: c.estado || null, cidade: c.cidade || null, pais: c.pais || 'Brasil',
     como_conheceu: c.comoConheceu || null, tags: c.tags || [], student_id: c.studentId || null,
@@ -28182,7 +28182,7 @@ function embmEnviadas(sid){ const m = ((EMB[sid]||{}).metodo)||{}; return EMBM_M
 function embmCadastro(s){
   const dig = x=>String(x||'').replace(/\D/g,'');
   const email = String((s.cadastro||{}).email||'').trim().toLowerCase(), cpf = dig((s.cadastro||{}).cpf);
-  return CLIENTES_REGISTRO.find(c=>c.studentId===s.id) || CLIENTES_REGISTRO.find(c=>(email && String(c.email||'').trim().toLowerCase()===email) || (cpf.length===11 && dig(c.cpf)===cpf)) || null;
+  return CLIENTES_REGISTRO.find(c=>c.studentId===s.id) || CLIENTES_REGISTRO.find(c=>(email && (String(c.email||'').trim().toLowerCase()===email || String(c.email2||'').trim().toLowerCase()===email)) || (cpf.length===11 && dig(c.cpf)===cpf)) || null;
 }
 function embmColuna(sid){ const n = embmEnviadas(sid); return n>=EMBM_MSGS.length ? 'fim' : (n>0 ? 'mensagens' : 'novo'); }
 function embmLinkFormulario(s){
@@ -29138,7 +29138,7 @@ function renderVisaoGeral(){
 function renderClientes(){
   const busca = (clientesBusca||'').trim().toLowerCase();
   const filtrados = CLIENTES_REGISTRO.filter(c=>
-    !busca || c.nome.toLowerCase().includes(busca) || (c.email||'').toLowerCase().includes(busca) || (c.cpf||'').includes(busca)
+    !busca || c.nome.toLowerCase().includes(busca) || (c.email||'').toLowerCase().includes(busca) || (c.email2||'').toLowerCase().includes(busca) || (c.cpf||'').includes(busca)
     || (c.tags||[]).some(t=>t.toLowerCase().includes(busca))
   ).sort((a,b)=> clientesOrdem==='nome'
     ? a.nome.localeCompare(b.nome,'pt-BR',{sensitivity:'base'})
@@ -29274,6 +29274,7 @@ function openClienteDetalheModal(id){
           ${linha('Nascimento', c.nascimento? formatDateBR(c.nascimento) : '')}
           ${linha('WhatsApp', escapeHtml(c.whatsapp))}
           ${linha('E-mail', escapeHtml(c.email))}
+          ${c.email2 ? linha('E-mail 2', escapeHtml(c.email2)) : ''}
           ${linha('Como conheceu', escapeHtml(c.comoConheceu))}
         </table>
         <table class="dados" style="width:100%;border-collapse:collapse;font-size:12.5px">
@@ -29457,6 +29458,7 @@ function openClienteModal(id){
         ${f('nascimento','Data de nascimento','nascimento','type="date"')}
         ${f('whatsapp','WhatsApp','whatsapp','placeholder="(00) 00000-0000"')}
         ${f('email','E-mail','email','type="email"')}
+        ${f('email2','E-mail 2 (opcional)','email2','type="email"')}
       </div>
       <div class="ps-section fin-form-grid">
         <div><label class="ps-label">CEP</label><input class="ps-input" id="cl-cep" value="${escapeAttr(d.cep)}" placeholder="00000-000" inputmode="numeric"><div id="cl-cep-msg" style="font-size:11.5px;color:var(--text-mute);margin-top:4px"></div></div>
@@ -29525,8 +29527,10 @@ function openClienteModal(id){
     if(!nome){ alert('Informe o nome.'); document.getElementById('cl-nome').focus(); return; }
     const email = v('email');
     if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ alert('E-mail inválido.'); return; }
+    const email2 = v('email2');
+    if(email2 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email2)){ alert('E-mail 2 inválido.'); return; }
     Object.assign(d, {
-      nome, cpf:v('cpf'), cnpj:v('cnpj'), nascimento:v('nascimento'), whatsapp:v('whatsapp'), email,
+      nome, cpf:v('cpf'), cnpj:v('cnpj'), nascimento:v('nascimento'), whatsapp:v('whatsapp'), email, email2,
       cep:v('cep'), endereco:v('endereco'), numero:v('numero'), complemento:v('complemento'), pontoReferencia:v('referencia'),
       bairro:v('bairro'), estado:v('estado').toUpperCase(), cidade:v('cidade'), pais:v('pais')||'Brasil', comoConheceu:v('conheceu'),
       studentId: document.getElementById('cl-aluno').value || null,
