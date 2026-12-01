@@ -1227,6 +1227,7 @@
   .com-card-total strong{color:var(--accent);}
   .com-regras{margin:0 0 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-elev);padding:12px 16px;font-size:13px;}
   .fin-busca.com-busca{display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto !important;gap:12px;align-items:end;}
+  .ps-swatch .ps-input.ps-sw-invalido{border-color:var(--danger) !important;color:var(--danger);}
   .com-carregando{min-height:52vh;display:flex;align-items:center;justify-content:center;}
   .com-carregando img{width:200px;max-width:60vw;height:auto;filter:var(--logo-filter);animation:bootPulso 1.4s ease-in-out infinite;}
   .com-campo2{display:flex;flex-direction:column;gap:6px;min-width:0;}
@@ -13097,8 +13098,14 @@ function topicFaltando(topic, data){
       });
     }
     else if(sec.type==='swatches'){
-      const vaz = sectionValue(data, sec).filter(v=>!psEhNA(v) && !/^#([0-9a-f]{3}){1,2}$/i.test(String(v||'').replace(/\s+/g,''))).length;
-      out.push(`${sec.label || 'Paleta'} (${vaz} ${vaz===1?'cor vazia':'cores vazias'})`);
+      /* 01/12/2026: código preenchido mas inválido (ex.: "6F3EC#F") não é "cor vazia": avisa que o código está errado. */
+      const vals = sectionValue(data, sec).filter(v=>!psEhNA(v)).map(v=>String(v||'').replace(/\s+/g,''));
+      const ok = v=>/^#([0-9a-f]{3}){1,2}$/i.test(v);
+      const vaz = vals.filter(v=>!v).length, inv = vals.filter(v=>v && !ok(v));
+      const partes = [];
+      if(vaz) partes.push(`${vaz} ${vaz===1?'cor vazia':'cores vazias'}`);
+      if(inv.length) partes.push(`${inv.length===1?'código de cor inválido':'códigos de cor inválidos'}: ${inv.join(', ')}`);
+      if(partes.length) out.push(`${sec.label || 'Paleta'} (${partes.join('; ')})`);
     }
     else out.push(sec.label || 'uma seção');
   });
@@ -13487,7 +13494,7 @@ function renderSectionHTML(section, data){
           const hex = /^#([0-9a-f]{3}){1,2}$/i.test(v)? v : '#1c1e19';
           return `<div class="ps-swatch">
             <span class="ps-swatch-dot${na?' ps-swatch-na':''}" style="${na?'':`background:${hex}`}"></span>
-            <input class="ps-input" data-fkind="swatches" data-skey="${section.key}" data-idx="${i}" value="${escapeAttr(v)}" placeholder="#xxxxxx">
+            <input class="ps-input${(!na && String(v||'').trim() && !/^#([0-9a-f]{3}){1,2}$/i.test(String(v).replace(/\s+/g,''))) ? ' ps-sw-invalido' : ''}" data-fkind="swatches" data-skey="${section.key}" data-idx="${i}" value="${escapeAttr(v)}" placeholder="#xxxxxx" title="Código da cor no formato #RRGGBB, ex.: #405B4B">
           </div>`;
         }).join('')}
       </div>` : ''}
