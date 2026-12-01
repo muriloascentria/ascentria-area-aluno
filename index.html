@@ -4075,7 +4075,8 @@
   .mc-stcel{display:flex;align-items:center;gap:4px;} .mc-stcel .ps-input{flex:1;min-width:0;}
   .mc-del{flex:0 0 auto;background:none;border:0;color:var(--text-mute);cursor:pointer;padding:4px;display:inline-flex;} .mc-del:hover{color:var(--danger);}
   .mc-acoes{display:flex;flex-wrap:wrap;gap:10px;}
-  .ms-abas{margin-bottom:12px;} .ms-n{display:inline-flex;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger,#d9534f);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;margin-left:4px;} .ms-n.ok{background:var(--success);}
+  .ms-abas{margin-bottom:12px;} .ms-topo{display:flex;justify-content:flex-end;margin:-4px 0 10px;} .ms-regras-btn{display:inline-flex;align-items:center;gap:6px;font-weight:800;letter-spacing:.06em;font-size:12px;}
+  .app-confirm-card.ms-regras{max-width:520px;text-align:left;} .ms-regras h5{margin:14px 0 6px;font-size:12px;letter-spacing:.08em;color:var(--text-mute);} .ms-regras ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45;} .ms-regras-nota{margin:8px 0 0;font-size:13px;color:var(--text-mute);} .ms-n{display:inline-flex;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger,#d9534f);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;margin-left:4px;} .ms-n.ok{background:var(--success);}
   .ms-item{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;background:var(--surface,transparent);}
   .ms-item.ms-postado{opacity:.75;} .ms-num{font-weight:800;font-size:12px;letter-spacing:.08em;color:var(--text-mute);}
   .ms-corpo{display:flex;flex-direction:column;gap:6px;min-width:0;} .ms-desc{font-weight:600;}
@@ -21624,11 +21625,32 @@ function mcStoriesHtml(sem, dono){
         ${dono ? `<button type="button" class="mc-del" data-ms-del="${r.id}" title="Excluir este story">${icon('trash','tiny')}</button>` : ''}
       </div>
     </div>`; }).join('');
-  return `<div class="fs-semanas ms-abas">${abas}</div>
+  return `<div class="ms-topo"><button type="button" class="link-btn ms-regras-btn" data-ms-regras>${icon('file','tiny')} REGRAS GERAIS</button></div>
+    <div class="fs-semanas ms-abas">${abas}</div>
     ${linhas || `<div class="empty-state">Nenhum story para este dia${dono ? '. Clique em "Adicionar story" para montar a sequência.' : '.'}</div>`}
     ${dono ? `<div class="mc-acoes"><button type="button" class="btn-outline mc-btn" id="ms-add">${icon('plus','tiny')}<span>Adicionar story</span></button></div>` : ''}`;
 }
+function mcStoriesRegras(){
+  const wrap = document.createElement('div'); wrap.className = 'app-confirm-backdrop';
+  const li = (a,b)=>`<li><b>${a}:</b> ${b}</li>`;
+  wrap.innerHTML = `<div class="app-confirm-card ms-regras">
+      <h4>Regras gerais dos Stories</h4>
+      <h5>LEGENDA</h5>
+      <ul>${li('Fonte','Galliard')}${li('Tamanho','8')}${li('Cor','Branco')}${li('Sombra','Preto | opacidade da sombra: 14 | desfocar da sombra: 8 | distância da sombra: 4 | ângulo da sombra: -48')}${li('Animação da legenda','Escala de frase curta')}</ul>
+      <p class="ms-regras-nota">Salve como predefinições no CapCut para usar sempre.</p>
+      <h5>OUTROS</h5>
+      <ul><li>Sempre que tiver a palavra <b>pra</b>, substitua por <b>para</b>.</li><li>Números de um a nove por extenso; a partir de 10, em algarismos.</li></ul>
+      <div class="app-confirm-actions"><button type="button" class="btn-accent" data-x>Fechar</button></div>
+    </div>`;
+  document.body.appendChild(wrap);
+  const fechar = ()=>{ wrap.remove(); document.removeEventListener('keydown', esc, true); };
+  const esc = e=>{ if(e.key==='Escape'){ e.stopPropagation(); fechar(); } };
+  document.addEventListener('keydown', esc, true);
+  wrap.querySelector('[data-x]').addEventListener('click', fechar);
+  wrap.addEventListener('click', e=>{ if(e.target===wrap) fechar(); });
+}
 function mcStoriesBind(el, sem){
+  el.querySelectorAll('[data-ms-regras]').forEach(b=>b.addEventListener('click', mcStoriesRegras));
   el.querySelectorAll('[data-ms-dia]').forEach(b=>b.addEventListener('click', ()=>{ MC_STORIES.dia = b.dataset.msDia; renderMarca(); }));
   const lista = ()=>MC_STORIES.porSem[sem]||[];
   el.querySelectorAll('[data-ms-st]').forEach(b=>b.addEventListener('click', async ()=>{
