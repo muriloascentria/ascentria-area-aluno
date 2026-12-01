@@ -1227,6 +1227,8 @@
   .com-card-total strong{color:var(--accent);}
   .com-regras{margin:0 0 16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-elev);padding:12px 16px;font-size:13px;}
   .fin-busca.com-busca{display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto !important;gap:12px;align-items:end;}
+  .com-carregando{min-height:52vh;display:flex;align-items:center;justify-content:center;}
+  .com-carregando img{width:200px;max-width:60vw;height:auto;filter:var(--logo-filter);animation:bootPulso 1.4s ease-in-out infinite;}
   .com-campo2{display:flex;flex-direction:column;gap:6px;min-width:0;}
   .com-campo2 > span{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .com-busca #com-copiar, .com-regras summary{text-transform:uppercase;letter-spacing:.5px;font-size:12.5px;font-weight:700;}
@@ -29913,7 +29915,8 @@ async function renderFinComissao(container){
   const c = COMISSAO_CONTRATOS.find(x=>x.id===comSel) || COMISSAO_CONTRATOS[0];
   const meses = comMesesDisponiveis(c);
   if(!comMes || !meses.includes(comMes)) comMes = meses[0];
-  container.innerHTML = `<div class="com-wrap"><p class="desc">Carregando vendas…</p></div>`;
+  const logoSrc = (document.querySelector('.brand-logo')||{}).src || '';
+  container.innerHTML = `<div class="com-carregando" role="status" aria-label="Carregando">${logoSrc ? `<img src="${logoSrc}" alt="essência PLAT">` : ''}</div>`;
   let dados;
   try{ dados = await comCarregar(c, comMes); }
   catch(e){ console.error('comissao', e); container.innerHTML = `<div class="empty-state">Não foi possível carregar as vendas agora (${escapeHtml(e.message||'')}). Tente de novo.</div>`; return; }
