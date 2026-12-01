@@ -21615,9 +21615,8 @@ function mcStoriesHtml(sem, dono){
     return `<div class="ms-item ms-${r.status==='Postado'?'postado':r.status==='Produzindo'?'produzindo':'novo'}">
       <div class="ms-num">STORIES ${i+1}</div>
       <div class="ms-corpo">
-        ${dono ? `<input class="ps-input ms-in" data-ms-id="${r.id}" data-ms-k="descricao" value="${escapeAttr(r.descricao||'')}" placeholder="O que é este story (ex.: vídeo bruto para editar)">
-                   <div class="mc-lnk"><input class="ps-input ms-in" data-ms-id="${r.id}" data-ms-k="link" value="${escapeAttr(r.link||'')}" placeholder="Link do vídeo bruto no Drive">${mcAbrir(r.link)}</div>`
-               : `<div class="ms-desc">${escapeHtml(r.descricao||'Sem descrição')}</div>${temLink ? `<a class="mc-abrir-txt" href="${escapeAttr(String(r.link).trim())}" target="_blank" rel="noopener">${icon('download','tiny')} Abrir o vídeo bruto</a>` : '<span class="mc-vazio">Sem link ainda</span>'}`}
+        ${dono ? `<div class="mc-lnk"><input class="ps-input ms-in" data-ms-id="${r.id}" data-ms-k="link" value="${escapeAttr(r.link||'')}" placeholder="Link do vídeo bruto no Drive">${mcAbrir(r.link)}</div>`
+               : `${String(r.descricao||'').trim() ? `<div class="ms-desc">${escapeHtml(r.descricao)}</div>` : ''}${temLink ? `<a class="mc-abrir-txt" href="${escapeAttr(String(r.link).trim())}" target="_blank" rel="noopener">${icon('download','tiny')} Abrir o vídeo bruto</a>` : '<span class="mc-vazio">Sem link ainda</span>'}`}
       </div>
       <div class="ms-bts">
         <button type="button" class="ms-bt ${r.status==='Produzindo'?'on':''}" data-ms-st="${r.id}|Produzindo">${icon('film','tiny')} PRODUZINDO</button>
@@ -21679,7 +21678,7 @@ function mcStoriesBind(el, sem){
     const { data, error } = await sb.from('marca_stories').insert({ data:dia, ordem:(ult?ult.ordem:0)+1 }).select().single();
     if(error){ alert('Não foi possível adicionar: '+error.message); return; }
     lista().push(data); renderMarca();
-    setTimeout(()=>{ const ins = el.querySelectorAll('.ms-in[data-ms-k="descricao"]'); if(ins.length) ins[ins.length-1].focus(); }, 30);
+    setTimeout(()=>{ const ins = el.querySelectorAll('.ms-in[data-ms-k="link"]'); if(ins.length) ins[ins.length-1].focus(); }, 30);
   });
 }
 function mcSecao(id, titulo, corpo, qtd){
