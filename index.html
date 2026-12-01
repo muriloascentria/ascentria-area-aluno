@@ -4075,6 +4075,13 @@
   .mc-stcel{display:flex;align-items:center;gap:4px;} .mc-stcel .ps-input{flex:1;min-width:0;}
   .mc-del{flex:0 0 auto;background:none;border:0;color:var(--text-mute);cursor:pointer;padding:4px;display:inline-flex;} .mc-del:hover{color:var(--danger);}
   .mc-acoes{display:flex;flex-wrap:wrap;gap:10px;}
+  .ms-abas{margin-bottom:12px;} .ms-n{display:inline-flex;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger,#d9534f);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;margin-left:4px;} .ms-n.ok{background:var(--success);}
+  .ms-item{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;background:var(--surface,transparent);}
+  .ms-item.ms-postado{opacity:.75;} .ms-num{font-weight:800;font-size:12px;letter-spacing:.08em;color:var(--text-mute);}
+  .ms-corpo{display:flex;flex-direction:column;gap:6px;min-width:0;} .ms-desc{font-weight:600;}
+  .ms-bts{display:flex;gap:8px;align-items:center;} .ms-bt{height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:12px;font-weight:800;letter-spacing:.05em;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+  .ms-bt.on{background:var(--accent);border-color:var(--accent);color:#fff;} .ms-bt-post.on{background:var(--success);border-color:var(--success);}
+  @media (max-width:640px){ .ms-item{grid-template-columns:1fr;gap:8px;} .ms-bts{flex-wrap:wrap;} .ms-bts .ms-bt{flex:1 1 40%;justify-content:center;} }
   .mc-acoes .mc-btn{width:200px;height:40px;box-sizing:border-box;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;white-space:nowrap;margin:0;padding:0 14px;}
   .mc-acoes .mc-btn.salvo{background:var(--success);border-color:var(--success);}
   tr.mc-esperando td{background:var(--individual-soft);}
@@ -21511,7 +21518,7 @@ function mcPastaBind(el){
 }
 function mcAbrir(url){ const u = String(url||'').trim(); return /^https?:\/\//i.test(u) ? `<a class="mc-abrir" href="${escapeAttr(u)}" target="_blank" rel="noopener" title="Abrir">${icon('externallink','tiny')}</a>` : ''; }
 /* Seções recolhíveis no padrão do ePLAT (o mesmo cabeçalho da aba Tarefas e da Visão Geral). */
-const MC_ICONES = { materiais:'video', gravar:'video', arqgrav:'folder', aulas:'film', funil:'chart', aval:'award', ativos:'folder', links:'externallink', ideias:'comment' };
+const MC_ICONES = { stories:'video', materiais:'video', gravar:'video', arqgrav:'folder', aulas:'film', funil:'chart', aval:'award', ativos:'folder', links:'externallink', ideias:'comment' };
 /* Materiais em vídeo para edição (aulas e outros vídeos, diferentes do funil): o Murilo e o Diego
    sobem o bruto, o editor devolve o editado. Tabela marca_materiais. */
 async function mcCarregarMateriais(){
@@ -21576,6 +21583,83 @@ function mcMateriaisBind(el){
   });
 }
 function mcMatQtd(){ return MC.materiais ? `${MC.materiais.length} material${MC.materiais.length===1?'':'is'}` : null; }
+/* Stories (01/12/2026): o Murilo monta a sequência de cada dia (Stories 1, Stories 2...) com a descrição e o
+   link do vídeo bruto; o editor baixa, clica em PRODUZINDO e, depois, em POSTADO. Abas por dia da semana do
+   funil. Tabela marca_stories; o editor só muda a situação (rpc marca_story_status). */
+const MC_STORIES = { porSem:{}, carregando:{}, dia:null };
+async function mcCarregarStories(sem){
+  if(MC_STORIES.carregando[sem]) return; MC_STORIES.carregando[sem] = true;
+  const fim = mcDataISO(sem, 'Domingo');
+  try{
+    const { data, error } = await sb.from('marca_stories').select('*').gte('data', sem).lte('data', fim).order('data').order('ordem').order('id');
+    if(error) throw error; MC_STORIES.porSem[sem] = data || [];
+  }catch(e){ console.error('marca_stories', e); MC_STORIES.porSem[sem] = []; }
+  MC_STORIES.carregando[sem] = false; renderMarca();
+}
+function mcStoriesDia(sem){
+  const dias = MC_DIAS.map(d=>mcDataISO(sem, d)); const hoje = gtISO(new Date());
+  if(!dias.includes(MC_STORIES.dia)) MC_STORIES.dia = dias.includes(hoje) ? hoje : dias[0];
+  return MC_STORIES.dia;
+}
+function mcStoriesQtd(sem){ const l = MC_STORIES.porSem[sem]; if(!l) return null; const f = l.filter(x=>x.status!=='Postado').length; return f ? `${f} para postar` : `${l.length} stor${l.length===1?'y':'ies'}`; }
+function mcStoriesHtml(sem, dono){
+  const lista = MC_STORIES.porSem[sem];
+  if(lista===undefined){ mcCarregarStories(sem); return '<div class="empty-state">Carregando…</div>'; }
+  const dia = mcStoriesDia(sem);
+  const abas = MC_DIAS.map(d=>{ const iso = mcDataISO(sem, d); const n = lista.filter(x=>x.data===iso).length; const pend = lista.filter(x=>x.data===iso && x.status!=='Postado').length;
+    return `<button type="button" class="filter-tab ${iso===dia?'active':''}" data-ms-dia="${iso}">${d.slice(0,3).toUpperCase()} ${iso.slice(8,10)}/${iso.slice(5,7)}${n ? ` <span class="ms-n ${pend?'':'ok'}">${n}</span>` : ''}</button>`; }).join('');
+  const doDia = lista.filter(x=>x.data===dia);
+  const linhas = doDia.map((r,i)=>{
+    const temLink = /^https?:\/\//i.test(String(r.link||'').trim());
+    return `<div class="ms-item ms-${r.status==='Postado'?'postado':r.status==='Produzindo'?'produzindo':'novo'}">
+      <div class="ms-num">STORIES ${i+1}</div>
+      <div class="ms-corpo">
+        ${dono ? `<input class="ps-input ms-in" data-ms-id="${r.id}" data-ms-k="descricao" value="${escapeAttr(r.descricao||'')}" placeholder="O que é este story (ex.: vídeo bruto para editar)">
+                   <div class="mc-lnk"><input class="ps-input ms-in" data-ms-id="${r.id}" data-ms-k="link" value="${escapeAttr(r.link||'')}" placeholder="Link do vídeo bruto no Drive">${mcAbrir(r.link)}</div>`
+               : `<div class="ms-desc">${escapeHtml(r.descricao||'Sem descrição')}</div>${temLink ? `<a class="mc-abrir-txt" href="${escapeAttr(String(r.link).trim())}" target="_blank" rel="noopener">${icon('download','tiny')} Abrir o vídeo bruto</a>` : '<span class="mc-vazio">Sem link ainda</span>'}`}
+      </div>
+      <div class="ms-bts">
+        <button type="button" class="ms-bt ${r.status==='Produzindo'?'on':''}" data-ms-st="${r.id}|Produzindo">${icon('film','tiny')} PRODUZINDO</button>
+        <button type="button" class="ms-bt ms-bt-post ${r.status==='Postado'?'on':''}" data-ms-st="${r.id}|Postado">${icon('check','tiny')} POSTADO</button>
+        ${dono ? `<button type="button" class="mc-del" data-ms-del="${r.id}" title="Excluir este story">${icon('trash','tiny')}</button>` : ''}
+      </div>
+    </div>`; }).join('');
+  return `<div class="fs-semanas ms-abas">${abas}</div>
+    ${linhas || `<div class="empty-state">Nenhum story para este dia${dono ? '. Clique em "Adicionar story" para montar a sequência.' : '.'}</div>`}
+    ${dono ? `<div class="mc-acoes"><button type="button" class="btn-outline mc-btn" id="ms-add">${icon('plus','tiny')}<span>Adicionar story</span></button></div>` : ''}`;
+}
+function mcStoriesBind(el, sem){
+  el.querySelectorAll('[data-ms-dia]').forEach(b=>b.addEventListener('click', ()=>{ MC_STORIES.dia = b.dataset.msDia; renderMarca(); }));
+  const lista = ()=>MC_STORIES.porSem[sem]||[];
+  el.querySelectorAll('[data-ms-st]').forEach(b=>b.addEventListener('click', async ()=>{
+    const [idS, st] = b.dataset.msSt.split('|'); const r = lista().find(x=>x.id===Number(idS)); if(!r) return;
+    const novo = r.status===st ? (st==='Postado' ? 'Produzindo' : 'Não iniciado') : st;
+    b.disabled = true;
+    const { data, error } = await sb.rpc('marca_story_status', { p_id:r.id, p_status:novo });
+    if(error){ b.disabled = false; alert('Não foi possível salvar: '+error.message); return; }
+    Object.assign(r, data); renderMarca();
+  }));
+  el.querySelectorAll('.ms-in').forEach(i=>i.addEventListener('change', async ()=>{
+    const r = lista().find(x=>x.id===Number(i.dataset.msId)); if(!r) return;
+    const { data, error } = await sb.from('marca_stories').update({ [i.dataset.msK]: i.value.trim(), atualizado_em:new Date().toISOString() }).eq('id', r.id).select().single();
+    if(error){ alert('Não foi possível salvar: '+error.message); return; }
+    Object.assign(r, data); if(i.dataset.msK==='link') renderMarca();
+  }));
+  el.querySelectorAll('[data-ms-del]').forEach(b=>b.addEventListener('click', async ()=>{
+    if(!(await showAppConfirm('Excluir este story da sequência?', {title:'Excluir', confirmLabel:'Excluir'}))) return;
+    const id = Number(b.dataset.msDel); const { error } = await sb.from('marca_stories').delete().eq('id', id);
+    if(error){ alert('Não foi possível excluir: '+error.message); return; }
+    MC_STORIES.porSem[sem] = lista().filter(x=>x.id!==id); renderMarca();
+  }));
+  const add = el.querySelector('#ms-add');
+  if(add) add.addEventListener('click', async ()=>{
+    const dia = mcStoriesDia(sem); const ult = lista().filter(x=>x.data===dia).slice(-1)[0];
+    const { data, error } = await sb.from('marca_stories').insert({ data:dia, ordem:(ult?ult.ordem:0)+1 }).select().single();
+    if(error){ alert('Não foi possível adicionar: '+error.message); return; }
+    lista().push(data); renderMarca();
+    setTimeout(()=>{ const ins = el.querySelectorAll('.ms-in[data-ms-k="descricao"]'); if(ins.length) ins[ins.length-1].focus(); }, 30);
+  });
+}
 function mcSecao(id, titulo, corpo, qtd){
   const aberto = !MC.fechado[id];
   return `<div class="vg-sec-head" data-mc-toggle="${id}">
@@ -21652,6 +21736,7 @@ function renderMarca(){
     <p class="section-sub" style="margin-top:0">${dono ? 'Cole em BRUTO o link da pasta do Drive com o que foi gravado: o editor vê na hora e, quando terminar, cola o link em EDITADO e o conteúdo vira "Pronto". Ao marcar "Postado" com o link do conteúdo, ele desce sozinho para a Avaliação de Conteúdo.' : 'Os vídeos para editar aparecem com a pasta BRUTO preenchida. Abra a pasta, baixe, edite e cole em EDITADO o link da pasta com o vídeo pronto.'}</p>
     ${mcPastaHtml(dono)}
     ${mcSecao('funil', 'FUNIL DE CONTEÚDO', funil, `${linhas.length} conteúdo${linhas.length===1?'':'s'}`)}
+    ${mcSecao('stories', 'STORIES', mcStoriesHtml(sem, dono), mcStoriesQtd(sem))}
     ${mcSecao('materiais', 'MATERIAIS EM VÍDEO PARA EDIÇÃO', mcMateriaisHtml(), mcMatQtd())}
     ${dono ? mcSecao('aval', 'AVALIAÇÃO DE CONTEÚDO', aval, `${(MC.aval||[]).length} postado${(MC.aval||[]).length===1?'':'s'}`) : ''}
     ${dono ? mcSecao('ativos', 'MATERIAIS DA MARCA', ativos) : ''}
@@ -21661,6 +21746,7 @@ function renderMarca(){
   el.querySelectorAll('[data-mc-sem]').forEach(b=>b.addEventListener('click', ()=>{ MC.semana = b.dataset.mcSem; renderMarca(); }));
   mcAulasBind(el);
   mcMateriaisBind(el);
+  mcStoriesBind(el, sem);
   mcPastaBind(el);
   el.querySelectorAll('.mc-in').forEach(i=>i.addEventListener('change', ()=>{ const pr = mcSalvar(sem, Number(i.dataset.mcId), i.dataset.mcK, i.value); MC_PEND.add(pr); pr.finally(()=>MC_PEND.delete(pr)); }));
   mcSalvarBind(el);
