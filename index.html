@@ -2812,6 +2812,9 @@
   .tf-m-acoes{display:grid !important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;}
   .tf-m-acoes > button{display:inline-flex !important;flex-direction:row !important;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 10px;min-width:0;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;}
   .tf-m-acoes > button .icon{flex:0 0 auto;margin:0;width:13px;height:13px;}
+  /* 01/12/2026: mesma fonte em todos os botões; se algum texto não couber, a fonte de TODOS diminui junto (tfAjustarBotoes). */
+  @media (min-width:561px){ .tf-m-acoes{display:flex !important;flex-wrap:nowrap !important;} .tf-m-acoes > button{flex:1 1 auto;width:auto;} }
+  .tf-m-acoes > button{font-size:var(--tf-fs,13px) !important;font-weight:600 !important;letter-spacing:0 !important;text-overflow:clip !important;padding:0 8px !important;}
   @media (max-width:560px){ .tf-m-acoes{grid-auto-flow:row;grid-template-columns:1fr 1fr;} }
   @media (max-width:720px){ .tf-board{grid-template-columns:1fr;} .tf-membro-rodape{padding-left:0;} }
   /* ---- Emojis ---- */
@@ -18352,6 +18355,15 @@ function tarefaPartesHtml(t){
 }
 
 /* ---- modal da tarefa (nova / detalhes) ---- */
+/* Botões de ação da tarefa: todos com a mesma fonte; se algum texto não cabe, diminui a de todos juntos. */
+function tfAjustarBotoes(){
+  const wrap = document.querySelector('.tf-m-acoes'); if(!wrap) return;
+  const bts = [...wrap.querySelectorAll(':scope > button')]; if(!bts.length) return;
+  const cabe = ()=>bts.every(b=>b.scrollWidth <= b.clientWidth + 1);
+  let fs = 13; wrap.style.setProperty('--tf-fs', fs+'px');
+  requestAnimationFrame(()=>{ while(!cabe() && fs > 10){ fs -= 0.5; wrap.style.setProperty('--tf-fs', fs+'px'); } });
+}
+window.addEventListener('resize', ()=>{ if(document.querySelector('.tf-m-acoes')) tfAjustarBotoes(); });
 async function openTarefaModal(id, defaults){
   const nova = !id;
   const eu = tarefasEu();
@@ -18630,6 +18642,7 @@ async function openTarefaModal(id, defaults){
   $('#tf-hist-toggle').addEventListener('click', ()=>{ const h = $('#tf-hist'); h.hidden = !h.hidden; });
   // ações
   const acao = async (payload, msg)=>{ const { error } = await sb.from('tarefas').update(payload).eq('id', t.id); if(error){ alert((msg||'Não foi possível')+': '+error.message); return false; } await recarregarTarefa(t.id); return true; };
+  tfAjustarBotoes();
   const bEnt = $('#tf-m-entregar'); if(bEnt) bEnt.addEventListener('click', async ()=>{ if(await tarefaEntregar(t)){ openTarefaModal(t.id); renderTarefas(); } });
   const bApr = $('#tf-m-aprovar'); if(bApr) bApr.addEventListener('click', async ()=>{ if(await tarefaRevisar(t, true)){ openTarefaModal(t.id); renderTarefas(); } });
   const bAj = $('#tf-m-ajuste'); if(bAj) bAj.addEventListener('click', async ()=>{ if(await tarefaRevisar(t, false)){ openTarefaModal(t.id); renderTarefas(); } });
