@@ -1216,6 +1216,38 @@
   .seg-prim > .cf-month-btn{height:36px;text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:700;}
   .seg-prim > .cf-month-btn.active{background:var(--accent);color:#fff;box-shadow:none;}
   .fin-subtabs{margin-bottom:16px;}
+  .com-topo{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+  .com-campo{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-mute);min-width:200px;}
+  .com-campo select{height:38px;}
+  .com-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+  .com-card{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg-elev);display:flex;flex-direction:column;gap:6px;}
+  .com-card small{font-size:11px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.4px;font-weight:700;}
+  .com-card strong{font-size:18px;}
+  .com-card-total{border-color:var(--accent);}
+  .com-card-total strong{color:var(--accent);}
+  .com-regras{margin-bottom:14px;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13px;}
+  .com-regras summary{cursor:pointer;font-weight:700;}
+  .com-regras ul{margin:10px 0 2px 18px;padding:0;display:grid;gap:4px;color:var(--text-mute);}
+  .com-table .com-nao td{color:var(--text-mute);}
+  .com-sit{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid var(--border);white-space:nowrap;}
+  .com-sit.ok{border-color:var(--success);color:var(--success);}
+  .com-sit.cancel{border-color:var(--danger);color:var(--danger);}
+  .com-base{width:120px;height:32px;}
+  .com-parcelas{margin-top:18px;}
+  .com-add select{margin-top:10px;max-width:420px;width:100%;height:38px;}
+  .com-campo select.ps-input{height:40px;}
+  .com-base.ps-input{height:34px;padding:0 10px;width:130px !important;max-width:130px;}
+  @media (max-width:760px){
+    .com-wrap .table-wrap{overflow:visible;border:none;background:none;}
+    .com-table{min-width:0 !important;table-layout:auto;}
+    .com-table thead{display:none;}
+    .com-table, .com-table tbody, .com-table tr, .com-table td{display:block;width:100%;}
+    .com-table tr{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;}
+    .com-table td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:none !important;padding:5px 0 !important;text-align:right;}
+    .com-table td[data-l]::before{content:attr(data-l);color:var(--text-mute);font-size:12px;text-align:left;}
+    .com-table .com-sit{white-space:normal;}
+  }
+  @media (max-width:760px){ .com-cards{grid-template-columns:1fr 1fr;} .com-card-total{grid-column:1 / -1;} .com-campo{flex:1 1 100%;min-width:0;} }
   .fin-filtros{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:10px;margin:2px 0 14px;}
   .fin-nav{display:flex;gap:10px;align-items:stretch;margin:0;flex-wrap:nowrap;}
   .fin-ano{display:flex;align-items:center;gap:6px;height:40px;padding:0 6px 0 12px;background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;box-sizing:border-box;flex:0 0 auto;margin:0;cursor:text;}
@@ -2783,6 +2815,14 @@
   .rot-just-item .ps-input.erro{border-color:var(--danger);}
   .rot-just-erro{color:var(--danger);font-size:13px;margin-bottom:8px;}
   .rot-just-acoes{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;}
+  /* 01/12/2026: mesma tipografia e respiro das demais janelas do ePLAT. */
+  .rot-just-box{padding:24px 24px 22px;font-size:14px;}
+  .rot-just-box h3{font-size:18px;font-weight:700;margin:0 0 8px;}
+  .rot-just-box p.desc{font-size:13.5px;color:var(--text-dim);line-height:1.55;margin:0 0 16px;font-weight:400;}
+  .rot-just-box textarea.ps-input{font-size:13.5px;line-height:1.5;margin:0 0 6px;}
+  .rot-just-box .rot-just-acoes{margin-top:18px;padding-top:16px;border-top:1px solid var(--border);align-items:center;}
+  .rot-just-box .rot-just-acoes > button{width:auto !important;min-width:120px;height:40px;padding:0 18px;font-size:13px;font-weight:600;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;margin:0;}
+  @media (max-width:560px){ .rot-just-box .rot-just-acoes > button{flex:1 1 0;min-width:0;} }
   .tf-sub-add{display:flex;gap:8px;margin-top:8px;}
   .tf-sub-add .ps-input{margin:0;flex:1;}
   .tf-sub-add .btn-outline{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;}
@@ -6562,7 +6602,7 @@ const TREINO_TIME = [
 ];
 const TREINO_REGEX = /(^|[^A-Za-zÀ-ú])REC([^A-Za-zÀ-ú]|$)/i;
 let TREINO_REGISTROS = []; // {courseId, userId, aprendizados, assistiuEm, updatedAt}
-let finSubView = 'lancamentos'; // 'lancamentos' | 'faturamento' | 'categorias' | 'contas' | 'formas'
+let finSubView = 'lancamentos'; // 'lancamentos' | 'faturamento' | 'comissao' | 'categorias' | 'contas' | 'formas'
 let finTab = 'receber'; // 'receber' | 'pagar' | 'extrato'
 let finAbertoConta = 'todas'; // filtro por banco nas Contas a Receber / a Pagar
 let finExtratoConta = null; // id da conta bancária cujo extrato está aberto (null = primeira da lista)
@@ -29784,6 +29824,7 @@ function renderFinanceiro(){
     <div class="fin-subtabs seg seg-prim">
       <button type="button" class="cf-month-btn ${finSubView==='lancamentos'?'active':''}" data-finsub="lancamentos">Lançamentos</button>
       <button type="button" class="cf-month-btn ${finSubView==='faturamento'?'active':''}" data-finsub="faturamento">Faturamento</button>
+      <button type="button" class="cf-month-btn ${finSubView==='comissao'?'active':''}" data-finsub="comissao">Comissionamento</button>
       <button type="button" class="cf-month-btn ${finSubView==='categorias'?'active':''}" data-finsub="categorias">Categorias</button>
       <button type="button" class="cf-month-btn ${finSubView==='contas'?'active':''}" data-finsub="contas">Contas</button>
       <button type="button" class="cf-month-btn ${finSubView==='formas'?'active':''}" data-finsub="formas">Formas de Pagamento</button>
@@ -29796,7 +29837,145 @@ function renderFinanceiro(){
   const body = document.getElementById('fin-subview-body');
   if(finSubView==='lancamentos') renderFinLancamentos(body);
   else if(finSubView==='faturamento') renderFinFaturamento(body);
+  else if(finSubView==='comissao') renderFinComissao(body);
   else renderFinCadastroSimples(body, finSubView);
+}
+/* ================= COMISSIONAMENTO (Financeiro → Comissionamento) =================
+   Regras do contrato de cada closer. Adriana Bublitz (Contrato_Closer_16_09_2026, cláusulas 4 e 5):
+   fixo de R$ 2.800 + 6% sobre o valor que efetivamente entra na conta. Nos 3 meses iniciais (até
+   16/12/2026) as 3 primeiras vendas de cada mês civil não geram comissão (5.1.1); depois, todas geram
+   (5.1.3). Apuração no mês civil, pagamento no dia 10 do mês seguinte (4.2). Venda cancelada (7 dias),
+   estornada ou não recebida não gera comissão (5.6 a 5.8). As vendas vêm de venda_sessoes
+   (resultado Vendido); o valor recebido pode ser ajustado por venda e mês (vendas parceladas, 5.5). */
+const COMISSAO_CONTRATOS = [
+  { id:'adriana', nome:'Adriana Bublitz', vendedor:'Adriana', inicio:'2026-09-16', fimCarencia:'2026-12-16', pct:0.06, isentasCarencia:3, fixo:2800 },
+];
+let comSel = 'adriana', comMes = null, comCache = {};
+function comMesKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function comMesLabel(k){ const [y,m] = k.split('-').map(Number); return MESES_LONGO[m-1]+' de '+y; }
+function comMesesDisponiveis(c){
+  const out = []; const ini = new Date(c.inicio+'T12:00:00'); const d = new Date(ini.getFullYear(), ini.getMonth(), 1); const hoje = new Date();
+  while(d <= hoje){ out.push(comMesKey(d)); d.setMonth(d.getMonth()+1); }
+  return out.reverse();
+}
+function comFimMes(k){ const [y,m] = k.split('-').map(Number); return new Date(y, m, 0); }
+function comIsoData(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+/* Classifica todas as vendas do contrato: ordem no mês (sem as canceladas), se está na carência e se gera comissão. */
+function comClassificar(c, vendas){
+  const porMes = {};
+  return vendas.map(v=>{
+    const mes = String(v.data_sessao).slice(0,7);
+    const cancelada = /cancel/i.test(v.garantia||'');
+    let ordem = null;
+    if(!cancelada){ porMes[mes] = (porMes[mes]||0) + 1; ordem = porMes[mes]; }
+    const carencia = String(v.data_sessao) < c.fimCarencia;
+    const gera = !cancelada && (!carencia || ordem > c.isentasCarencia);
+    const motivo = cancelada ? 'Cancelada (sem comissão)' : (gera ? (carencia ? `${ordem}ª venda do mês: gera comissão` : 'Gera comissão') : `${ordem}ª venda do mês: isenta na carência`);
+    return Object.assign({}, v, { mes, cancelada, ordem, carencia, gera, motivo });
+  });
+}
+async function comCarregar(c, mesK){
+  const fim = comIsoData(comFimMes(mesK));
+  const [r1, r2] = await Promise.all([
+    sb.rpc('comissao_vendas', { p_vendedor:c.vendedor, p_ini:c.inicio, p_fim:fim }),
+    sb.from('comissao_ajustes').select('*'),
+  ]);
+  if(r1.error) throw r1.error; if(r2.error) throw r2.error;
+  return { vendas: comClassificar(c, r1.data||[]), ajustes: r2.data||[] };
+}
+function comCalcular(c, mesK, dados){
+  const aj = {}; dados.ajustes.forEach(a=>{ aj[a.venda_id+'|'+a.mes] = a; });
+  const doMes = dados.vendas.filter(v=>v.mes===mesK).map(v=>{
+    const a = aj[v.id+'|'+mesK];
+    const base = v.gera ? (a && a.base_recebida!==null && a.base_recebida!==undefined ? Number(a.base_recebida) : Number(v.valor_numerico||0)) : 0;
+    return Object.assign({}, v, { base, ajustado: !!a, obs: a ? (a.obs||'') : '', comissao: Math.round(base*c.pct*100)/100 });
+  });
+  /* Parcelas recebidas neste mês de vendas comissionáveis de meses anteriores (formato parcelado, 5.5). */
+  const anteriores = dados.vendas.filter(v=>v.mes < mesK && v.gera);
+  const parcelas = anteriores.filter(v=>aj[v.id+'|'+mesK]).map(v=>{ const a = aj[v.id+'|'+mesK]; const base = Number(a.base_recebida||0);
+    return Object.assign({}, v, { base, obs:a.obs||'', comissao: Math.round(base*c.pct*100)/100 }); });
+  const totalCom = [...doMes, ...parcelas].reduce((s,v)=>s+v.comissao, 0);
+  const [y,m] = mesK.split('-').map(Number); const pg = new Date(y, m, 10);
+  return { doMes, parcelas, anteriores: anteriores.filter(v=>!aj[v.id+'|'+mesK]), totalCom, fixo:c.fixo, total: totalCom + c.fixo,
+    pagamento: String(pg.getDate()).padStart(2,'0')+'/'+String(pg.getMonth()+1).padStart(2,'0')+'/'+pg.getFullYear(),
+    noMes: doMes.filter(v=>!v.cancelada).length, comissionaveis: doMes.filter(v=>v.gera).length };
+}
+function comDataBR(d){ const [y,m,dd] = String(d).slice(0,10).split('-'); return `${dd}/${m}/${y}`; }
+async function renderFinComissao(container){
+  const c = COMISSAO_CONTRATOS.find(x=>x.id===comSel) || COMISSAO_CONTRATOS[0];
+  const meses = comMesesDisponiveis(c);
+  if(!comMes || !meses.includes(comMes)) comMes = meses[0];
+  container.innerHTML = `<div class="com-wrap"><p class="desc">Carregando vendas…</p></div>`;
+  let dados;
+  try{ dados = await comCarregar(c, comMes); }
+  catch(e){ console.error('comissao', e); container.innerHTML = `<div class="empty-state">Não foi possível carregar as vendas agora (${escapeHtml(e.message||'')}). Tente de novo.</div>`; return; }
+  comCache = { c, mes:comMes, dados };
+  const R = comCalcular(c, comMes, dados);
+  const carenciaFim = comDataBR(c.fimCarencia);
+  container.innerHTML = `<div class="com-wrap">
+    <div class="com-topo">
+      <label class="com-campo"><span>Closer</span><select id="com-closer" class="ps-input">${COMISSAO_CONTRATOS.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${escapeHtml(x.nome)}</option>`).join('')}</select></label>
+      <label class="com-campo"><span>Mês de apuração</span><select id="com-mes" class="ps-input">${meses.map(k=>`<option value="${k}" ${k===comMes?'selected':''}>${comMesLabel(k)}</option>`).join('')}</select></label>
+    </div>
+    <div class="com-cards">
+      <div class="com-card"><small>Vendas no mês</small><strong>${R.noMes}</strong></div>
+      <div class="com-card"><small>Geram comissão</small><strong>${R.comissionaveis}${R.parcelas.length?` + ${R.parcelas.length} parcela${R.parcelas.length>1?'s':''}`:''}</strong></div>
+      <div class="com-card"><small>Comissão (${Math.round(c.pct*100)}%)</small><strong>${formatBRL(R.totalCom)}</strong></div>
+      <div class="com-card"><small>Fixo mensal</small><strong>${formatBRL(R.fixo)}</strong></div>
+      <div class="com-card com-card-total"><small>Total a pagar em ${R.pagamento}</small><strong>${formatBRL(R.total)}</strong></div>
+    </div>
+    <details class="com-regras"><summary>Regras do contrato</summary>
+      <ul>
+        <li>Comissão de ${Math.round(c.pct*100)}% sobre o valor que efetivamente entra na conta da Ascentria.</li>
+        <li>Até ${carenciaFim} (3 meses iniciais), as ${c.isentasCarencia} primeiras vendas de cada mês não geram comissão; a partir da ${c.isentasCarencia+1}ª, geram.</li>
+        <li>A partir de ${carenciaFim}, todas as vendas geram comissão, desde a primeira do mês.</li>
+        <li>Apuração do 1º ao último dia do mês; pagamento no dia 10 do mês seguinte, junto com o fixo de ${formatBRL(c.fixo)}.</li>
+        <li>Venda cancelada nos 7 dias, estornada ou parcela não paga não gera comissão. Venda parcelada: a comissão acompanha cada valor recebido no mês (ajuste em "Valor recebido").</li>
+      </ul>
+    </details>
+    ${R.doMes.length ? `<div class="table-wrap"><table class="ps-table com-table">
+      <thead><tr><th>Ordem</th><th>Data</th><th>Cliente</th><th>Valor da venda</th><th>Situação</th><th>Valor recebido no mês</th><th>Comissão</th></tr></thead>
+      <tbody>${R.doMes.map(v=>`<tr class="${v.gera?'com-gera':'com-nao'}">
+        <td data-l="Ordem">${v.ordem ? v.ordem+'ª' : '-'}</td>
+        <td data-l="Data">${comDataBR(v.data_sessao)}</td>
+        <td data-l="Cliente">${escapeHtml(v.lead_nome||'')}</td>
+        <td data-l="Valor da venda">${formatBRL(Number(v.valor_numerico||0))}</td>
+        <td data-l="Situação"><span class="com-sit ${v.gera?'ok':(v.cancelada?'cancel':'isenta')}">${escapeHtml(v.motivo)}</span></td>
+        <td data-l="Valor recebido no mês">${v.gera ? `<input type="number" step="0.01" min="0" class="ps-input com-base" data-com-base="${v.id}" value="${v.base}"${v.ajustado?' title="Valor ajustado manualmente"':''}>` : '-'}</td>
+        <td data-l="Comissão"><strong>${v.gera ? formatBRL(v.comissao) : '-'}</strong></td>
+      </tr>`).join('')}</tbody></table></div>` : `<div class="empty-state">Nenhuma venda registrada como Vendido para ${escapeHtml(c.vendedor)} em ${comMesLabel(comMes)}.</div>`}
+    ${(R.parcelas.length || R.anteriores.length) ? `<div class="com-parcelas">
+      <div class="pricing-block-title">Parcelas recebidas neste mês de vendas anteriores</div>
+      ${R.parcelas.length ? `<div class="table-wrap"><table class="ps-table com-table"><thead><tr><th>Venda de</th><th>Cliente</th><th>Valor recebido no mês</th><th>Comissão</th><th></th></tr></thead><tbody>
+        ${R.parcelas.map(v=>`<tr><td>${comDataBR(v.data_sessao)}</td><td>${escapeHtml(v.lead_nome||'')}</td><td><input type="number" step="0.01" min="0" class="ps-input com-base" data-com-base="${v.id}" value="${v.base}"></td><td><strong>${formatBRL(v.comissao)}</strong></td><td><button type="button" class="btn-ghost com-rem" data-com-rem="${v.id}">Remover</button></td></tr>`).join('')}
+      </tbody></table></div>` : ''}
+      ${R.anteriores.length ? `<div class="com-add"><select id="com-add-sel" class="ps-input"><option value="">Adicionar parcela de uma venda anterior…</option>${R.anteriores.map(v=>`<option value="${v.id}">${comDataBR(v.data_sessao)} · ${escapeHtml(v.lead_nome||'')}</option>`).join('')}</select></div>` : ''}
+    </div>` : ''}
+    <div class="cf-actions"><button class="btn-outline" id="com-copiar">${icon('copy','tiny')} <span>Copiar resumo</span></button></div>
+  </div>`;
+  const re = ()=>renderFinComissao(container);
+  container.querySelector('#com-closer').addEventListener('change', e=>{ comSel = e.target.value; comMes = null; re(); });
+  container.querySelector('#com-mes').addEventListener('change', e=>{ comMes = e.target.value; re(); });
+  const salvar = async (vendaId, valor)=>{
+    const { error } = await sb.from('comissao_ajustes').upsert({ venda_id:vendaId, mes:comMes, base_recebida:valor, atualizado_em:new Date().toISOString(), atualizado_por:currentUser.id }, { onConflict:'venda_id,mes' });
+    if(error){ alert('Não foi possível salvar o valor: '+(error.message||'')); return false; } return true;
+  };
+  container.querySelectorAll('[data-com-base]').forEach(inp=>inp.addEventListener('change', async ()=>{
+    const v = Math.max(0, Number(String(inp.value).replace(',','.'))||0); inp.disabled = true;
+    if(await salvar(inp.dataset.comBase, v)) re(); else inp.disabled = false;
+  }));
+  container.querySelectorAll('[data-com-rem]').forEach(b=>b.addEventListener('click', async ()=>{
+    b.disabled = true; const { error } = await sb.from('comissao_ajustes').delete().eq('venda_id', b.dataset.comRem).eq('mes', comMes);
+    if(error){ alert('Não foi possível remover: '+(error.message||'')); b.disabled = false; return; } re();
+  }));
+  const add = container.querySelector('#com-add-sel');
+  if(add) add.addEventListener('change', async ()=>{ if(!add.value) return; add.disabled = true; if(await salvar(add.value, 0)) re(); else add.disabled = false; });
+  container.querySelector('#com-copiar').addEventListener('click', async e=>{
+    const linhas = [...R.doMes.filter(v=>v.gera), ...R.parcelas].map(v=>`• ${comDataBR(v.data_sessao)} ${v.lead_nome||''}: ${Math.round(c.pct*100)}% de ${formatBRL(v.base)} = ${formatBRL(v.comissao)}`);
+    const txt = `Comissionamento ${c.nome} · ${comMesLabel(comMes)}\n\nVendas no mês: ${R.noMes}\nVendas que geram comissão: ${R.comissionaveis}${R.parcelas.length?` (+ ${R.parcelas.length} parcela(s) de vendas anteriores)`:''}\n${linhas.length?linhas.join('\n')+'\n':''}\nComissão: ${formatBRL(R.totalCom)}\nFixo: ${formatBRL(R.fixo)}\nTotal a pagar em ${R.pagamento}: ${formatBRL(R.total)}`;
+    try{ await navigator.clipboard.writeText(txt); }catch(_){ const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(__){} ta.remove(); }
+    const sp = e.currentTarget.querySelector('span'); if(sp){ sp.textContent = 'Copiado'; setTimeout(()=>{ sp.textContent = 'Copiar resumo'; }, 1800); }
+  });
 }
 /* Faturamento do Financeiro interno — mesmo formato do Faturamento do Painel do Método (tabela por
    Ano/Mês, gráfico do ano e PDF), só que somando as Contas a Receber já pagas da própria Ascentria,
