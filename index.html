@@ -7477,6 +7477,13 @@ function anivEquipeLigar(root){
     if(document.getElementById('aniv-canto')) renderAniversarioCanto();
   }));
 }
+/* 03/12/2026: o botão WhatsApp do aniversariante já abre a conversa com a mensagem de parabéns pronta, com o primeiro nome. */
+function anivMsgParabens(a){
+  const nome = String((a&&a.nome)||'').trim().split(/\s+/)[0] || '';
+  const n = nome ? nome.charAt(0).toUpperCase()+nome.slice(1).toLowerCase() : '';
+  return `Olá${n ? ', '+n : ''}! 🎉\n\nHoje é um dia muito especial e toda a equipe Ascentria deseja a você um feliz aniversário! Que este novo ciclo venha repleto de saúde, alegria e grandes conquistas, pessoais e profissionais.\n\nUm abraço carinhoso! 💚`;
+}
+function anivWaNumero(w){ const d = String(w||'').replace(/\D/g,''); return d.length>=12 && d.startsWith('55') ? d : '55'+d; }
 function aniversariantesEquipeHtml(){
   const lista = aniversariantesClientes();
   if(!lista.length) return '';
@@ -7501,7 +7508,7 @@ function aniversariantesEquipeHtml(){
             </div>
             <div class="aniv-acoes">
             ${carregado && !anivEnvioDe(a) ? `<button type="button" class="btn-mini aniv-env-btn" data-aniv-env="${escapeAttr(a.id)}" title="Marcar que a equipe já mandou os parabéns">${icon('check','tiny')}<span> Marcar enviado</span></button>` : ''}
-            ${a.whatsapp ? `<a class="btn-mini" href="https://wa.me/55${escapeAttr(String(a.whatsapp).replace(/\D/g,''))}" target="_blank" rel="noopener" title="Mandar mensagem no WhatsApp">${icon('comment','tiny')}<span> WhatsApp</span></a>` : ''}
+            ${a.whatsapp ? `<a class="btn-mini" href="https://wa.me/${escapeAttr(anivWaNumero(a.whatsapp))}?text=${encodeURIComponent(anivMsgParabens(a))}" target="_blank" rel="noopener" title="Mandar mensagem no WhatsApp">${icon('comment','tiny')}<span> WhatsApp</span></a>` : ''}
             </div>
           </div>`; }).join('')}
       </div>
