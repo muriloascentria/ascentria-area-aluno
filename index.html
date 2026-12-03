@@ -18204,7 +18204,7 @@ async function tarefasMarcarLidas(ids){
    (o banco também confere, no gatilho trg_tarefas_rotina_conclusao). */
 const ROTINA_JUST_MIN = 10;
 function tarefaEhRotina(t){
-  return !!t && /^Rotina (diária|semanal|mensal) ·/.test(t.titulo||'') && /^Lista enviada automaticamente pela Gestão do Time/.test(t.descricao||'');
+  return !!t && /^Rotina (diária|semanal|mensal)( \([^)]*\))? ·/.test(t.titulo||'') && /^Lista enviada automaticamente pela Gestão do Time/.test(t.descricao||'');
 }
 /* Devolve true quando pode seguir com a conclusão. Se faltar justificativa, abre a janela
    com os itens não marcados e salva o que a pessoa escrever. */
