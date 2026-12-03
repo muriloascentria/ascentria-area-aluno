@@ -20971,7 +20971,17 @@ function gtRotuloPeriodo(freq, iso, curto){
   if(freq==='semanal') return (curto ? '' : 'Semana de ') + String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
   const m = GT_MESES[d.getMonth()]; return curto ? m.slice(0,3) : m.charAt(0).toUpperCase()+m.slice(1)+'/'+d.getFullYear();
 }
-function gtDisparo(pessoaId, freq, iso){ return ((GT.dados&&GT.dados.disparos)||[]).find(d=>d.pessoa_id===pessoaId && d.frequencia===freq && d.periodo===iso) || null; }
+/* 02/12/2026: uma pessoa pode ter mais de uma lista no mesmo período (ex.: mensal de consultor no 1º dia útil
+   e mensal de direção no dia 1º). Junta as listas do período numa só para os medidores e a evolução. */
+function gtDisparo(pessoaId, freq, iso){
+  const ds = ((GT.dados&&GT.dados.disparos)||[]).filter(d=>d.pessoa_id===pessoaId && d.frequencia===freq && d.periodo===iso);
+  if(!ds.length) return null; if(ds.length===1) return ds[0];
+  return Object.assign({}, ds[0], {
+    total: ds.reduce((n,d)=>n+(d.total||(d.itens||[]).length),0),
+    itens: ds.flatMap(d=>d.itens||[]), feitos: ds.flatMap(d=>d.feitos||[]),
+    status: ds.every(d=>d.status==='concluida') ? 'concluida' : (ds.find(d=>d.status!=='concluida')||ds[0]).status,
+    tarefa_id: (ds.find(d=>d.status!=='concluida')||ds[0]).tarefa_id });
+}
 function gtProgresso(d){ if(!d) return null; const tot = d.total || (d.itens||[]).length, f = (d.feitos||[]).length; return { tot, f, pct: tot ? Math.round(f*100/tot) : 0 }; }
 function gtPapeis(pessoaId){ return ((GT.dados&&GT.dados.papeis)||[]).filter(p=>p.pessoa_id===pessoaId).sort((a,b)=>a.ordem-b.ordem); }
 function gtItens(papelId, freq){ return ((GT.dados&&GT.dados.itens)||[]).filter(i=>i.papel_id===papelId && i.frequencia===freq).sort((a,b)=>a.ordem-b.ordem); }
