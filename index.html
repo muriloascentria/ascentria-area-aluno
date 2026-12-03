@@ -3993,7 +3993,26 @@
   .aniv-tag{font-size:10.5px;padding:2px 8px;border-radius:12px;background:var(--accent-soft);color:var(--accent-2);}
   .aniv-tag.vazia{background:var(--bg-card);color:var(--text-mute);}
   .aniv-bloco-pe{display:block;margin-top:10px;font-size:11px;color:var(--text-mute);}
-  @media (max-width:520px){ .aniv-bloco-item{flex-wrap:wrap;} }
+  /* 03/12/2026: mais respiro no card do aniversariante; botões agrupados, com a mesma altura e afastados da borda. */
+  .aniv-bloco{padding:18px 20px;}
+  .aniv-bloco-hd{margin-bottom:14px;}
+  .aniv-bloco-lista{gap:10px;}
+  .aniv-bloco-item{gap:14px;padding:14px 16px;}
+  .aniv-acoes{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto;}
+  .aniv-acoes .btn-mini{height:34px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;white-space:nowrap;margin:0;}
+  .aniv-acoes .btn-mini{border:1px solid var(--border) !important;background:var(--bg-card);color:var(--text-dim);text-decoration:none;}
+  .aniv-acoes .btn-mini:hover{border-color:var(--accent) !important;color:var(--text);}
+  .aniv-acoes a.btn-mini{border-color:rgba(37,211,102,.45) !important;color:#5fd38a;}
+  .aniv-acoes a.btn-mini:hover{background:rgba(37,211,102,.12);border-color:#25d366 !important;color:#7ee2a4;}
+  .aniv-feito summary{padding:11px 16px;}
+  .aniv-feito-det{padding:0 16px 12px 36px;}
+  .aniv-env-todos{margin-top:14px;}
+  @media (max-width:520px){
+    .aniv-bloco{padding:16px;}
+    .aniv-bloco-item{flex-wrap:wrap;padding:14px;}
+    .aniv-acoes{width:100%;margin-left:0;}
+    .aniv-acoes .btn-mini{flex:1 1 0;}
+  }
   .msg-secao .btn-mini{text-transform:none;letter-spacing:0;font-size:11.5px;}
   .msg-conversa-hd .btn-mini{white-space:nowrap;}
   .msg-conversa-hd #msg-grupo-gerir{margin-left:auto;}
@@ -7480,8 +7499,10 @@ function aniversariantesEquipeHtml(){
               <small>${a.idade? a.idade+' anos' : 'Parabéns!'}${a.cidade? ' · '+escapeHtml(a.cidade) : ''}</small>
               <div class="aniv-tags">${a.tags.length ? a.tags.map(t=>`<span class="aniv-tag">${escapeHtml(t)}</span>`).join('') : '<span class="aniv-tag vazia">Sem TAG</span>'}</div>
             </div>
+            <div class="aniv-acoes">
             ${carregado && !anivEnvioDe(a) ? `<button type="button" class="btn-mini aniv-env-btn" data-aniv-env="${escapeAttr(a.id)}" title="Marcar que a equipe já mandou os parabéns">${icon('check','tiny')}<span> Marcar enviado</span></button>` : ''}
             ${a.whatsapp ? `<a class="btn-mini" href="https://wa.me/55${escapeAttr(String(a.whatsapp).replace(/\D/g,''))}" target="_blank" rel="noopener" title="Mandar mensagem no WhatsApp">${icon('comment','tiny')}<span> WhatsApp</span></a>` : ''}
+            </div>
           </div>`; }).join('')}
       </div>
       ${carregado ? (faltam.length ? (lista.length>1 ? `<button type="button" class="btn-accent aniv-btn aniv-env-todos" data-aniv-env="todos">${icon('check','tiny')} ${faltam.length<lista.length ? 'Marcar os outros como enviados' : 'Marcar parabéns como enviados'}</button>` : '') : '') : ''}
@@ -7531,7 +7552,7 @@ function aniversariantesAlunoHtml(){
               <strong>${escapeHtml(a.nome)}</strong>
               <small>Faz aniversário hoje</small>
             </div>
-            <button class="btn-mini" data-aniv-parabenizar="${escapeAttr(a.id)}" title="Deixar os parabéns no mural da Comunidade">${icon('gift','tiny')}<span> Parabenizar</span></button>
+            <div class="aniv-acoes"><button class="btn-mini" data-aniv-parabenizar="${escapeAttr(a.id)}" title="Deixar os parabéns no mural da Comunidade">${icon('gift','tiny')}<span> Parabenizar</span></button></div>
           </div>`).join('')}
       </div>
       <small class="aniv-bloco-pe">Deixe os parabéns no mural da Comunidade. O aviso sai assim que você publicar marcando a pessoa.</small>
