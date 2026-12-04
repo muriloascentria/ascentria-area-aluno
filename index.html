@@ -17741,7 +17741,7 @@ function mapTarefaRow(r){
     prazoData:r.prazo_data||'', prazoHora:r.prazo_hora||'', prioridade:r.prioridade||'media', status:r.status||'pendente',
     concluidaEm:r.concluida_em||null, concluidaPor:r.concluida_por||null, excluida:!!r.excluida, excluidaEm:r.excluida_em||null,
     partes:(r.partes && typeof r.partes==='object') ? r.partes : {},
-    origem:r.origem||null, entregaEm:r.entrega_em||null, entregaPor:r.entrega_por||null, entregaNota:r.entrega_nota||'', ajusteEm:r.ajuste_em||null, ajusteNota:r.ajuste_nota||'',
+    origem:r.origem||null, comQuem:r.com_quem||null, devolvidaEm:r.devolvida_em||null, devolvidaPor:r.devolvida_por||null, entregaEm:r.entrega_em||null, entregaPor:r.entrega_por||null, entregaNota:r.entrega_nota||'', ajusteEm:r.ajuste_em||null, ajusteNota:r.ajuste_nota||'',
     createdAt:r.created_at, updatedAt:r.updated_at };
 }
 function mapTarefaMembroRow(r){
@@ -17880,11 +17880,11 @@ function tarefaPessoaHtml(id, tam){
 }
 function tarefaPrioHtml(p){ return `<span class="tf-prio ${p}">${TAREFAS_PRIO[p]||p}</span>`; }
 function tarefaStatusSelect(t){
-  const pode = tarefasPossoEditar(t);
+  const pode = tarefaPossoMudarSituacao(t);
   /* "Concluída" não aparece no menu: concluir é sempre pelo check no canto da tarefa. A opção só fica
      (sem poder ser escolhida) quando a tarefa já está concluída, para o menu mostrar a situação certa. */
   const opts = Object.entries(TAREFAS_STATUS).filter(([k])=> (k!=='cancelada' || tarefasSouDono(t) || t.status==='cancelada') && (k!=='concluida' || t.status==='concluida'));
-  return `<select class="tf-status ${t.status}" data-tf-status="${t.id}" ${pode?'':'disabled'} title="${pode?'Alterar situação (para concluir, use o check)':'Só o responsável ou quem criou altera'}">${opts.map(([k,v])=>`<option value="${k}" ${t.status===k?'selected':''} ${k==='concluida'?'disabled':''}>${v}</option>`).join('')}</select>`;
+  return `<select class="tf-status ${t.status}" data-tf-status="${t.id}" ${pode?'':'disabled'} title="${pode?'Alterar situação (para concluir, use o check)':(tarefaComOutro(t)?'Está com '+escapeAttr(tarefaPrimeiroNome(t.comQuem))+' para avaliação':'Só o responsável ou quem criou altera')}">${opts.map(([k,v])=>`<option value="${k}" ${(tarefaAberta(t)?tarefaColunaDe(t):t.status)===k?'selected':''} ${k==='concluida'?'disabled':''}>${v}</option>`).join('')}</select>`;
 }
 function tarefaPrazoHtml(t){
   if(!t.prazoData) return `<span class="tf-prazo vazio">${icon('calendar','tiny')} sem prazo</span>`;
@@ -17900,7 +17900,38 @@ function tarefaSubProgresso(t){
 /* Entrega para revisão (pedido do Murilo, 25/11/2026): o responsável de uma tarefa criada por outra pessoa
    entrega (vai para "Aguardando" e avisa quem criou), e quem criou aprova (conclui) ou pede ajuste
    (volta para "Em andamento" com o comentário). Funções do banco: tarefa_entregar e tarefa_revisar. */
-function tarefaEmRevisao(t){ return !!t && !t.excluida && t.status==='aguardando' && !!t.entregaEm; }
+function tarefaEmRevisao(t){ return !!t && !t.excluida && t.status==='aguardando' && !!t.entregaEm && !t.comQuem; }
+/* Devolver (pedido do Murilo, 04/12/2026): quem criou e o responsável trocam a tarefa entre si, quantas vezes
+   precisarem. com_quem guarda com quem ela está: para essa pessoa a tarefa aparece em Pendente; para quem
+   devolveu, em Em andamento e travada (só quem está com ela muda a situação). Rotinas e automáticas ficam
+   de fora. Função do banco: tarefa_devolver. */
+function tarefaComOutro(t){ return !!t && !!t.comQuem && tarefaAberta(t) && t.comQuem!==tarefasEu(); }
+function tarefaComigo(t){ return !!t && !!t.comQuem && tarefaAberta(t) && t.comQuem===tarefasEu(); }
+function tarefaDevolverDestino(t){
+  const eu = tarefasEu(); if(!t || !eu) return null;
+  const rs = tarefaResps(t), criador = t.criadorId===eu, resp = rs.includes(eu);
+  if(!criador && !resp) return null;
+  const d = (resp && !criador) ? t.criadorId : (rs.find(x=>x!==eu) || null);
+  return d && d!==eu ? d : null;
+}
+function tarefaPossoDevolver(t){
+  return !!t && !t.excluida && tarefaAberta(t) && !t.origem && !tarefaEhRotina(t) && (!t.comQuem || t.comQuem===tarefasEu()) && !!tarefaDevolverDestino(t);
+}
+function tarefaPrimeiroNome(id){ const m = tarefasMembro(id)||getPerson(id); return m ? (m.name||'').split(' ')[0] : 'a outra pessoa'; }
+function tarefaPossoMudarSituacao(t){ return tarefasPossoEditar(t) && !tarefaComOutro(t); }
+function tarefaColunaDe(t){ if(t && t.comQuem && tarefaAberta(t)) return t.comQuem===tarefasEu() ? 'pendente' : 'em_andamento'; return t.status; }
+async function tarefaDevolver(t, nota){
+  const nome = tarefaPrimeiroNome(tarefaDevolverDestino(t));
+  if(nota===undefined){
+    nota = await tarefaPedirNota({ titulo:'Devolver para '+nome, ok:'Devolver',
+      desc:`A tarefa fica com ${nome} para avaliar e ${nome} recebe o aviso no sino. Para você, ela aparece em Em andamento até voltar. Se quiser, deixe uma observação ou o link do documento (opcional).`,
+      placeholder:'Observação para '+nome+' (opcional)…' });
+    if(nota===null) return false;
+  }
+  const { error } = await sb.rpc('tarefa_devolver', { p_id: t.id, p_nota: nota || null });
+  if(error){ alert('Não foi possível devolver: '+(error.message||'')); return false; }
+  await recarregarTarefa(t.id); showAppAviso('Tarefa devolvida para '+nome+'.'); return true;
+}
 function tarefaComAjuste(t){ return !!t && !t.excluida && t.status==='em_andamento' && !!t.ajusteEm; }
 function tarefaPossoEntregar(t){ const eu = tarefasEu(); return !!t && !t.excluida && !!eu && tarefaEhResp(t, eu) && t.criadorId!==eu && !tarefaCompartilhada(t) && !t.origem && !tarefaEhRotina(t) && !['concluida','cancelada'].includes(t.status) && !tarefaEmRevisao(t); }
 function tarefaPossoRevisar(t){ return tarefaEmRevisao(t) && (t.criadorId===tarefasEu() || tarefasSouAdmin()); }
@@ -17929,6 +17960,10 @@ function tarefaPedirNota(o){
 }
 function tarefaEntregaBoxHtml(t){
   const nome = id=>{ const m = tarefasMembro(id)||getPerson(id); return m ? (m.name||'').split(' ')[0] : '—'; };
+  if(t.comQuem && tarefaAberta(t)) return `<div class="tf-entrega-box">
+      <div class="tf-entrega-tit">${icon('reply','tiny')} ${t.devolvidaPor ? `Devolvida por ${escapeHtml(nome(t.devolvidaPor))}${t.devolvidaEm ? ' em '+escapeHtml(tzDataHora(t.devolvidaEm, true)) : ''}` : 'Entregue para avaliação'}</div>
+      <div class="tf-entrega-sub">${tarefaComigo(t) ? 'Está com você para avaliar. Conclua, ou devolva com um comentário.' : `Está com ${escapeHtml(nome(t.comQuem))} para avaliação. Enquanto isso, ela fica em andamento para você.`}</div>
+    </div>`;
   if(tarefaEmRevisao(t)) return `<div class="tf-entrega-box">
       <div class="tf-entrega-tit">${icon('upload','tiny')} Entregue para revisão por ${escapeHtml(nome(t.entregaPor))} em ${escapeHtml(tzDataHora(t.entregaEm, true))}</div>
       ${t.entregaNota ? `<div class="tf-entrega-nota">${linkify(t.entregaNota)}</div>` : ''}
@@ -17962,7 +17997,9 @@ async function tarefaRevisar(t, aprovar){
 }
 function tarefaSinais(t){
   const s = [];
-  if(tarefaEmRevisao(t)) s.push(`<span class="tf-sinal revisao">${tarefaPossoRevisar(t) ? 'Revisar entrega' : 'Entregue para revisão'}</span>`);
+  if(tarefaComigo(t)) s.push('<span class="tf-sinal revisao">Devolvida para você</span>');
+  else if(tarefaComOutro(t)) s.push(`<span class="tf-sinal ajuste">Com ${escapeHtml(tarefaPrimeiroNome(t.comQuem))} para avaliação</span>`);
+  else if(tarefaEmRevisao(t)) s.push(`<span class="tf-sinal revisao">${tarefaPossoRevisar(t) ? 'Revisar entrega' : 'Entregue para revisão'}</span>`);
   else if(tarefaComAjuste(t)) s.push('<span class="tf-sinal ajuste">Ajuste pedido</span>');
   if(tarefaAtrasada(t)) s.push('<span class="tf-sinal atrasada">Atrasada</span>');
   else if(tarefaVenceHoje(t)) s.push('<span class="tf-sinal hoje">Vence hoje</span>');
@@ -17977,7 +18014,7 @@ function tarefaCardHtml(t, opts){
   return `
     <div class="${cls}" data-tf-abrir="${t.id}">
       <div class="tf-card-topo">
-        <button type="button" class="tf-check ${tarefaCheckOk(t)?'ok':''}" data-tf-concluir="${t.id}" title="${t.status==='concluida'?'Reabrir':(tarefaCheckOk(t)?'Sua parte está concluída (clique para reabrir)':(tarefaCompartilhada(t)?'Concluir a minha parte':'Concluir'))}" ${tarefasPossoEditar(t)?'':'disabled'}>${icon('check','tiny')}</button>
+        <button type="button" class="tf-check ${tarefaCheckOk(t)?'ok':''}" data-tf-concluir="${t.id}" title="${tarefaComOutro(t)?'Está com '+escapeAttr(tarefaPrimeiroNome(t.comQuem))+' para avaliação':(t.status==='concluida'?'Reabrir':(tarefaCheckOk(t)?'Sua parte está concluída (clique para reabrir)':(tarefaCompartilhada(t)?'Concluir a minha parte':'Concluir')))}" ${tarefaPossoMudarSituacao(t)?'':'disabled'}>${icon('check','tiny')}</button>
         <div class="tf-card-titulo">${escapeHtml(t.titulo)}</div>
         ${tarefaPrioHtml(t.prioridade)}
       </div>
@@ -17994,7 +18031,7 @@ function tarefaCardHtml(t, opts){
 function tarefaLinhaHtml(t){
   return `
     <tr class="${tarefaAtrasada(t)?'tf-linha-atrasada':''}" data-tf-abrir="${t.id}">
-      <td><button type="button" class="tf-check ${tarefaCheckOk(t)?'ok':''}" data-tf-concluir="${t.id}" ${tarefasPossoEditar(t)?'':'disabled'}>${icon('check','tiny')}</button></td>
+      <td><button type="button" class="tf-check ${tarefaCheckOk(t)?'ok':''}" data-tf-concluir="${t.id}" ${tarefaPossoMudarSituacao(t)?'':'disabled'}>${icon('check','tiny')}</button></td>
       <td style="min-width:220px"><strong>${escapeHtml(t.titulo)}</strong>${tarefaSinais(t)? `<div class="tf-card-sinais">${tarefaSinais(t)}</div>` : ''}</td>
       <td>${tarefaPessoasHtml(t, 20)} ${tarefaPartesResumo(t)}</td>
       <td>${tarefaPessoaHtml(t.criadorId, 20)}</td>
@@ -18019,7 +18056,7 @@ function tarefasKanbanHtml(lista){
   const fechadas = lista.filter(t=>!tarefaAberta(t));
   return `
     <div class="tf-kanban">
-      ${cols.map(([k,label])=>{ const its = lista.filter(t=>t.status===k); return `
+      ${cols.map(([k,label])=>{ const its = lista.filter(t=>tarefaAberta(t) && tarefaColunaDe(t)===k); return `
         <div class="tf-coluna">
           <div class="tf-coluna-hd">${label} <span class="qtd">${its.length}</span></div>
           ${its.map(t=>tarefaCardHtml(t)).join('') || '<div class="tf-vazio">Nada aqui.</div>'}
@@ -18573,7 +18610,7 @@ async function openTarefaModal(id, defaults){
       <div class="modal-actions tf-m-acoes">
         ${nova ? `<button class="btn-accent" id="tf-m-salvar">Criar tarefa</button>` : `
           ${tarefaPossoRevisar(t) ? `<button class="btn-accent" id="tf-m-aprovar">${icon('check','tiny')} Aprovar e concluir</button><button class="btn-outline" id="tf-m-ajuste">${icon('reply','tiny')} Pedir ajuste</button>` : ''}
-          ${tarefaPossoEntregar(t) ? `<button class="btn-accent" id="tf-m-entregar">${icon('upload','tiny')} Entregar para revisão</button>` : ''}
+          ${tarefaPossoDevolver(t) ? `<button class="btn-accent" id="tf-m-devolver">${icon('reply','tiny')} Devolver para ${escapeHtml(tarefaPrimeiroNome(tarefaDevolverDestino(t)))}</button>` : ''}
           ${(dono) ? `<button class="${tarefaPossoRevisar(t)?'btn-outline':'btn-accent'}" id="tf-m-salvar">Salvar</button>` : ''}
           ${podeEditar && t.status!=='concluida' && !t.excluida && !tarefaPossoRevisar(t) && !(tarefaCompartilhada(t) && tarefaEhResp(t, eu) && tarefaMinhaParteOk(t)) ? `<button class="btn-outline" id="tf-m-concluir">${icon('check','tiny')} ${tarefaCompartilhada(t) && tarefaEhResp(t, eu) ? 'Concluir minha parte' : 'Concluir'}</button>` : ''}
           ${podeEditar && !t.excluida && tarefaCompartilhada(t) && tarefaEhResp(t, eu) && tarefaMinhaParteOk(t) ? `<button class="btn-outline" id="tf-m-reabrir-parte">Reabrir minha parte</button>` : ''}
@@ -18725,6 +18762,12 @@ async function openTarefaModal(id, defaults){
       const mencoes = tarefaExtrairMencoes(texto);
       const { error } = await sb.from('tarefas_comentarios').insert({tarefa_id:t.id, autor_id:eu, texto, mencoes});
       if(error){ alert('Não foi possível comentar: '+error.message); return; }
+      if(tarefaPossoDevolver(t)){
+        const nome = tarefaPrimeiroNome(tarefaDevolverDestino(t));
+        if(await showAppConfirm(`Quer devolver esta tarefa para ${nome} ver o seu comentário?`, {title:'Devolver para '+nome, confirmLabel:'Devolver para '+nome, cancelLabel:'Só comentar'})){
+          await tarefaDevolver(t, ''); renderTarefas();
+        }
+      }
       await recarregarTarefa(t.id); openTarefaModal(t.id);
     });
   }
@@ -18739,7 +18782,7 @@ async function openTarefaModal(id, defaults){
   // ações
   const acao = async (payload, msg)=>{ const { error } = await sb.from('tarefas').update(payload).eq('id', t.id); if(error){ alert((msg||'Não foi possível')+': '+error.message); return false; } await recarregarTarefa(t.id); return true; };
   tfAjustarBotoes();
-  const bEnt = $('#tf-m-entregar'); if(bEnt) bEnt.addEventListener('click', async ()=>{ if(await tarefaEntregar(t)){ openTarefaModal(t.id); renderTarefas(); } });
+  const bDev = $('#tf-m-devolver'); if(bDev) bDev.addEventListener('click', async ()=>{ if(await tarefaDevolver(t)){ openTarefaModal(t.id); renderTarefas(); } });
   const bApr = $('#tf-m-aprovar'); if(bApr) bApr.addEventListener('click', async ()=>{ if(await tarefaRevisar(t, true)){ openTarefaModal(t.id); renderTarefas(); } });
   const bAj = $('#tf-m-ajuste'); if(bAj) bAj.addEventListener('click', async ()=>{ if(await tarefaRevisar(t, false)){ openTarefaModal(t.id); renderTarefas(); } });
   const b1 = $('#tf-m-concluir'); if(b1) b1.addEventListener('click', async ()=>{ if(tarefaCompartilhada(t) && tarefaEhResp(t, eu)){ if(await tarefaConcluirParte(t)){ closeModal(); renderTarefas(); } return; } if(!(await rotinaGarantirJustificativas(t))){ await recarregarTarefa(t.id); openTarefaModal(t.id); return; } if(await acao({status:'concluida'})){ closeModal(); renderTarefas(); } });
