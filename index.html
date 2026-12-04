@@ -24427,7 +24427,7 @@ function reuEncBind(el, r){
   el.querySelectorAll('[data-reu-enc-criar]').forEach(b=>b.addEventListener('click', ()=>{
     const e = achar(b.dataset.reuEncCriar); if(!e) return;
     const resps = reuEncRespIds(e.responsavel);
-    openTarefaModal(null, { criadorMurilo:true, titulo:String(e.acao||'').slice(0,200), responsavelId: resps[0] || undefined, coresponsaveis: resps.slice(1), prazoData: reuEncPrazoISO(e.prazo),
+    openTarefaModal(null, { titulo:String(e.acao||'').slice(0,200), responsavelId: resps[0] || undefined, coresponsaveis: resps.slice(1), prazoData: reuEncPrazoISO(e.prazo),
       descricao:`Encaminhamento da reunião "${r.titulo}" (${reuDataTxt(r.data)}).${e.responsavel?`\nResponsável na ata: ${e.responsavel}.`:''}${e.prazo?`\nPrazo na ata: ${e.prazo}.`:''}`,
       onSalvo: async (tid)=>{ if(await salvar(e, {tarefa_id:tid, nao_criar:false})){ await reuEncTarefas([tid]); if(currentView==='reunioes') renderReunioes(); } } });
   }));
