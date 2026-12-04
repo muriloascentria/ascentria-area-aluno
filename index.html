@@ -22461,7 +22461,7 @@ function viewsDoPapel(){
   // A equipe interna, nos modos "Visualização Consultora/Editor", enxerga exatamente o que aquele papel enxerga.
   const papel = currentUserRole==='staff' ? (currentRole==='consultora' ? 'vendas' : currentRole==='editor' ? 'editor' : null) : currentUserRole;
   if(papel==='vendas') return ['equipe'].concat(MSG_SO_ALUNOS ? [] : ['mensagens']).concat(['vendas','analise','treinamento','reunioes','politicas']).concat(tarefasSouMembro()? ['tarefas'] : []).filter(areaAtiva);
-  if(papel==='editor') return ['equipe'].concat(tarefasSouMembro()? ['tarefas'] : []).concat(MSG_SO_ALUNOS ? [] : ['mensagens']).concat(['marca','politicas']).filter(areaAtiva);
+  if(papel==='editor') return ['equipe'].concat(tarefasSouMembro()? ['tarefas'] : []).concat(MSG_SO_ALUNOS ? [] : ['mensagens']).concat(['conteudo','marca','politicas']).filter(areaAtiva);
   if(papel==='me_convidado') return ['me_jornada','me_aulas','me_sessoes','me_metas','me_materiais'];
   return null; // equipe interna: tudo
 }
