@@ -18613,8 +18613,17 @@ async function openTarefaModal(id, defaults){
     salvar.disabled = true;
     try{
       if(nova){
-        const { data, error } = await sb.from('tarefas').insert(Object.assign(v, {criador_id: eu})).select().single();
-        if(error) throw error;
+        let data, error;
+        if(defaults && defaults.criadorMurilo){
+          /* Encaminhamento de reunião: a tarefa nasce com o Murilo como criador (pedido dele, 04/12/2026),
+             para o responsável poder entregar para a revisão dele. Subtarefas entram na mesma função. */
+          const r = await sb.rpc('tarefa_criar_reuniao', { p: v, p_subs: draftNovoSubs });
+          if(r.error) throw r.error;
+          data = { id: r.data }; draftNovoSubs.length = 0;
+        } else {
+          ({ data, error } = await sb.from('tarefas').insert(Object.assign(v, {criador_id: eu})).select().single());
+          if(error) throw error;
+        }
         if(draftNovoSubs.length){
           const { error: e2 } = await sb.from('tarefas_subtarefas').insert(draftNovoSubs.map((s,i)=>({tarefa_id:data.id, titulo:s, ordem:i})));
           if(e2) throw e2;
@@ -24418,7 +24427,7 @@ function reuEncBind(el, r){
   el.querySelectorAll('[data-reu-enc-criar]').forEach(b=>b.addEventListener('click', ()=>{
     const e = achar(b.dataset.reuEncCriar); if(!e) return;
     const resps = reuEncRespIds(e.responsavel);
-    openTarefaModal(null, { titulo:String(e.acao||'').slice(0,200), responsavelId: resps[0] || undefined, coresponsaveis: resps.slice(1), prazoData: reuEncPrazoISO(e.prazo),
+    openTarefaModal(null, { criadorMurilo:true, titulo:String(e.acao||'').slice(0,200), responsavelId: resps[0] || undefined, coresponsaveis: resps.slice(1), prazoData: reuEncPrazoISO(e.prazo),
       descricao:`Encaminhamento da reunião "${r.titulo}" (${reuDataTxt(r.data)}).${e.responsavel?`\nResponsável na ata: ${e.responsavel}.`:''}${e.prazo?`\nPrazo na ata: ${e.prazo}.`:''}`,
       onSalvo: async (tid)=>{ if(await salvar(e, {tarefa_id:tid, nao_criar:false})){ await reuEncTarefas([tid]); if(currentView==='reunioes') renderReunioes(); } } });
   }));
