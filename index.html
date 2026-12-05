@@ -160,6 +160,11 @@
   table{font-family:inherit;}
   .icon{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;flex-shrink:0;}
   .icon.tiny{width:12px;height:12px;}
+  /* Padrão de design (05/12/2026): ícone sempre na frente da frase, nunca acima. Quando um ícone fica
+     solto dentro de um texto (pai que não é flex/grid), o script iconesEmLinha() marca com .icon-linha. */
+  .icon.icon-linha{display:inline-block;vertical-align:-0.15em;margin-right:.35em;}
+  .icon.tiny.icon-linha{vertical-align:-0.1em;}
+  .backup-status .icon,.bk-ult .icon{display:inline-block;vertical-align:-0.15em;margin-right:.35em;}
 
   /* ---------- LOGIN ---------- */
   /* A tela de login começa escondida: só aparece quando o app confirma que não há sessão salva
@@ -31293,6 +31298,29 @@ sb.auth.onAuthStateChange((event, session)=>{
   bootSplashFim();
   bootSplashFim(); document.getElementById('login-screen').style.display = 'flex';
   renderLogin();
+})();
+</script>
+<script>
+/* Ícone na frente do texto em toda a plataforma (equipe e alunos), 05/12/2026.
+   O .icon é display:block por padrão (certo dentro de botões e linhas flex). Quando ele aparece direto num
+   bloco de texto comum, ficava em cima da frase. Aqui cada ícone novo é conferido uma vez: se o pai não é
+   flex nem grid e tem texto ao lado, o ícone vira inline, na frente da frase. */
+(function(){
+  const temTexto = el=>{ for(const n of el.childNodes){ if(n.nodeType===3 && n.textContent.trim()) return true; if(n.nodeType===1 && n.tagName!=='svg' && n.tagName!=='SVG' && !n.classList.contains('icon') && getComputedStyle(n).display.indexOf('inline')===0 && n.textContent.trim()) return true; } return false; };
+  const conferir = svg=>{
+    if(svg.dataset.il) return; svg.dataset.il = '1';
+    const pai = svg.parentElement; if(!pai) return;
+    const d = getComputedStyle(pai).display;
+    if(/flex|grid/.test(d)) return;
+    if(temTexto(pai)) svg.classList.add('icon-linha');
+  };
+  let fila = new Set(), agendado = false;
+  const rodar = ()=>{ agendado = false; const f = fila; fila = new Set();
+    f.forEach(n=>{ if(!n.isConnected) return; if(n.matches && n.matches('svg.icon')) conferir(n); if(n.querySelectorAll) n.querySelectorAll('svg.icon:not([data-il])').forEach(conferir); }); };
+  const pedir = n=>{ fila.add(n); if(!agendado){ agendado = true; requestAnimationFrame(rodar); } };
+  new MutationObserver(ms=>{ for(const m of ms){ if(m.type==='childList') m.addedNodes.forEach(n=>{ if(n.nodeType===1) pedir(n); else if(n.nodeType===3 && m.target.nodeType===1) pedir(m.target); }); } })
+    .observe(document.body, { childList:true, subtree:true });
+  pedir(document.body);
 })();
 </script>
 </body>
