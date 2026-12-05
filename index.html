@@ -8511,6 +8511,7 @@ async function syncChecklistItemInsert(sid, item){
 /* Checklist: quem da equipe criou a tarefa (checklist_items.criado_por, preenchido pelo banco).
    Tarefas antigas, de antes de 17/11/2026, não têm esse registro. */
 function checklistCriadorNome(t){
+  if(t && t.autoChave) return 'Automática ePLAT';   /* metas criadas pelo próprio ePLAT (05/12/2026) */
   if(!t || !t.criadoPor) return '';
   const p = getPerson(t.criadoPor);
   return p && p.name ? p.name.trim().split(/\s+/)[0] : '';
