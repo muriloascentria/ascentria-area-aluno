@@ -5689,6 +5689,13 @@ Object.assign(CRM_ROTEIRO, {
   paciente: [{titulo:'Próximo passo', texto:'O lead virou paciente. Siga pela Jornada do Usuário (aba Jornada do Usuário do Painel do Método): registro, pagamento, orientações e retorno.'}],
 });
 const CRM_ORDEM = ['novo','d1','d2','d3','d4','d5'];
+/* Respostas prontas por fluxo (05/12/2026): na reativação de pacientes antigos a sequência termina no
+   agendamento da conversa de 30 minutos (gratuita). Por isso ela não mostra as respostas de objeção à venda
+   da consulta ("Vou pensar", "Está caro"...), que ficam só para quem procurou o profissional. */
+function crmRespostasDe(lead){
+  if(crmFluxoDe(lead)==='reativacao') return CRM_RESPOSTAS_REAT.concat(CRM_RESPOSTAS.filter(x=>x.k==='agendar'));
+  return CRM_RESPOSTAS;
+}
 function crmFluxoDe(lead){ return lead && lead.tipo==='Profissional Procurou' ? 'reativacao' : 'procurou'; }
 function crmDiaRot(stage){ if(stage==='novo') return 'Primeiro contato'; if(/^d[1-5]$/.test(stage||'')) return `Dia ${stage.slice(1)} de 5`; const st = CRM_STAGES.find(x=>x.key===stage); return st ? st.label : 'Primeiro contato'; }
 function crmAmanha(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+1); return d.getTime(); }
@@ -5754,7 +5761,7 @@ function crmPecasHtml(pecas, lead, preco, skey, pref){
 }
 /* "Se responder" da aba Hoje: as mesmas respostas prontas da janela do lead, com as mesmas chaves. */
 function crmhRespostasHtml(lead, preco, skey){
-  const lista = (crmFluxoDe(lead)==='reativacao' && lead.stage==='novo' ? CRM_RESPOSTAS_REAT : []).concat(CRM_RESPOSTAS);
+  const lista = crmRespostasDe(lead);
   return lista.map(x=>(x.pecas.length
       ? crmPecasHtml(x.pecas.map(pc=>({rot: x.rot + (pc.rot ? ' · ' + pc.rot : ''), msg: pc.msg})), lead, preco, skey, 'r:'+x.k) + (x.dica ? `<p class="crmh-dica">${escapeHtml(x.dica)}</p>` : '')
       : `<div class="crmlm-box crmhp-sem"><div class="crmlm-rot" style="margin:0">${escapeHtml(x.rot)}</div>${x.dica ? `<p class="crmh-dica">${escapeHtml(x.dica)}</p>` : ''}</div>`)
@@ -5785,7 +5792,7 @@ function crmCardMsgsHtml(lead, val, skey){
   else if(col==='faltou'){ agora = CRM_FALTOU.pecas; dica = CRM_FALTOU.dica; }
   else if(col==='proposta'){ agora = CRM_PROPOSTA.pecas; dica = CRM_PROPOSTA.dica; }
   else if(col==='paciente') dica = 'Siga a Jornada do Usuário no Painel do Método: registro, pagamento, orientações e retorno.';
-  const lista = (crmFluxoDe(lead)==='reativacao' && lead.stage==='novo' ? CRM_RESPOSTAS_REAT : []).concat(CRM_RESPOSTAS);
+  const lista = crmRespostasDe(lead);
   const ab = (val.hojeResp && val.hojeResp[lead.id]) || null, r = lista.find(x=>x.k===ab);
   const n1 = agora.length ? 1 : 0;
   return `<div class="crm-card-msgs">
@@ -5859,7 +5866,7 @@ function crmLeadAbrir(lead, val, persist, aoFechar){
     else if(col==='paciente') dica = 'Siga a Jornada do Usuário no Painel do Método: registro, pagamento, orientações e retorno.';
     else if(col==='retorno') dica = 'Agende a consulta de retorno e coloque a data e a hora acima.';
     else if(col==='protocolo') dica = 'Escolha acima em qual protocolo o paciente está.';
-    const lista = (crmFluxoDe(lead)==='reativacao' && lead.stage==='novo' ? CRM_RESPOSTAS_REAT : []).concat(CRM_RESPOSTAS);
+    const lista = crmRespostasDe(lead);
     const wa = crmWaLink(lead.whatsapp, '').replace(/\?text=$/, '');
     const usaData = ['agendado','hoje','remarcar','faltou','paciente'].includes(col);
     const proxDia = CRM_CADENCIA.includes(lead.stage) && col!=='conversa' ? (lead.stage==='d5' ? null : CRM_ORDEM[CRM_ORDEM.indexOf(lead.stage)+1]) : null;
@@ -5994,7 +6001,7 @@ function crmHojeHtml(section, val){
       <button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp crmlm-agendou" data-crmh-agendou="${lead.id}" data-skey="${skey}">${icon('calendar','tiny')} Agendou? Clique aqui</button>
       <button type="button" class="crmh-main crmh-cheio crmlm-caps crmlm-nresp" data-crmh-enviei="${lead.id}" data-skey="${skey}">Não respondeu? Clique aqui</button>
     </div>`; };
-  const cardConversa = lead=>{ const lista = (crmFluxoDe(lead)==='reativacao' && lead.stage==='novo' ? CRM_RESPOSTAS_REAT : []).concat(CRM_RESPOSTAS);
+  const cardConversa = lead=>{ const lista = crmRespostasDe(lead);
     const ab = (val.hojeResp && val.hojeResp[lead.id]) || null; const r = lista.find(x=>x.k===ab);
     return `<div class="crmh-card ${crmhCardsAbertos[lead.id] ? '' : 'fechado'}" data-crmh-card="${lead.id}">${cab(lead)}
       <div class="crmh-passo"><span>1</span> O que o lead respondeu?</div>
