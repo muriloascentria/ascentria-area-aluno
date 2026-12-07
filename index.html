@@ -3194,6 +3194,31 @@
   .fsa-card-t{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#828966;margin-bottom:8px;}
   .fsa-card-x{flex:1;min-height:0;overflow:hidden;font-size:21px;line-height:1.38;color:#2E381A;}
   .fsa-vazio{font-size:24px;color:#6b705a;}
+  .ffs-kpis{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px;height:440px;}
+  .ffs-kpis.g3{grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto;height:auto;}
+  .ffs-kpi{background:#fff;border-radius:16px;padding:22px 28px;border-top:5px solid #828966;display:flex;flex-direction:column;justify-content:center;gap:6px;}
+  .ffs-kpi-t{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#828966;}
+  .ffs-kpi-v{font-size:54px;font-weight:600;line-height:1.1;color:#2E381A;}
+  .ffs-kpi-e{font-size:18px;color:#5b6146;}
+  .ffs-kpi-a{font-size:16px;color:#6b705a;margin-top:4px;}
+  .ffs-var{font-size:15px;font-weight:600;} .ffs-var.bom{color:#4f7a3a;} .ffs-var.ruim{color:#b4532a;} .ffs-var.neutro{color:#8b8f7d;font-weight:500;}
+  .ffs-neg{color:#b4532a;} .ffs-pos{color:#2E381A;}
+  .ffs-leg{display:flex;gap:22px;font-size:15px;color:#5b6146;margin:-8px 0 14px;} .ffs-leg span{display:flex;align-items:center;gap:8px;} .ffs-leg i.ffs-bar{display:inline-block;width:26px;}
+  .ffs-cats{display:flex;flex-direction:column;gap:12px;}
+  .ffs-cat{display:grid;grid-template-columns:300px 1fr 170px;align-items:center;gap:18px;background:#fff;border-radius:12px;padding:10px 18px;}
+  .ffs-cat-n{font-size:19px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ffs-cat-b{display:flex;flex-direction:column;gap:5px;}
+  .ffs-bar{display:block;height:12px;border-radius:6px;min-width:2px;} .ffs-bar.a{background:#AB6F30;} .ffs-bar.b{background:#BBBEC6;}
+  .ffs-cat-v{display:flex;flex-direction:column;align-items:flex-end;} .ffs-cat-v b{font-size:20px;} .ffs-cat-v small{font-size:14px;color:#8b8f7d;}
+  .ffs-cat-resto{font-size:16px;color:#6b705a;padding-left:4px;}
+  .ffs-bar.c{background:#828966;} .ffs-cat-n small{font-size:14px;color:#8b8f7d;font-weight:500;}
+  .ffs-nota{font-size:15px;color:#6b705a;margin-top:14px;}
+  .ffs-prox{display:flex;flex-direction:column;gap:18px;}
+  .ffs-lista{background:#fff;border-radius:16px;padding:16px 24px;display:flex;flex-direction:column;gap:8px;}
+  .ffs-li{display:grid;grid-template-columns:70px 1fr auto;gap:16px;font-size:19px;border-top:1px solid #ecebe6;padding-top:7px;} .ffs-li span:first-child{color:#828966;font-weight:600;}
+  .ffs-painel .ffs-teste{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft,rgba(171,111,48,.12));border-radius:20px;padding:4px 12px;margin-bottom:6px;}
+  .ffs-painel .ffs-sem{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px;}
+  .ffs-tab td:first-child{font-weight:500;}
   .fsr-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;}
   .fsr-titulos{display:flex;flex-direction:column;gap:2px;min-width:0;}
   .fsr-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute);}
@@ -21320,8 +21345,8 @@ function fsaSlides(){
   out.push(`<div class="fsa-s fsa-capa fsa-fim"><div class="fsa-folhas"></div>${logo.replace('fsa-logo','fsa-logo-capa')}<h1>Obrigado,<br>time!</h1><p class="fsa-sub">Bora para mais uma semana.</p></div>`);
   return out.map((x,i)=>typeof x==='function' ? x(`${i+1}/${out.length}`) : x);
 }
-function fsaAbrir(){
-  fsaFonte(); FSA.slides = fsaSlides(); FSA.i = 0;
+function fsaAbrir(slides, nomePdf){
+  fsaFonte(); FSA.slides = Array.isArray(slides) ? slides : fsaSlides(); FSA.nome = Array.isArray(slides) ? (nomePdf||null) : null; FSA.i = 0;
   let ov = document.getElementById('fsa-ov'); if(ov) ov.remove();
   ov = document.createElement('div'); ov.id = 'fsa-ov';
   ov.innerHTML = `<div class="fsa-palco"><div class="fsa-quadro" id="fsa-quadro"></div></div>
@@ -21351,7 +21376,7 @@ function fsaPdf(){
   const st = document.createElement('style'); st.id = 'fsa-print-css';
   st.textContent = '@page{size:1280px 720px;margin:0} @media print{ body > *:not(#fsa-print){display:none !important} #fsa-print{display:block !important} .fsa-pag{width:1280px;height:720px;page-break-after:always;break-after:page;overflow:hidden} .fsa-pag:last-child{page-break-after:auto} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }';
   document.head.appendChild(st);
-  const t0 = document.title; document.title = 'Fechamento_da_Semana_' + fsRotSemana(fsSemana(1)).replace(/\//g,'-').replace(/ a /,'_a_');
+  const t0 = document.title; document.title = FSA.nome || ('Fechamento_da_Semana_' + fsRotSemana(fsSemana(1)).replace(/\//g,'-').replace(/ a /,'_a_'));
   const limpar = ()=>{ document.title = t0; pr.remove(); st.remove(); window.removeEventListener('afterprint', limpar); };
   window.addEventListener('afterprint', limpar);
   setTimeout(()=>window.print(), 300);
@@ -21372,6 +21397,209 @@ function fsaMostrar(){
   fsaEscala();
   /* texto longo: reduz a fonte do card até caber */
   fsaAjustar(q);
+}
+/* ================= FECHAMENTO FINANCEIRO (Financeiro → Fechamento Financeiro, pedido de 07/12/2026) =================
+   Apresentações do Financeiro para o time, no mesmo formato de slides do Fechamento da Semana:
+   - SEMANAL (segunda a domingo, comparada com a semana anterior): caixa da semana, previsto x recebido, saídas por
+     categoria, inadimplência, vendas, próxima semana e pontos de atenção.
+   - MENSAL (mês fechado, comparado com o mês anterior e com a média dos 3 meses anteriores): receitas e despesas,
+     resultado e margem, receitas e despesas por categoria, vendas e ticket médio, inadimplência, carteira a receber e
+     compromissos a pagar dos próximos 3 meses, e pontos de atenção.
+   Fontes: FIN_LANCAMENTOS (entradas e saídas pela data do pagamento, a mesma regra do Faturamento; previsto e
+   inadimplência pelo vencimento) e VENDA_SESSOES (resultado Vendido, sem as canceladas na garantia).
+   Em teste: só o Murilo vê. Depois passa para a Carmem (trocar ffsPode). */
+const FFS = { modo:'semana', semana:null, mes:null };
+function ffsPode(){ return souMurilo(); }
+function ffsAdd(iso, n){ const d = gtData(iso); d.setDate(d.getDate()+n); return gtISO(d); }
+function ffsBRL(v){ return formatBRL(Math.round(v||0)).replace(/,00$/,''); }
+function ffsSinal(v){ return (v<0?'−':'')+ffsBRL(Math.abs(v)); }
+function ffsVal(l){ return Number(finValorEfetivo(l))||0; }
+function ffsPessoa(l){ return l.studentId ? 'a:'+l.studentId : (l.clienteId ? 'c:'+l.clienteId : 'd:'+(l.descricao||'').trim().toLowerCase()); }
+function ffsCat(l){ return (FIN_CATEGORIAS.find(x=>x.id===l.categoriaId)||{}).nome || 'Sem categoria'; }
+/* Períodos: semana = segunda a domingo; mês = mês civil. offset 1 = o último período já encerrado. */
+function ffsPeriodo(modo, chave){
+  if(modo==='semana'){ const fim = ffsAdd(chave,6); return { modo, chave, ini:chave, fim, rot: fsDm(gtData(chave))+' a '+fsDm(gtData(fim)), rotLongo: 'semana de '+fsDm(gtData(chave))+' a '+fsDm(gtData(fim)) }; }
+  const [y,m] = chave.split('-').map(Number), ult = new Date(y, m, 0).getDate();
+  const rot = MESES_LONGO[m-1]+'/'+y;
+  return { modo, chave, ini: chave+'-01', fim: chave+'-'+String(ult).padStart(2,'0'), rot, rotLongo: MESES_LONGO[m-1].toLowerCase()+' de '+y };
+}
+function ffsChaves(modo){
+  if(modo==='semana') return [1,2,3,4].map(o=>fsSemana(o));
+  const h = gtData(gtHojeISO()), out = [];
+  for(let o=1;o<=6;o++){ const d = new Date(h.getFullYear(), h.getMonth()-o, 1); out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')); }
+  return out;
+}
+function ffsAnterior(modo, chave){
+  if(modo==='semana') return ffsAdd(chave,-7);
+  const [y,m] = chave.split('-').map(Number), d = new Date(y, m-2, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+}
+function ffsDados(P){
+  const ini = P.ini, fim = P.fim, no = d=>!!d && d>=ini && d<=fim;
+  const efet = l=>l.pagou ? (l.diaPagamento || l.dataVencimento) : null;
+  const pagoAte = (l, dia)=>{ const e = efet(l); return !!e && e<=dia; };
+  const rec = FIN_LANCAMENTOS.filter(l=>l.tipo==='receber'), pag = FIN_LANCAMENTOS.filter(l=>l.tipo==='pagar');
+  const recebidos = rec.filter(l=>no(efet(l))), pagos = pag.filter(l=>no(efet(l)));
+  const soma = arr=>arr.reduce((t,l)=>t+ffsVal(l),0), somaV = arr=>arr.reduce((t,l)=>t+(Number(l.valor)||0),0);
+  const entradas = soma(recebidos), saidas = soma(pagos);
+  const prev = rec.filter(l=>no(l.dataVencimento)), prevPago = prev.filter(l=>pagoAte(l, fim)), prevAberto = prev.filter(l=>!pagoAte(l, fim));
+  const recuperados = recebidos.filter(l=>l.dataVencimento < ini);
+  const venc = rec.filter(l=>l.dataVencimento && l.dataVencimento<=fim && !pagoAte(l, fim));
+  const dias = l=>Math.round((gtData(fim) - gtData(l.dataVencimento))/86400000);
+  const faixa = (a,b)=>somaV(venc.filter(l=>{ const d = dias(l); return d>=a && d<=b; }));
+  const inad = { total: somaV(venc), qtd: venc.length, pessoas: new Set(venc.map(ffsPessoa)).size, ate30: faixa(0,30), d31a90: faixa(31,90), mais90: faixa(91,99999) };
+  const agrupa = arr=>{ const o = {}; arr.forEach(l=>{ const c = ffsCat(l); o[c] = (o[c]||0) + ffsVal(l); }); return o; };
+  const proxDias = P.modo==='semana' ? 7 : 30, pIni = ffsAdd(fim,1), pFim = ffsAdd(fim,proxDias), naProx = d=>!!d && d>=pIni && d<=pFim;
+  const proxRec = rec.filter(l=>!pagoAte(l, fim) && naProx(l.dataVencimento)), proxPag = pag.filter(l=>!pagoAte(l, fim) && naProx(l.dataVencimento));
+  /* carteira dos próximos 3 meses (só no mensal): a receber e a pagar em aberto, mês a mês */
+  const carteira = [];
+  if(P.modo==='mes'){ const [y,m] = P.chave.split('-').map(Number); for(let k=1;k<=3;k++){ const d = new Date(y, m-1+k, 1), ch = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); const pm = ffsPeriodo('mes', ch); const dentro = l=>l.dataVencimento>=pm.ini && l.dataVencimento<=pm.fim && !pagoAte(l, fim); carteira.push({ rot: MESES_LONGO[d.getMonth()], rec: somaV(rec.filter(dentro)), pag: somaV(pag.filter(dentro)) }); } }
+  const vendas = (typeof VENDA_SESSOES!=='undefined' ? VENDA_SESSOES : []).filter(v=>/^vendid/i.test(v.resultado||'') && no(v.dataSessao) && !/cancel/i.test(v.garantia||''));
+  const porVend = {}; vendas.forEach(v=>{ const k = v.vendedor || 'Sem consultora'; porVend[k] = porVend[k] || {n:0, v:0}; porVend[k].n++; porVend[k].v += Number(v.valorNumerico)||0; });
+  const vendasV = vendas.reduce((t,v)=>t+(Number(v.valorNumerico)||0),0);
+  return { P, entradas, saidas, resultado: entradas - saidas, margem: entradas ? Math.round((entradas-saidas)/entradas*100) : 0,
+    nRec: recebidos.length, nPag: pagos.length, prevTotal: somaV(prev), prevN: prev.length, prevPagoV: soma(prevPago), prevAbertoV: somaV(prevAberto), prevAbertoN: prevAberto.length,
+    recuperadosV: soma(recuperados), recuperadosN: recuperados.length, inad, catsPag: agrupa(pagos), catsRec: agrupa(recebidos),
+    proxIni: pIni, proxFim: pFim, proxRecV: somaV(proxRec), proxPagV: somaV(proxPag),
+    proxPagMaiores: proxPag.slice().sort((a,b)=>(Number(b.valor)||0)-(Number(a.valor)||0)).slice(0,5), carteira,
+    vendasN: vendas.length, vendasV, ticket: vendas.length ? vendasV/vendas.length : 0, porVend };
+}
+function ffsVar(a, b, bomSubir, rotAnt){
+  rotAnt = rotAnt || 'período anterior';
+  if(!b && !a) return '<span class="ffs-var neutro">sem movimento nos dois períodos</span>';
+  if(!b) return `<span class="ffs-var neutro">sem base no ${rotAnt}</span>`;
+  const pct = Math.round((a-b)/Math.abs(b)*100);
+  if(pct===0) return `<span class="ffs-var neutro">igual ao ${rotAnt}</span>`;
+  const bom = (pct>0) === bomSubir;
+  return `<span class="ffs-var ${bom?'bom':'ruim'}">${pct>0?'▲':'▼'} ${Math.abs(pct)}% vs. ${rotAnt}</span>`;
+}
+function ffsAtencao(a, b, media){
+  const out = [], per = a.P.modo==='semana' ? 'semana' : 'mês', prox = a.P.modo==='semana' ? 'Na próxima semana' : 'Nos próximos 30 dias';
+  if(a.resultado < 0) out.push(`O caixa do ${per==='semana'?'período':'mês'} fechou negativo em ${ffsBRL(-a.resultado)}: saíram ${ffsBRL(a.saidas)} e entraram ${ffsBRL(a.entradas)}.`);
+  if(media && media.saidas && a.saidas > media.saidas*1.15) out.push(`As despesas do mês (${ffsBRL(a.saidas)}) ficaram ${Math.round((a.saidas/media.saidas-1)*100)}% acima da média dos 3 meses anteriores (${ffsBRL(media.saidas)}).`);
+  if(media && media.entradas && a.entradas < media.entradas*0.85) out.push(`As receitas do mês (${ffsBRL(a.entradas)}) ficaram ${Math.round((1-a.entradas/media.entradas)*100)}% abaixo da média dos 3 meses anteriores (${ffsBRL(media.entradas)}).`);
+  if(a.prevTotal > 0 && a.prevAbertoV > 0) out.push(`${a.prevAbertoN} ${a.prevAbertoN===1?'parcela que vencia':'parcelas que venciam'} no período ${a.prevAbertoN===1?'ficou':'ficaram'} em aberto (${ffsBRL(a.prevAbertoV)}, ${Math.round(a.prevAbertoV/a.prevTotal*100)}% do previsto).`);
+  if(a.inad.total > b.inad.total) out.push(`A inadimplência subiu de ${ffsBRL(b.inad.total)} para ${ffsBRL(a.inad.total)} (${a.inad.pessoas} ${a.inad.pessoas===1?'pessoa':'pessoas'}).`);
+  else if(a.inad.total < b.inad.total) out.push(`A inadimplência caiu de ${ffsBRL(b.inad.total)} para ${ffsBRL(a.inad.total)}.`);
+  if(a.inad.mais90 > 0) out.push(`${ffsBRL(a.inad.mais90)} estão vencidos há mais de 90 dias: decidir cobrança ou baixa.`);
+  if(a.proxPagV > a.proxRecV) out.push(`${prox}, as contas a pagar (${ffsBRL(a.proxPagV)}) superam o previsto para receber (${ffsBRL(a.proxRecV)}).`);
+  if(a.vendasN < b.vendasN) out.push(`Foram ${a.vendasN} ${a.vendasN===1?'venda':'vendas'} no ${per}, contra ${b.vendasN} no ${per} anterior.`);
+  if(a.recuperadosV > 0) out.push(`Foram recuperados ${ffsBRL(a.recuperadosV)} de parcelas atrasadas de períodos anteriores.`);
+  return out.length ? out.slice(0,5) : ['Nenhum ponto de atenção neste período.'];
+}
+function ffsSlides(modo, chave){
+  const P = ffsPeriodo(modo, chave), PB = ffsPeriodo(modo, ffsAnterior(modo, chave));
+  const a = ffsDados(P), b = ffsDados(PB), mensal = modo==='mes';
+  let media = null;
+  if(mensal){ const ms = []; let c = chave; for(let i=0;i<3;i++){ c = ffsAnterior('mes', c); ms.push(ffsDados(ffsPeriodo('mes', c))); } media = { entradas: ms.reduce((t,x)=>t+x.entradas,0)/3, saidas: ms.reduce((t,x)=>t+x.saidas,0)/3, vendasN: ms.reduce((t,x)=>t+x.vendasN,0)/3 }; }
+  const rotAnt = mensal ? 'mês anterior' : 'semana anterior', antTit = mensal ? 'Mês anterior' : 'Semana anterior';
+  const logo = `<img class="fsa-logo" src="${FIN_LOGO_DATA_URI}" alt="Ascentria">`;
+  const titulo = mensal ? 'Fechamento Financeiro do Mês' : 'Fechamento Financeiro da Semana';
+  const rod = n=>`<div class="fsa-rod">${logo}<span>${titulo} · ${escapeHtml(P.rot)}</span><span class="fsa-pg">${n}</span></div>`;
+  const hoje = new Date().toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo', day:'2-digit', month:'long', year:'numeric'});
+  const kpi = (t, v, ant, varHtml, extra)=>`<div class="ffs-kpi"><div class="ffs-kpi-t">${t}</div><div class="ffs-kpi-v">${v}</div>${extra?`<div class="ffs-kpi-e">${extra}</div>`:''}${ant!=null?`<div class="ffs-kpi-a">${antTit}: ${ant}</div>`:''}${varHtml||''}</div>`;
+  const out = [];
+  out.push(`<div class="fsa-s fsa-capa"><div class="fsa-folhas"></div>${logo.replace('fsa-logo','fsa-logo-capa')}
+    <div class="fsa-kick">Reunião Ascentria · Financeiro e Administrativo</div><h1>Fechamento<br>Financeiro ${mensal?'do Mês':'da Semana'}</h1>
+    <p class="fsa-sub">${mensal ? escapeHtml(P.rot) : 'Semana de '+escapeHtml(P.rot)}, comparad${mensal?'o':'a'} com ${escapeHtml(PB.rotLongo)} · ${escapeHtml(hoje)}</p></div>`);
+  /* 1. resumo */
+  out.push(n=>`<div class="fsa-s"><div class="fsa-kick">Resumo ${mensal?'do mês':'da semana'}</div><h2>${mensal?'Resultado do mês':'Como foi o caixa'}</h2>
+    <div class="ffs-kpis">
+      ${kpi(mensal?'Receitas recebidas':'Entradas recebidas', ffsBRL(a.entradas), ffsBRL(b.entradas), ffsVar(a.entradas, b.entradas, true, rotAnt), mensal && media ? `média dos 3 meses anteriores: ${ffsBRL(media.entradas)}` : `${a.nRec} ${a.nRec===1?'recebimento':'recebimentos'}`)}
+      ${kpi(mensal?'Despesas pagas':'Saídas pagas', ffsBRL(a.saidas), ffsBRL(b.saidas), ffsVar(a.saidas, b.saidas, false, rotAnt), mensal && media ? `média dos 3 meses anteriores: ${ffsBRL(media.saidas)}` : `${a.nPag} ${a.nPag===1?'pagamento':'pagamentos'}`)}
+      ${kpi('Resultado de caixa', `<span class="${a.resultado<0?'ffs-neg':'ffs-pos'}">${ffsSinal(a.resultado)}</span>`, ffsSinal(b.resultado), ffsVar(a.resultado, b.resultado, true, rotAnt), mensal ? `margem de ${a.margem}% (${antTit.toLowerCase()}: ${b.margem}%)` : 'entradas menos saídas')}
+      ${kpi('Vendas fechadas', String(a.vendasN), String(b.vendasN), ffsVar(a.vendasN, b.vendasN, true, rotAnt), `${ffsBRL(a.vendasV)} em contratos`)}
+    </div>${rod(n)}</div>`);
+  /* 2. previsto x recebido */
+  const pctPrev = a.prevTotal ? Math.round(a.prevPagoV/a.prevTotal*100) : 0, pctPrevB = b.prevTotal ? Math.round(b.prevPagoV/b.prevTotal*100) : 0;
+  out.push(n=>`<div class="fsa-s"><div class="fsa-kick">Contas a receber</div><h2>Previsto x recebido</h2>
+    <div class="ffs-kpis">
+      ${kpi(`Previsto ${mensal?'para o mês':'para a semana'}`, ffsBRL(a.prevTotal), ffsBRL(b.prevTotal), ffsVar(a.prevTotal, b.prevTotal, true, rotAnt), `${a.prevN} ${a.prevN===1?'parcela vencendo':'parcelas vencendo'}`)}
+      ${kpi('Recebido do previsto', pctPrev+'%', pctPrevB+'%', ffsVar(pctPrev, pctPrevB, true, rotAnt), ffsBRL(a.prevPagoV))}
+      ${kpi('Ficou em aberto', ffsBRL(a.prevAbertoV), ffsBRL(b.prevAbertoV), ffsVar(a.prevAbertoV, b.prevAbertoV, false, rotAnt), `${a.prevAbertoN} ${a.prevAbertoN===1?'parcela':'parcelas'}`)}
+      ${kpi('Atrasados recuperados', ffsBRL(a.recuperadosV), ffsBRL(b.recuperadosV), ffsVar(a.recuperadosV, b.recuperadosV, true, rotAnt), `${a.recuperadosN} ${a.recuperadosN===1?'parcela':'parcelas'} de períodos anteriores`)}
+    </div>${rod(n)}</div>`);
+  /* 3. categorias (receitas só no mensal) */
+  const catSlide = (kick, tit, ca, cb, vazio)=>{
+    const nomes = [...new Set([...Object.keys(ca), ...Object.keys(cb)])].sort((x,y)=>(ca[y]||0)-(ca[x]||0));
+    const top = nomes.length>6 ? nomes.slice(0,5) : nomes, resto = nomes.length>6 ? nomes.slice(5) : [], max = Math.max(1, ...top.map(k=>Math.max(ca[k]||0, cb[k]||0)));
+    const tot = Object.values(ca).reduce((t,v)=>t+v,0);
+    const linha = k=>{ const va = ca[k]||0, vb = cb[k]||0; return `<div class="ffs-cat"><div class="ffs-cat-n">${escapeHtml(k)}${tot?` <small>${Math.round(va/tot*100)}%</small>`:''}</div><div class="ffs-cat-b"><span class="ffs-bar a" style="width:${Math.round(va/max*100)}%"></span><span class="ffs-bar b" style="width:${Math.round(vb/max*100)}%"></span></div><div class="ffs-cat-v"><b>${ffsBRL(va)}</b><small>${ffsBRL(vb)}</small></div></div>`; };
+    const rA = resto.reduce((t,k)=>t+(ca[k]||0),0), rB = resto.reduce((t,k)=>t+(cb[k]||0),0);
+    return n=>`<div class="fsa-s"><div class="fsa-kick">${kick}</div><h2>${tit}</h2>
+      ${top.length ? `<div class="ffs-leg"><span><i class="ffs-bar a"></i>${mensal?'Este mês':'Esta semana'}</span><span><i class="ffs-bar b"></i>${antTit}</span></div>
+      <div class="ffs-cats">${top.map(linha).join('')}${resto.length?`<div class="ffs-cat-resto">Outras ${resto.length} categorias somadas: ${ffsBRL(rA)} (${antTit.toLowerCase()}: ${ffsBRL(rB)})</div>`:''}</div>` : `<p class="fsa-vazio">${vazio}</p>`}${rod(n)}</div>`;
+  };
+  if(mensal) out.push(catSlide('Receitas', 'De onde veio o dinheiro', a.catsRec, b.catsRec, 'Nenhum recebimento nos dois meses.'));
+  out.push(catSlide(mensal?'Despesas':'Saídas', 'Para onde foi o dinheiro', a.catsPag, b.catsPag, 'Nenhum pagamento nos dois períodos.'));
+  /* 4. inadimplência */
+  out.push(n=>`<div class="fsa-s"><div class="fsa-kick">Contas a receber</div><h2>Inadimplência no fim ${mensal?'do mês':'da semana'}</h2>
+    <div class="ffs-kpis">
+      ${kpi('Total vencido e não pago', ffsBRL(a.inad.total), ffsBRL(b.inad.total), ffsVar(a.inad.total, b.inad.total, false, rotAnt), `${a.inad.pessoas} ${a.inad.pessoas===1?'pessoa':'pessoas'} · ${a.inad.qtd} ${a.inad.qtd===1?'parcela':'parcelas'}${mensal && a.entradas ? ` · ${Math.round(a.inad.total/a.entradas*100)}% da receita do mês` : ''}`)}
+      ${kpi('Até 30 dias de atraso', ffsBRL(a.inad.ate30), ffsBRL(b.inad.ate30), ffsVar(a.inad.ate30, b.inad.ate30, false, rotAnt), 'cobrança de rotina')}
+      ${kpi('31 a 90 dias', ffsBRL(a.inad.d31a90), ffsBRL(b.inad.d31a90), ffsVar(a.inad.d31a90, b.inad.d31a90, false, rotAnt), 'negociar')}
+      ${kpi('Mais de 90 dias', ffsBRL(a.inad.mais90), ffsBRL(b.inad.mais90), ffsVar(a.inad.mais90, b.inad.mais90, false, rotAnt), 'decidir cobrança ou baixa')}
+    </div>${rod(n)}</div>`);
+  /* 5. vendas */
+  if(Object.keys(a.porVend).length || Object.keys(b.porVend).length){
+    const vs = [...new Set([...Object.keys(a.porVend), ...Object.keys(b.porVend)])].sort((x,y)=>((a.porVend[y]||{}).n||0)-((a.porVend[x]||{}).n||0));
+    out.push(n=>`<div class="fsa-s"><div class="fsa-kick">Vendas</div><h2>${a.vendasN} ${a.vendasN===1?'venda fechada':'vendas fechadas'} ${mensal?'no mês':'na semana'}</h2>
+      <div class="fsa-areas">${vs.map(k=>{ const x = a.porVend[k]||{n:0,v:0}, y = b.porVend[k]||{n:0,v:0}; return `<div class="fsa-area ${x.n?'ok':'pend'}"><span class="fsa-dot"></span><b>${escapeHtml(k)}</b><small>${x.n} ${x.n===1?'venda':'vendas'} · ${ffsBRL(x.v)}</small><small>${antTit.toLowerCase()}: ${y.n}</small></div>`; }).join('')}</div>
+      <div class="fsa-num"><b>${ffsBRL(a.vendasV)}</b><span>em contratos · ticket médio ${ffsBRL(a.ticket)}<br>${antTit.toLowerCase()}: ${ffsBRL(b.vendasV)}${mensal && media ? ` · média de ${media.vendasN.toFixed(1).replace('.',',')} vendas/mês nos 3 meses anteriores` : ''}</span></div>${rod(n)}</div>`);
+  }
+  /* 6. o que vem pela frente */
+  const saldoProx = a.proxRecV - a.proxPagV;
+  const pIniRot = fsDm(gtData(a.proxIni)), pFimRot = fsDm(gtData(a.proxFim));
+  out.push(n=>`<div class="fsa-s"><div class="fsa-kick">${mensal?'Próximos 30 dias':'Próxima semana'} · ${pIniRot} a ${pFimRot}</div><h2>O que vem pela frente</h2>
+    <div class="ffs-prox">
+      <div class="ffs-kpis g3">
+        ${kpi('A receber', ffsBRL(a.proxRecV))}${kpi('A pagar', ffsBRL(a.proxPagV))}
+        ${kpi('Saldo previsto', `<span class="${saldoProx<0?'ffs-neg':'ffs-pos'}">${ffsSinal(saldoProx)}</span>`)}
+      </div>
+      ${a.proxPagMaiores.length ? `<div class="ffs-lista"><div class="ffs-kpi-t">Maiores contas a pagar</div>${a.proxPagMaiores.map(l=>`<div class="ffs-li"><span>${escapeHtml(fsDm(gtData(l.dataVencimento)))}</span><span>${escapeHtml(l.descricao||ffsCat(l))}</span><b>${ffsBRL(l.valor)}</b></div>`).join('')}</div>` : ''}
+    </div>${rod(n)}</div>`);
+  /* 7. carteira dos próximos 3 meses (mensal) */
+  if(mensal){
+    const maxC = Math.max(1, ...a.carteira.map(c=>Math.max(c.rec, c.pag)));
+    out.push(n=>`<div class="fsa-s"><div class="fsa-kick">Planejamento</div><h2>Carteira dos próximos 3 meses</h2>
+      <div class="ffs-leg"><span><i class="ffs-bar a"></i>A receber (contratos em aberto)</span><span><i class="ffs-bar c"></i>A pagar (contas lançadas)</span></div>
+      <div class="ffs-cats">${a.carteira.map(c=>`<div class="ffs-cat"><div class="ffs-cat-n">${escapeHtml(c.rot)}</div><div class="ffs-cat-b"><span class="ffs-bar a" style="width:${Math.round(c.rec/maxC*100)}%"></span><span class="ffs-bar c" style="width:${Math.round(c.pag/maxC*100)}%"></span></div><div class="ffs-cat-v"><b>${ffsBRL(c.rec)}</b><small>a pagar ${ffsBRL(c.pag)}</small></div></div>`).join('')}</div>
+      <p class="ffs-nota">Só entram as contas já lançadas no Financeiro. Despesas fixas ainda não lançadas e vendas novas não aparecem aqui.</p>${rod(n)}</div>`);
+  }
+  /* 8. pontos de atenção */
+  out.push(n=>`<div class="fsa-s"><div class="fsa-kick">Para a reunião</div><h2>Pontos de atenção</h2>
+    <ol class="fsa-dec">${ffsAtencao(a, b, media).map(t=>`<li><div class="fsa-dec-a">Financeiro <small>Carmem</small></div><div class="fsa-dec-t">${escapeHtml(t)}</div></li>`).join('')}</ol>${rod(n)}</div>`);
+  out.push(`<div class="fsa-s fsa-capa fsa-fim"><div class="fsa-folhas"></div>${logo.replace('fsa-logo','fsa-logo-capa')}<h1>Obrigado,<br>time!</h1><p class="fsa-sub">${mensal?'Bora para mais um mês.':'Bora para mais uma semana.'}</p></div>`);
+  return out.map((x,i)=>typeof x==='function' ? x(`${i+1}/${out.length}`) : x);
+}
+function renderFinSemanal(el){
+  const modo = FFS.modo, chaves = ffsChaves(modo), k = modo==='semana' ? 'semana' : 'mes';
+  if(!FFS[k] || !chaves.includes(FFS[k])) FFS[k] = chaves[0];
+  const P = ffsPeriodo(modo, FFS[k]), PB = ffsPeriodo(modo, ffsAnterior(modo, FFS[k]));
+  const a = ffsDados(P), b = ffsDados(PB), rotAnt = modo==='semana' ? 'semana anterior' : 'mês anterior';
+  const lin = (t, va, vb, bom, fmt)=>`<tr><td>${t}</td><td><b>${(fmt||ffsBRL)(va)}</b></td><td>${(fmt||ffsBRL)(vb)}</td><td>${ffsVar(va, vb, bom, rotAnt)}</td></tr>`;
+  el.innerHTML = `<div class="ffs-painel">
+    <div class="ffs-teste">${icon('lock','tiny')} Em teste: só você vê esta aba. Depois ela passa para a Carmem.</div>
+    <h2 class="section-title" style="margin-top:4px">FECHAMENTO FINANCEIRO</h2>
+    <p class="section-sub">Apresentação do Financeiro para o time: semanal na Reunião Ascentria e mensal no fechamento do mês. Os números saem dos lançamentos do Financeiro e do Registro de Sessões 1:1, e cada período é comparado com o anterior${modo==='mes'?' e com a média dos 3 meses anteriores':''}.</p>
+    <div class="seg ffs-sem"><button type="button" class="cf-month-btn ${modo==='semana'?'active':''}" data-ffs-modo="semana">Semanal</button><button type="button" class="cf-month-btn ${modo==='mes'?'active':''}" data-ffs-modo="mes">Mensal</button></div>
+    <div class="seg ffs-sem">${chaves.map(x=>`<button type="button" class="cf-month-btn ${x===FFS[k]?'active':''}" data-ffs-per="${x}">${escapeHtml(ffsPeriodo(modo, x).rot)}</button>`).join('')}</div>
+    <div class="table-wrap"><table class="check-table ffs-tab"><thead><tr><th>Indicador</th><th>${escapeHtml(P.rot)}</th><th>${escapeHtml(PB.rot)}</th><th>Variação</th></tr></thead><tbody>
+      ${lin(modo==='mes'?'Receitas recebidas':'Entradas recebidas', a.entradas, b.entradas, true)}
+      ${lin(modo==='mes'?'Despesas pagas':'Saídas pagas', a.saidas, b.saidas, false)}
+      ${lin('Resultado de caixa', a.resultado, b.resultado, true, ffsSinal)}
+      ${modo==='mes' ? lin('Margem', a.margem, b.margem, true, v=>v+'%') : ''}
+      ${lin('Previsto a receber no período', a.prevTotal, b.prevTotal, true)}
+      ${lin('Ficou em aberto do previsto', a.prevAbertoV, b.prevAbertoV, false)}
+      ${lin('Atrasados recuperados', a.recuperadosV, b.recuperadosV, true)}
+      ${lin('Inadimplência no fim do período', a.inad.total, b.inad.total, false)}
+      ${lin('Vendas fechadas', a.vendasN, b.vendasN, true, v=>String(v))}
+      ${lin('Ticket médio das vendas', a.ticket, b.ticket, true)}
+    </tbody></table></div>
+    <div class="fsr-botoes" style="margin-top:14px"><button type="button" class="btn-accent" id="ffs-apresentar">${icon('play','tiny')} Apresentação ${modo==='mes'?'do mês':'da semana'}</button></div>
+  </div>`;
+  el.querySelectorAll('[data-ffs-modo]').forEach(bt=>bt.addEventListener('click', ()=>{ FFS.modo = bt.dataset.ffsModo; renderFinSemanal(el); }));
+  el.querySelectorAll('[data-ffs-per]').forEach(bt=>bt.addEventListener('click', ()=>{ FFS[k] = bt.dataset.ffsPer; renderFinSemanal(el); }));
+  el.querySelector('#ffs-apresentar').addEventListener('click', ()=>fsaAbrir(ffsSlides(modo, FFS[k]), (modo==='mes'?'Fechamento_Financeiro_do_Mes_':'Fechamento_Financeiro_da_Semana_') + P.rot.replace(/\//g,'-').replace(/ a /,'_a_')));
 }
 /* Cabeçalho recolhível dos quadros da Gestão do Time (pedido de 28/11/2026), no estilo de "FECHAMENTO DA SEMANA". */
 function fsCabRec(chave, iconeNome, titulo, conta){
@@ -29966,6 +30194,7 @@ function renderFinanceiro(){
       <button type="button" class="cf-month-btn ${finSubView==='lancamentos'?'active':''}" data-finsub="lancamentos">Lançamentos</button>
       <button type="button" class="cf-month-btn ${finSubView==='faturamento'?'active':''}" data-finsub="faturamento">Faturamento</button>
       <button type="button" class="cf-month-btn ${finSubView==='comissao'?'active':''}" data-finsub="comissao">Comissionamento</button>
+      ${ffsPode() ? `<button type="button" class="cf-month-btn ${finSubView==='semanal'?'active':''}" data-finsub="semanal">Fechamento Financeiro</button>` : ''}
       <button type="button" class="cf-month-btn ${finSubView==='categorias'?'active':''}" data-finsub="categorias">Categorias</button>
       <button type="button" class="cf-month-btn ${finSubView==='contas'?'active':''}" data-finsub="contas">Contas</button>
       <button type="button" class="cf-month-btn ${finSubView==='formas'?'active':''}" data-finsub="formas">Formas de Pagamento</button>
@@ -29979,6 +30208,7 @@ function renderFinanceiro(){
   if(finSubView==='lancamentos') renderFinLancamentos(body);
   else if(finSubView==='faturamento') renderFinFaturamento(body);
   else if(finSubView==='comissao') renderFinComissao(body);
+  else if(finSubView==='semanal' && ffsPode()) renderFinSemanal(body);
   else renderFinCadastroSimples(body, finSubView);
 }
 /* ================= COMISSIONAMENTO (Financeiro → Comissionamento) =================
