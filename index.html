@@ -6657,7 +6657,7 @@ let finAbertoConta = 'todas'; // filtro por banco nas Contas a Receber / a Pagar
 let finExtratoConta = null; // id da conta bancária cujo extrato está aberto (null = primeira da lista)
 let finView = { year: new Date().getFullYear(), month: new Date().getMonth() };
 let finBusca = { texto:'', periodo:'mes', situacao:'todas', de:'', ate:'', meses:[], anos:[], tipoExtrato:'todos' };
-const FIN_CAL = { aberto:false, mes:null, escolhendo:false, pick:null, mesesAno:null }; // busca no Financeiro: periodo 'mes' | 'ano' | 'todos'; situacao 'todas' | 'pago' | 'aberto' | 'vencido'
+const FIN_CAL = { aberto:false, mes:null, escolhendo:false, pick:null, mesesAno:null }; // busca no Financeiro: periodo 'mes' | 'meses' | 'ano' | 'anos' | 'dia' | 'dias'; situacao 'todas' | 'pago' | 'aberto' | 'vencido'
 let finFatChartYear = null; // ano selecionado no gráfico do Faturamento interno (Financeiro > Faturamento)
 /* IDs de encontros ao vivo (gravações) que a pessoa atualmente logada já marcou como assistidos —
    sempre da própria pessoa (aluno ou equipe interna testando), nunca de outra conta. */
@@ -30370,6 +30370,7 @@ function finPorDias(){ return finBusca.periodo==='dias' && !!finBusca.de; }
    Sem nenhum mês/ano escolhido, "por meses"/"por anos" usam o mês/ano da barra. */
 function finModoPeriodo(){
   const b = finBusca;
+  if(b.periodo==='dia') return b.de ? 'dia' : 'mes';
   if(b.periodo==='dias') return b.de ? 'dias' : 'mes';
   if(b.periodo==='meses') return (b.meses||[]).length ? 'meses' : 'mes';
   if(b.periodo==='anos') return (b.anos||[]).length ? 'anos' : 'ano';
@@ -30380,6 +30381,7 @@ function finNoPeriodo(d){
   if(m==='todos') return true;
   if(!d) return false;
   d = String(d);
+  if(m==='dia') return d===b.de;
   if(m==='dias') return d>=b.de && d<=(b.ate||b.de);
   if(m==='meses') return b.meses.includes(d.slice(0,7));
   if(m==='ano') return Number(d.slice(0,4))===finView.year;
@@ -30390,6 +30392,7 @@ function finNoPeriodoView(d){ return finNoPeriodo(d); }
 function finPeriodoLimites(){
   const b = finBusca, m = finModoPeriodo(), p2 = n=>String(n).padStart(2,'0');
   if(m==='todos') return {ini:'', fim:'9999-12-31'};
+  if(m==='dia') return {ini:b.de, fim:b.de};
   if(m==='dias') return {ini:b.de, fim:b.ate||b.de};
   if(m==='meses'){ const ms = [...b.meses].sort(); return {ini:ms[0]+'-01', fim:ms[ms.length-1]+'-31'}; }
   if(m==='ano') return {ini:`${finView.year}-01-01`, fim:`${finView.year}-12-31`};
@@ -30400,6 +30403,7 @@ function finPeriodoLimites(){
 function finRotuloMesChave(k){ const [y,m] = k.split('-'); return `${MESES_LONGO[Number(m)-1].slice(0,3)}/${y}`; }
 function finRotuloPeriodo(){
   const b = finBusca, m = finModoPeriodo();
+  if(m==='dia') return formatDateBR(b.de);
   if(m==='dias') return b.ate && b.ate!==b.de ? `${formatDateBR(b.de)} a ${formatDateBR(b.ate)}` : formatDateBR(b.de);
   if(m==='todos') return 'todos os meses';
   if(m==='ano') return String(finView.year);
@@ -30499,7 +30503,8 @@ function finCalHtml(){
   const [y,m] = mesAtual.split('-').map(Number);
   const prim = new Date(y, m-1, 1), dias = new Date(y, m, 0).getDate(), pula = (prim.getDay()+6)%7;
   const iso = d=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-  const de = finBusca.de, ate = finBusca.ate || finBusca.de;
+  const umDia = finBusca.periodo==='dia';
+  const de = finBusca.de, ate = umDia ? finBusca.de : (finBusca.ate || finBusca.de);
   const hojeIso = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
   let cel = '';
   for(let i=0;i<pula;i++) cel += '<span></span>';
@@ -30511,7 +30516,7 @@ function finCalHtml(){
     <div class="fin-cal-cab"><button type="button" class="btn-mini" data-fin-cal-mes="-1" title="Mês anterior">‹</button><b>${MESES_LONGO[m-1]} de ${y}</b><button type="button" class="btn-mini" data-fin-cal-mes="1" title="Próximo mês">›</button></div>
     <div class="fin-cal-sem">${['S','T','Q','Q','S','S','D'].map(x=>`<span>${x}</span>`).join('')}</div>
     <div class="fin-cal-grade">${cel}</div>
-    <div class="fin-cal-dica">${FIN_CAL.escolhendo ? 'Agora clique no dia final.' : 'Clique no dia inicial e depois no dia final. Para um dia só, clique duas vezes no mesmo dia.'}</div>
+    <div class="fin-cal-dica">${umDia ? 'Clique no dia que quer ver.' : (FIN_CAL.escolhendo ? 'Agora clique no dia final.' : 'Clique no dia inicial e depois no dia final. Para um dia só, clique duas vezes no mesmo dia.')}</div>
   </div>`;
 }
 function finCalBind(){
@@ -30523,6 +30528,7 @@ function finCalBind(){
   }));
   document.querySelectorAll('[data-fin-cal-dia]').forEach(b=>b.addEventListener('click', ()=>{
     const x = b.dataset.finCalDia;
+    if(finBusca.periodo==='dia'){ finBusca.de = x; finBusca.ate = ''; FIN_CAL.escolhendo = false; FIN_CAL.aberto = false; renderFinanceiro(); return; }
     if(!FIN_CAL.escolhendo){ finBusca.de = x; finBusca.ate = ''; FIN_CAL.escolhendo = true; }
     else { if(x < finBusca.de){ finBusca.ate = finBusca.de; finBusca.de = x; } else finBusca.ate = x; FIN_CAL.escolhendo = false; FIN_CAL.aberto = false; }
     renderFinanceiro();
@@ -30560,7 +30566,7 @@ function finBuscaHtml(){
           <td style="text-align:center">${l.parcelaTotal>1? `${l.parcelaNum} de ${l.parcelaTotal}` : '—'}</td>
           <td style="white-space:nowrap">${l.pagou? `<span class="pill pago">${icon('check','tiny')} ${l.tipo==='receber'?'Recebido':'Pago'} ${formatDateBR(finDataEfetiva(l))}</span>` : (finSituacao(l)==='vencido' ? '<span class="pill despesa">Vencido</span>' : `<span class="pill replay">${l.tipo==='receber'?'A receber':'A pagar'}</span>`)}</td>
           <td style="text-align:right;font-weight:600;white-space:nowrap">${formatBRL(l.pagou? finValorEfetivo(l) : l.valor)}</td>
-        </tr>`).join('') || `<tr><td colspan="8" style="color:var(--text-mute)">Nada encontrado. Tente outro termo, outra situação ou amplie o período para "Todos os meses".</td></tr>`}
+        </tr>`).join('') || `<tr><td colspan="8" style="color:var(--text-mute)">Nada encontrado. Tente outro termo, outra situação ou amplie o período (por exemplo, "Por anos").</td></tr>`}
       </tbody>
     </table></div>`;
 }
@@ -30682,10 +30688,11 @@ function renderFinLancamentos(container){
         <option value="meses" ${finBusca.periodo==='meses'?'selected':''}>Por meses</option>
         <option value="ano" ${finBusca.periodo==='ano'?'selected':''}>Ano selecionado</option>
         <option value="anos" ${finBusca.periodo==='anos'?'selected':''}>Por anos</option>
-        <option value="todos" ${finBusca.periodo==='todos'?'selected':''}>Todos os meses</option>
+        <option value="dia" ${finBusca.periodo==='dia'?'selected':''}>Dia selecionado</option>
         <option value="dias" ${finBusca.periodo==='dias'?'selected':''}>Por dias</option>
       </select>
       ${finPickBotaoHtml()}
+      ${finBusca.periodo==='dia' ? `<div class="fin-dias"><button type="button" class="ps-input fin-dias-btn" id="fin-dias-btn">${icon('calendar','tiny')}<span>${finBusca.de ? formatDateBR(finBusca.de) : 'Escolher o dia'}</span></button>${FIN_CAL.aberto ? finCalHtml() : ''}</div>` : ''}
       ${finBusca.periodo==='dias' ? `<div class="fin-dias"><button type="button" class="ps-input fin-dias-btn" id="fin-dias-btn">${icon('calendar','tiny')}<span>${finBusca.de ? (finBusca.ate && finBusca.ate!==finBusca.de ? `${formatDateBR(finBusca.de)} a ${formatDateBR(finBusca.ate)}` : formatDateBR(finBusca.de)) : 'Escolher os dias'}</span></button>${FIN_CAL.aberto ? finCalHtml() : ''}</div>` : ''}
       <select class="ps-input" id="fin-busca-situacao" title="Situação">
         <option value="todas" ${finBusca.situacao==='todas'?'selected':''}>Todas as situações</option>
@@ -30719,7 +30726,8 @@ function renderFinLancamentos(container){
   });
   buscaEl.addEventListener('keydown', e=>{ if(e.key==='Enter'){ clearTimeout(buscaTimer); renderFinanceiro(); } });
   document.getElementById('fin-busca-periodo').addEventListener('change', e=>{
-    finBusca.periodo = e.target.value; FIN_CAL.aberto = finBusca.periodo==='dias' && !finBusca.de;
+    finBusca.periodo = e.target.value; FIN_CAL.aberto = (finBusca.periodo==='dias' || finBusca.periodo==='dia') && !finBusca.de;
+    if(finBusca.periodo==='dia'){ finBusca.ate = ''; FIN_CAL.escolhendo = false; }
     FIN_CAL.pick = (finBusca.periodo==='meses' || finBusca.periodo==='anos') ? finBusca.periodo : null;
     if(finBusca.periodo==='meses' && !finBusca.meses.length){ FIN_CAL.mesesAno = finView.year; finBusca.meses = [`${finView.year}-${String(finView.month+1).padStart(2,'0')}`]; }
     if(finBusca.periodo==='anos' && !finBusca.anos.length) finBusca.anos = [finView.year];
