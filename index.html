@@ -2636,6 +2636,7 @@
   .vd-garantia{max-width:100%;font:inherit;font-size:10.5px;font-weight:600;padding:4px 0 4px 2px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:inherit;}
   .vd-garantia.permaneceu{color:var(--success);border-color:rgba(60,160,90,.45);}
   .vd-garantia.cancelou{color:var(--danger);border-color:rgba(220,70,70,.5);}
+  .vd-garantia.contrato{color:#b7791f;border-color:rgba(183,121,31,.5);}
   .vd-obj{margin-bottom:4px;} .vd-obj b{color:var(--text-dim);font-weight:700;} .vd-sem{color:var(--text-mute);}
   .cc-toggle{display:block;margin-top:3px;background:none;border:none;padding:0;font-size:11px;font-weight:700;color:var(--accent);cursor:pointer;text-decoration:underline;}
   .link-btn{background:none;border:none;padding:0;font:inherit;font-size:13px;font-weight:700;color:var(--accent);text-decoration:underline;cursor:pointer;}
@@ -21406,7 +21407,7 @@ function fsaMostrar(){
      resultado e margem, receitas e despesas por categoria, vendas e ticket médio, inadimplência, carteira a receber e
      compromissos a pagar dos próximos 3 meses, e pontos de atenção.
    Fontes: FIN_LANCAMENTOS (entradas e saídas pela data do pagamento, a mesma regra do Faturamento; previsto e
-   inadimplência pelo vencimento) e VENDA_SESSOES (resultado Vendido, sem as canceladas na garantia).
+   inadimplência pelo vencimento) e VENDA_SESSOES (resultado Vendido, sem as canceladas nos 7 dias da garantia).
    Em teste: só o Murilo vê. Depois passa para a Carmem (trocar ffsPode). */
 const FFS = { modo:'semana', semana:null, mes:null };
 function ffsPode(){ return souMurilo(); }
@@ -21453,7 +21454,7 @@ function ffsDados(P){
   /* carteira dos próximos 3 meses (só no mensal): a receber e a pagar em aberto, mês a mês */
   const carteira = [];
   if(P.modo==='mes'){ const [y,m] = P.chave.split('-').map(Number); for(let k=1;k<=3;k++){ const d = new Date(y, m-1+k, 1), ch = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); const pm = ffsPeriodo('mes', ch); const dentro = l=>l.dataVencimento>=pm.ini && l.dataVencimento<=pm.fim && !pagoAte(l, fim); carteira.push({ rot: MESES_LONGO[d.getMonth()], rec: somaV(rec.filter(dentro)), pag: somaV(pag.filter(dentro)) }); } }
-  const vendas = (typeof VENDA_SESSOES!=='undefined' ? VENDA_SESSOES : []).filter(v=>/^vendid/i.test(v.resultado||'') && no(v.dataSessao) && !/cancel/i.test(v.garantia||''));
+  const vendas = (typeof VENDA_SESSOES!=='undefined' ? VENDA_SESSOES : []).filter(v=>/^vendid/i.test(v.resultado||'') && no(v.dataSessao) && !vendaCancelada(v));
   const porVend = {}; vendas.forEach(v=>{ const k = v.vendedor || 'Sem consultora'; porVend[k] = porVend[k] || {n:0, v:0}; porVend[k].n++; porVend[k].v += Number(v.valorNumerico)||0; });
   const vendasV = vendas.reduce((t,v)=>t+(Number(v.valorNumerico)||0),0);
   return { P, entradas, saidas, resultado: entradas - saidas, margem: entradas ? Math.round((entradas-saidas)/entradas*100) : 0,
@@ -23270,10 +23271,18 @@ function anIrParaVenda(vendaId, nome){
     setTimeout(()=>tr.classList.remove('venda-destaque'), 2600);
   }, 80);
 }
-/* Venda que conta (pedido do Murilo em 07/12/2026): resultado Vendido e NÃO cancelada na garantia.
-   Quando a Garantia de uma venda passa para "Cancelou", mesmo semanas depois, ela sai sozinha de
-   todos os números (vendas fechadas, faturamento, taxas, meta do mês, DRE e Fechamento Financeiro). */
-function vendaCancelada(v){ return /cancel/i.test((v && v.garantia) || ''); }
+/* Venda que conta (pedido do Murilo em 07/12/2026). A Garantia tem três situações:
+   - Permaneceu: a venda conta normalmente.
+   - Cancelou nos 7 dias (garantia): a venda deixa de contar como venda e como conversão da consultora.
+     Quando marcada, mesmo semanas depois, ela sai sozinha de todos os números (vendas fechadas,
+     faturamento, taxas, meta do mês, DRE, Radar Financeiro, Comissionamento e Fechamento Financeiro).
+   - Cancelou o contrato (depois da garantia): é outra questão, que não envolve a consultora. A venda
+     continua contando para ela; o cancelamento aparece só como informação.
+   "Cancelou" sozinho é o valor antigo, de antes da separação, e vale como cancelamento nos 7 dias. */
+const VENDA_GARANTIAS = ['Permaneceu', 'Cancelou nos 7 dias', 'Cancelou o contrato'];
+function vendaCancelada(v){ const g = String((v && v.garantia) || '').trim(); return g==='Cancelou nos 7 dias' || g==='Cancelou'; }
+function vdGarantiaCls(g){ return vendaCancelada({garantia:g}) ? 'cancelou' : (vendaContratoCancelado({garantia:g}) ? 'contrato' : 'permaneceu'); }
+function vendaContratoCancelado(v){ return String((v && v.garantia) || '').trim()==='Cancelou o contrato'; }
 function vendaConta(v){ return !!v && v.resultado==='Vendido' && !vendaCancelada(v); }
 function renderVendas(){
   /* O filtro mostra todos os vendedores da equipe, mesmo quem ainda não tem sessão registrada (como
@@ -23295,6 +23304,7 @@ function renderVendas(){
   const filtroAtivo = vendasFiltroVendedor!=='todos' || vendasFiltroResultado!=='todos' || vendasFiltroMes!=='todos' || !!busca;
   const fechadas = base.filter(vendaConta);
   const canceladas = base.filter(v=>v.resultado==='Vendido' && vendaCancelada(v));
+  const contratosCanc = fechadas.filter(vendaContratoCancelado);
   const faturamento = fechadas.reduce((a,v)=>a+(v.valorNumerico||0),0);
   /* Taxa de fechamento: só considera reuniões que aconteceram (Presença = Show) — um no-show não é
      uma oportunidade de venda perdida por conta do discurso, então não deve puxar a taxa pra baixo. */
@@ -23320,11 +23330,11 @@ function renderVendas(){
     ${vendasMetaHtml()}
     <div class="kpi-row">
       <div class="kpi-tile" title="Sessões em que o lead compareceu (Presença = Show). No-shows não entram aqui."><div class="label">Sessões realizadas</div><div class="value">${showSessoes.length}</div></div>
-      <div class="kpi-tile" title="Vendidos menos os cancelados na garantia. Quando uma venda é marcada como Cancelou, ela sai daqui automaticamente."><div class="label">Vendas fechadas</div><div class="value">${fechadas.length}</div>${canceladas.length ? `<div class="nps-tile-sub">${fechadas.length+canceladas.length} vendidas, ${canceladas.length} ${canceladas.length===1?'cancelada':'canceladas'}</div>` : ''}</div>
-      <div class="kpi-tile" title="Vendidos (sem os cancelados na garantia) ÷ (Vendidos + Não vendidos), entre as sessões realizadas. Desqualificados, incompletos e sem resultado não entram. Mede a eficiência da consultora."><div class="label">Taxa de fechamento</div><div class="value">${taxaFechamento}%</div></div>
-      <div class="kpi-tile" title="Vendidos (sem os cancelados na garantia) ÷ todas as sessões realizadas (inclui desqualificados, incompletos e sem resultado). Mede a eficiência do funil e serve para projeção."><div class="label">Conversão geral</div><div class="value">${conversaoGeral}%</div></div>
+      <div class="kpi-tile" title="Vendidos menos os cancelados nos 7 dias da garantia. Quando uma venda é marcada como Cancelou nos 7 dias, ela sai daqui automaticamente. Contrato cancelado depois continua contando como venda da consultora."><div class="label">Vendas fechadas</div><div class="value">${fechadas.length}</div>${canceladas.length ? `<div class="nps-tile-sub">${fechadas.length+canceladas.length} vendidas, ${canceladas.length} ${canceladas.length===1?'cancelada':'canceladas'} nos 7 dias</div>` : ''}${contratosCanc.length ? `<div class="nps-tile-sub">${contratosCanc.length} ${contratosCanc.length===1?'contrato cancelado':'contratos cancelados'} depois (continua${contratosCanc.length===1?'':'m'} contando)</div>` : ''}</div>
+      <div class="kpi-tile" title="Vendidos (sem os cancelados nos 7 dias) ÷ (Vendidos + Não vendidos), entre as sessões realizadas. Desqualificados, incompletos e sem resultado não entram. Mede a eficiência da consultora."><div class="label">Taxa de fechamento</div><div class="value">${taxaFechamento}%</div></div>
+      <div class="kpi-tile" title="Vendidos (sem os cancelados nos 7 dias) ÷ todas as sessões realizadas (inclui desqualificados, incompletos e sem resultado). Mede a eficiência do funil e serve para projeção."><div class="label">Conversão geral</div><div class="value">${conversaoGeral}%</div></div>
       <div class="kpi-tile" title="No-shows ÷ todas as sessões registradas (${base.length})."><div class="label">Taxa de no-show</div><div class="value">${taxaNoShow}%</div></div>
-      <div class="kpi-tile"><div class="label">Faturamento (vendas fechadas)</div><div class="value" style="font-size:16px">${formatBRL(faturamento)}</div>${canceladas.length ? `<div class="nps-tile-sub">sem ${formatBRL(canceladas.reduce((a,v)=>a+(v.valorNumerico||0),0))} cancelados</div>` : ''}</div>
+      <div class="kpi-tile"><div class="label">Faturamento (vendas fechadas)</div><div class="value" style="font-size:16px">${formatBRL(faturamento)}</div>${canceladas.length ? `<div class="nps-tile-sub">sem ${formatBRL(canceladas.reduce((a,v)=>a+(v.valorNumerico||0),0))} cancelados nos 7 dias</div>` : ''}</div>
     </div>
     <p class="kpi-note" style="margin:12px 0 22px">${filtroAtivo ? `Indicadores do recorte: <strong>${escapeHtml(recorte)}</strong>.` : 'Indicadores de todas as sessões — mudam conforme os filtros abaixo.'} ${base.length} registrada${base.length===1?'':'s'} no total, sendo ${noShowSessoes.length} no-show${noShowSessoes.length===1?'':'s'}. Sessões realizadas e taxa de fechamento não contam no-shows; eles só entram na taxa de no-show.</p>
 
@@ -23364,7 +23374,7 @@ function renderVendas(){
           <th>Nº</th><th>Data</th><th>Lead</th><th>WhatsApp</th><th>Vendedor</th>
           <th>Upsell</th><th>Formato</th><th>Presença</th>
           <th>Resultado</th><th>Objeções</th><th>Observações</th>
-          <th>Contrato</th><th title="Depois do prazo de garantia, a pessoa permaneceu ou cancelou">Garantia</th><th></th>
+          <th>Contrato</th><th title="Permaneceu; Cancelou nos 7 dias (sai das vendas e da conversão da consultora); Cancelou o contrato (depois da garantia, continua contando como venda da consultora)">Garantia</th><th></th>
         </tr></thead>
         <tbody>
           ${filtradas.map(v=>`
@@ -23381,7 +23391,7 @@ function renderVendas(){
               <td>${vendasRegistroCell([v.objecoes,v.objecoes2].filter(o=>vendaTemRegistro(o, VENDAS_SEM_OBJECAO)).map((o,i)=>`<div class="vd-obj"><b>Objeção ${i+1}:</b> ${linkify(o)}</div>`).join(''), 'obj-'+v.id)}</td>
               <td>${vendasRegistroCell(vendaTemRegistro(v.observacoes, VENDAS_SEM_OBSERVACAO) ? linkify(v.observacoes) : '', 'obs-'+v.id)}</td>
               <td>${v.contrato? (/^https?:\/\//i.test(v.contrato.trim()) ? `<a href="${escapeAttr(v.contrato.trim())}" target="_blank" rel="noopener" class="link-btn">Clique aqui</a>` : escapeHtml(v.contrato)) : ''}</td>
-              <td>${v.resultado==='Vendido' ? `<select class="vd-garantia ${(v.garantia||'Permaneceu')==='Cancelou'?'cancelou':'permaneceu'}" data-vd-garantia="${v.id}"><option ${(v.garantia||'Permaneceu')==='Permaneceu'?'selected':''}>Permaneceu</option><option ${v.garantia==='Cancelou'?'selected':''}>Cancelou</option></select>` : '<span class="vd-sem">—</span>'}</td>
+              <td>${v.resultado==='Vendido' ? `<select class="vd-garantia ${vdGarantiaCls(v.garantia)}" data-vd-garantia="${v.id}">${[...VENDA_GARANTIAS, ...(v.garantia && !VENDA_GARANTIAS.includes(v.garantia) ? [v.garantia] : [])].map(g=>`<option ${(v.garantia||'Permaneceu')===g?'selected':''}>${escapeHtml(g)}</option>`).join('')}</select>` : '<span class="vd-sem">—</span>'}</td>
               <td class="vendas-actions-cell">
                 <button class="btn-mini icon-only" data-edit-venda="${v.id}" title="Editar">${icon('edit','tiny')}</button>
                 <button class="btn-mini icon-only danger" data-del-venda="${v.id}" title="Excluir">${icon('trash','tiny')}</button>
@@ -23441,7 +23451,7 @@ function renderVendas(){
   }));
   document.querySelectorAll('#view-vendas [data-vd-garantia]').forEach(sel=>sel.addEventListener('change', ()=>{
     const v = VENDA_SESSOES.find(x=>String(x.id)===sel.dataset.vdGarantia); if(!v) return;
-    v.garantia = sel.value; sel.className = 'vd-garantia '+(sel.value==='Cancelou'?'cancelou':'permaneceu');
+    v.garantia = sel.value; sel.className = 'vd-garantia '+vdGarantiaCls(sel.value);
     syncVendaSessaoUpdate(v.id, {garantia: sel.value});
   }));
   document.querySelectorAll('[data-cc-toggle]').forEach(btn=>{
@@ -30242,12 +30252,12 @@ function comClassificar(c, vendas){
   const porMes = {};
   return vendas.map(v=>{
     const mes = String(v.data_sessao).slice(0,7);
-    const cancelada = /cancel/i.test(v.garantia||'');
+    const cancelada = vendaCancelada(v); // só o cancelamento nos 7 dias tira a comissão (5.6); contrato cancelado depois segue a regra do valor recebido
     let ordem = null;
     if(!cancelada){ porMes[mes] = (porMes[mes]||0) + 1; ordem = porMes[mes]; }
     const carencia = String(v.data_sessao) < c.fimCarencia;
     const gera = !cancelada && (!carencia || ordem > c.isentasCarencia);
-    const motivo = cancelada ? 'Cancelada (sem comissão)' : (gera ? (carencia ? `${ordem}ª venda do mês: gera comissão` : 'Gera comissão') : `${ordem}ª venda do mês: isenta na carência`);
+    const motivo = cancelada ? 'Cancelada nos 7 dias (sem comissão)' : (gera ? (carencia ? `${ordem}ª venda do mês: gera comissão` : 'Gera comissão') : `${ordem}ª venda do mês: isenta na carência`);
     return Object.assign({}, v, { mes, cancelada, ordem, carencia, gera, motivo });
   });
 }
