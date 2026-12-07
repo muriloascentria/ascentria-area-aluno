@@ -1223,6 +1223,7 @@
   .seg-prim > .cf-month-btn{height:36px;text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:700;}
   .seg-prim > .cf-month-btn.active{background:var(--accent);color:#fff;box-shadow:none;}
   .fin-subtabs{margin-bottom:16px;}
+  .fin-subtabs .fin-sub-fech:not(.active){color:#d79a5c;font-weight:700;}
   .com-topo{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
   .com-campo{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-mute);min-width:200px;}
   .com-campo select{height:38px;}
@@ -21408,9 +21409,10 @@ function fsaMostrar(){
      compromissos a pagar dos próximos 3 meses, e pontos de atenção.
    Fontes: FIN_LANCAMENTOS (entradas e saídas pela data do pagamento, a mesma regra do Faturamento; previsto e
    inadimplência pelo vencimento) e VENDA_SESSOES (resultado Vendido, sem as canceladas nos 7 dias da garantia).
-   Em teste: só o Murilo vê. Depois passa para a Carmem (trocar ffsPode). */
+   Acesso (pedido do Murilo em 07/12/2026): só a Carmem e o Murilo, com a mesma tela e os mesmos dados. */
 const FFS = { modo:'semana', semana:null, mes:null };
-function ffsPode(){ return souMurilo(); }
+const FFS_UIDS = [GT_MURILO_UID, '3ac4f0c3-4db3-4f98-b9b8-c021da4db519']; // Murilo e Carmem
+function ffsPode(){ return !!currentUser && currentUserRole==='staff' && FFS_UIDS.includes(currentUser.id); }
 function ffsAdd(iso, n){ const d = gtData(iso); d.setDate(d.getDate()+n); return gtISO(d); }
 function ffsBRL(v){ return formatBRL(Math.round(v||0)).replace(/,00$/,''); }
 function ffsSinal(v){ return (v<0?'−':'')+ffsBRL(Math.abs(v)); }
@@ -21579,7 +21581,7 @@ function renderFinSemanal(el){
   const a = ffsDados(P), b = ffsDados(PB), rotAnt = modo==='semana' ? 'semana anterior' : 'mês anterior';
   const lin = (t, va, vb, bom, fmt)=>`<tr><td>${t}</td><td><b>${(fmt||ffsBRL)(va)}</b></td><td>${(fmt||ffsBRL)(vb)}</td><td>${ffsVar(va, vb, bom, rotAnt)}</td></tr>`;
   el.innerHTML = `<div class="ffs-painel">
-    <div class="ffs-teste">${icon('lock','tiny')} Em teste: só você vê esta aba. Depois ela passa para a Carmem.</div>
+    <div class="ffs-teste">${icon('lock','tiny')} Só a Carmem e o Murilo veem esta aba.</div>
     <h2 class="section-title" style="margin-top:4px">FECHAMENTO FINANCEIRO</h2>
     <p class="section-sub">Apresentação do Financeiro para o time: semanal na Reunião Ascentria e mensal no fechamento do mês. Os números saem dos lançamentos do Financeiro e do Registro de Sessões 1:1, e cada período é comparado com o anterior${modo==='mes'?' e com a média dos 3 meses anteriores':''}.</p>
     <div class="seg ffs-sem"><button type="button" class="cf-month-btn ${modo==='semana'?'active':''}" data-ffs-modo="semana">Semanal</button><button type="button" class="cf-month-btn ${modo==='mes'?'active':''}" data-ffs-modo="mes">Mensal</button></div>
@@ -30210,7 +30212,7 @@ function renderFinanceiro(){
       <button type="button" class="cf-month-btn ${finSubView==='lancamentos'?'active':''}" data-finsub="lancamentos">Lançamentos</button>
       <button type="button" class="cf-month-btn ${finSubView==='faturamento'?'active':''}" data-finsub="faturamento">Faturamento</button>
       <button type="button" class="cf-month-btn ${finSubView==='comissao'?'active':''}" data-finsub="comissao">Comissionamento</button>
-      ${ffsPode() ? `<button type="button" class="cf-month-btn ${finSubView==='semanal'?'active':''}" data-finsub="semanal">Fechamento Financeiro</button>` : ''}
+      ${ffsPode() ? `<button type="button" class="cf-month-btn fin-sub-fech ${finSubView==='semanal'?'active':''}" data-finsub="semanal">Fechamento</button>` : ''}
       <button type="button" class="cf-month-btn ${finSubView==='categorias'?'active':''}" data-finsub="categorias">Categorias</button>
       <button type="button" class="cf-month-btn ${finSubView==='contas'?'active':''}" data-finsub="contas">Contas</button>
       <button type="button" class="cf-month-btn ${finSubView==='formas'?'active':''}" data-finsub="formas">Formas de Pagamento</button>
