@@ -1,0 +1,8 @@
+-- Conferência do Fechamento Financeiro pela Carmem (07/12/2026), na lista diária da Direção Financeira (papel 7):
+--  - toda segunda-feira: Fechamento da semana anterior (dias_semana {1});
+--  - no 1º dia útil a partir do dia 2 do mês: Fechamento do mês anterior (condição nova 'mensal_dia2' em gestao_item_vale).
+-- A condição foi acrescentada no banco em gestao_item_vale:
+--   or (p_item.condicao = 'mensal_dia2' and extract(day from p_dia) >= 2
+--       and not exists (select 1 from generate_series(date_trunc('month', p_dia)::date + 1, p_dia - 1, interval '1 day') g(dia)
+--                        where extract(isodow from g.dia) < 6 and not exists (select 1 from feriados f where f.data = g.dia::date)))
+-- Itens criados: ordem 50 (Segunda-feira) e 51 (Dia 2 do mês, dias_semana {1,2,3,4,5}, condicao 'mensal_dia2').
