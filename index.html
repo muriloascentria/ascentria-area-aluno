@@ -23221,7 +23221,7 @@ const VENDAS_META_MES_BASE = '2026-08';
 function vendasMetaHtml(){
   const hoje = new Date(new Date().toLocaleString('en-US', {timeZone:'America/Sao_Paulo'}));
   const mesAtual = hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0');
-  const doMes = k => VENDA_SESSOES.filter(v=>vendaMesKey(v)===k && v.resultado==='Vendido');
+  const doMes = k => VENDA_SESSOES.filter(v=>vendaMesKey(v)===k && vendaConta(v));
   const base = doMes(VENDAS_META_MES_BASE), atual = doMes(mesAtual);
   const metaQtd = base.length, metaFat = base.reduce((a,v)=>a+(v.valorNumerico||0),0);
   if(!metaQtd) return '';
@@ -23270,6 +23270,11 @@ function anIrParaVenda(vendaId, nome){
     setTimeout(()=>tr.classList.remove('venda-destaque'), 2600);
   }, 80);
 }
+/* Venda que conta (pedido do Murilo em 07/12/2026): resultado Vendido e NÃO cancelada na garantia.
+   Quando a Garantia de uma venda passa para "Cancelou", mesmo semanas depois, ela sai sozinha de
+   todos os números (vendas fechadas, faturamento, taxas, meta do mês, DRE e Fechamento Financeiro). */
+function vendaCancelada(v){ return /cancel/i.test((v && v.garantia) || ''); }
+function vendaConta(v){ return !!v && v.resultado==='Vendido' && !vendaCancelada(v); }
 function renderVendas(){
   /* O filtro mostra todos os vendedores da equipe, mesmo quem ainda não tem sessão registrada (como
      uma vendedora que acabou de entrar), e também qualquer nome antigo que já esteja nos registros. */
@@ -23288,12 +23293,13 @@ function renderVendas(){
      ser só daquele recorte (com tudo em "Todos", é o total geral). */
   const base = filtradas;
   const filtroAtivo = vendasFiltroVendedor!=='todos' || vendasFiltroResultado!=='todos' || vendasFiltroMes!=='todos' || !!busca;
-  const fechadas = base.filter(v=>v.resultado==='Vendido');
+  const fechadas = base.filter(vendaConta);
+  const canceladas = base.filter(v=>v.resultado==='Vendido' && vendaCancelada(v));
   const faturamento = fechadas.reduce((a,v)=>a+(v.valorNumerico||0),0);
   /* Taxa de fechamento: só considera reuniões que aconteceram (Presença = Show) — um no-show não é
      uma oportunidade de venda perdida por conta do discurso, então não deve puxar a taxa pra baixo. */
   const showSessoes = base.filter(v=>v.presenca==='Show');
-  const fechadasShow = showSessoes.filter(v=>v.resultado==='Vendido');
+  const fechadasShow = showSessoes.filter(vendaConta);
   /* Taxa de fechamento (eficiência da consultora): só as oportunidades reais, Vendido + Não vendido.
      Desqualificado, Incompleto e sem resultado ficam de fora. Conversão geral (eficiência do funil):
      vendidos sobre todas as sessões realizadas, inclusive desqualificados. */
@@ -23314,11 +23320,11 @@ function renderVendas(){
     ${vendasMetaHtml()}
     <div class="kpi-row">
       <div class="kpi-tile" title="Sessões em que o lead compareceu (Presença = Show). No-shows não entram aqui."><div class="label">Sessões realizadas</div><div class="value">${showSessoes.length}</div></div>
-      <div class="kpi-tile"><div class="label">Vendas fechadas</div><div class="value">${fechadas.length}</div></div>
-      <div class="kpi-tile" title="Vendidos ÷ (Vendidos + Não vendidos), entre as sessões realizadas. Desqualificados, incompletos e sem resultado não entram. Mede a eficiência da consultora."><div class="label">Taxa de fechamento</div><div class="value">${taxaFechamento}%</div></div>
-      <div class="kpi-tile" title="Vendidos ÷ todas as sessões realizadas (inclui desqualificados, incompletos e sem resultado). Mede a eficiência do funil e serve para projeção."><div class="label">Conversão geral</div><div class="value">${conversaoGeral}%</div></div>
+      <div class="kpi-tile" title="Vendidos menos os cancelados na garantia. Quando uma venda é marcada como Cancelou, ela sai daqui automaticamente."><div class="label">Vendas fechadas</div><div class="value">${fechadas.length}</div>${canceladas.length ? `<div class="nps-tile-sub">${fechadas.length+canceladas.length} vendidas, ${canceladas.length} ${canceladas.length===1?'cancelada':'canceladas'}</div>` : ''}</div>
+      <div class="kpi-tile" title="Vendidos (sem os cancelados na garantia) ÷ (Vendidos + Não vendidos), entre as sessões realizadas. Desqualificados, incompletos e sem resultado não entram. Mede a eficiência da consultora."><div class="label">Taxa de fechamento</div><div class="value">${taxaFechamento}%</div></div>
+      <div class="kpi-tile" title="Vendidos (sem os cancelados na garantia) ÷ todas as sessões realizadas (inclui desqualificados, incompletos e sem resultado). Mede a eficiência do funil e serve para projeção."><div class="label">Conversão geral</div><div class="value">${conversaoGeral}%</div></div>
       <div class="kpi-tile" title="No-shows ÷ todas as sessões registradas (${base.length})."><div class="label">Taxa de no-show</div><div class="value">${taxaNoShow}%</div></div>
-      <div class="kpi-tile"><div class="label">Faturamento (vendas fechadas)</div><div class="value" style="font-size:16px">${formatBRL(faturamento)}</div></div>
+      <div class="kpi-tile"><div class="label">Faturamento (vendas fechadas)</div><div class="value" style="font-size:16px">${formatBRL(faturamento)}</div>${canceladas.length ? `<div class="nps-tile-sub">sem ${formatBRL(canceladas.reduce((a,v)=>a+(v.valorNumerico||0),0))} cancelados</div>` : ''}</div>
     </div>
     <p class="kpi-note" style="margin:12px 0 22px">${filtroAtivo ? `Indicadores do recorte: <strong>${escapeHtml(recorte)}</strong>.` : 'Indicadores de todas as sessões — mudam conforme os filtros abaixo.'} ${base.length} registrada${base.length===1?'':'s'} no total, sendo ${noShowSessoes.length} no-show${noShowSessoes.length===1?'':'s'}. Sessões realizadas e taxa de fechamento não contam no-shows; eles só entram na taxa de no-show.</p>
 
@@ -24903,7 +24909,7 @@ function dreCalcular(ym, regime){
   t.margemBruta = t.receitaLiquida ? t.lucroBruto / t.receitaLiquida * 100 : null;
   t.margemLiquida = t.receitaLiquida ? t.lucroLiquido / t.receitaLiquida * 100 : null;
   /* Indicadores do próprio Plat no mês. */
-  const vendas = VENDA_SESSOES.filter(v=>String(v.dataSessao||'').slice(0,7)===ym && /^vendido$/i.test(v.resultado||''));
+  const vendas = VENDA_SESSOES.filter(v=>String(v.dataSessao||'').slice(0,7)===ym && /^vendido$/i.test(v.resultado||'') && !vendaCancelada(v));
   const ind = {
     vendas: vendas.length,
     valorVendas: vendas.reduce((a,v)=>a+(v.valorNumerico||0),0),
