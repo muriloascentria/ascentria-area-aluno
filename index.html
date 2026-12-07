@@ -1285,10 +1285,15 @@
   .fin-cal-dia.dentro{background:var(--accent-soft, rgba(141,145,111,.25));}
   .fin-cal-dia.ponta{background:var(--accent);color:var(--bg);font-weight:700;}
   .fin-cal-dica{font-size:11.5px;color:var(--text-mute);line-height:1.4;}
+  .fin-pk-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;}
+  .fin-pk .fin-cal-dia{padding:9px 0;border:1px solid var(--border);}
+  .fin-pk-rodape{display:flex;align-items:center;gap:6px;}
+  .fin-pk-rodape .fin-cal-dica{flex:1;}
+  .fin-pk-txt{max-width:170px;overflow:hidden;text-overflow:ellipsis;}
 
   .fin-busca .ps-input{height:40px;margin:0;border-radius:12px;box-sizing:border-box;}
   .fin-busca input.ps-input{flex:1;min-width:0;}
-  .fin-busca select.ps-input{width:210px;flex:0 0 210px;}
+  .fin-busca select.ps-input{width:180px;flex:0 0 180px;}
   .fin-busca .btn-outline{height:40px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;}
   .fin-tabs-row{display:flex;gap:10px;align-items:stretch;margin:0 0 12px;}
   .fin-tabs{flex:1;}
@@ -6651,8 +6656,8 @@ let finTab = 'receber'; // 'receber' | 'pagar' | 'extrato'
 let finAbertoConta = 'todas'; // filtro por banco nas Contas a Receber / a Pagar
 let finExtratoConta = null; // id da conta bancária cujo extrato está aberto (null = primeira da lista)
 let finView = { year: new Date().getFullYear(), month: new Date().getMonth() };
-let finBusca = { texto:'', periodo:'mes', situacao:'todas', de:'', ate:'' };
-const FIN_CAL = { aberto:false, mes:null, escolhendo:false }; // busca no Financeiro: periodo 'mes' | 'ano' | 'todos'; situacao 'todas' | 'pago' | 'aberto' | 'vencido'
+let finBusca = { texto:'', periodo:'mes', situacao:'todas', de:'', ate:'', meses:[], anos:[], tipoExtrato:'todos' };
+const FIN_CAL = { aberto:false, mes:null, escolhendo:false, pick:null, mesesAno:null }; // busca no Financeiro: periodo 'mes' | 'ano' | 'todos'; situacao 'todas' | 'pago' | 'aberto' | 'vencido'
 let finFatChartYear = null; // ano selecionado no gráfico do Faturamento interno (Financeiro > Faturamento)
 /* IDs de encontros ao vivo (gravações) que a pessoa atualmente logada já marcou como assistidos —
    sempre da própria pessoa (aluno ou equipe interna testando), nunca de outra conta. */
@@ -30360,8 +30365,128 @@ function openTreinamentoModal(courseId){
 function finBuscaAtiva(){ return !!finBusca.texto.trim() || finBusca.situacao!=='todas'; }
 /* Com "Por dias" escolhido, Contas a Receber, Contas a Pagar e Extrato mostram só o intervalo de dias. */
 function finPorDias(){ return finBusca.periodo==='dias' && !!finBusca.de; }
-function finNoPeriodoView(d){ return finPorDias() ? (!!d && d>=finBusca.de && d<=(finBusca.ate||finBusca.de)) : finNoMes(d, finView.year, finView.month); }
-function finRotuloPeriodo(){ return finPorDias() ? (finBusca.ate && finBusca.ate!==finBusca.de ? `${formatDateBR(finBusca.de)} a ${formatDateBR(finBusca.ate)}` : formatDateBR(finBusca.de)) : `${MESES_LONGO[finView.month]}/${finView.year}`; }
+/* Período (07/12/2026): mês selecionado, por meses (janela de meses), ano selecionado, por anos (janela de
+   anos), todos os meses ou por dias. Vale para Contas a Receber, Contas a Pagar, Extrato, a busca e o PDF.
+   Sem nenhum mês/ano escolhido, "por meses"/"por anos" usam o mês/ano da barra. */
+function finModoPeriodo(){
+  const b = finBusca;
+  if(b.periodo==='dias') return b.de ? 'dias' : 'mes';
+  if(b.periodo==='meses') return (b.meses||[]).length ? 'meses' : 'mes';
+  if(b.periodo==='anos') return (b.anos||[]).length ? 'anos' : 'ano';
+  return (b.periodo==='ano' || b.periodo==='todos') ? b.periodo : 'mes';
+}
+function finNoPeriodo(d){
+  const b = finBusca, m = finModoPeriodo();
+  if(m==='todos') return true;
+  if(!d) return false;
+  d = String(d);
+  if(m==='dias') return d>=b.de && d<=(b.ate||b.de);
+  if(m==='meses') return b.meses.includes(d.slice(0,7));
+  if(m==='ano') return Number(d.slice(0,4))===finView.year;
+  if(m==='anos') return b.anos.includes(Number(d.slice(0,4)));
+  return finNoMes(d, finView.year, finView.month);
+}
+function finNoPeriodoView(d){ return finNoPeriodo(d); }
+function finPeriodoLimites(){
+  const b = finBusca, m = finModoPeriodo(), p2 = n=>String(n).padStart(2,'0');
+  if(m==='todos') return {ini:'', fim:'9999-12-31'};
+  if(m==='dias') return {ini:b.de, fim:b.ate||b.de};
+  if(m==='meses'){ const ms = [...b.meses].sort(); return {ini:ms[0]+'-01', fim:ms[ms.length-1]+'-31'}; }
+  if(m==='ano') return {ini:`${finView.year}-01-01`, fim:`${finView.year}-12-31`};
+  if(m==='anos'){ const as = [...b.anos].sort((a,c)=>a-c); return {ini:`${as[0]}-01-01`, fim:`${as[as.length-1]}-12-31`}; }
+  const mm = `${finView.year}-${p2(finView.month+1)}`;
+  return {ini:mm+'-01', fim:mm+'-31'};
+}
+function finRotuloMesChave(k){ const [y,m] = k.split('-'); return `${MESES_LONGO[Number(m)-1].slice(0,3)}/${y}`; }
+function finRotuloPeriodo(){
+  const b = finBusca, m = finModoPeriodo();
+  if(m==='dias') return b.ate && b.ate!==b.de ? `${formatDateBR(b.de)} a ${formatDateBR(b.ate)}` : formatDateBR(b.de);
+  if(m==='todos') return 'todos os meses';
+  if(m==='ano') return String(finView.year);
+  if(m==='meses') return [...b.meses].sort().map(finRotuloMesChave).join(', ');
+  if(m==='anos') return [...b.anos].sort((a,c)=>a-c).join(', ');
+  return `${MESES_LONGO[finView.month]}/${finView.year}`;
+}
+/* Extrato: filtro por tipo — tudo, só receitas (entradas), só despesas (saídas) ou uma categoria. */
+function finTipoExtratoOk(l){
+  const t = finBusca.tipoExtrato || 'todos';
+  if(t==='todos') return true;
+  if(t==='receita') return l.tipo==='receber';
+  if(t==='despesa') return l.tipo==='pagar';
+  if(t.startsWith('cat:')) return l.categoriaId===t.slice(4);
+  return true;
+}
+function finTipoExtratoSelectHtml(){
+  const t = finBusca.tipoExtrato || 'todos';
+  const opt = (v,txt)=>`<option value="${escapeAttr(v)}" ${t===v?'selected':''}>${escapeHtml(txt)}</option>`;
+  const grupo = (rot, f)=>{ const cs = FIN_CATEGORIAS.filter(f).sort((a,c)=>a.nome.localeCompare(c.nome,'pt-BR')); return cs.length ? `<optgroup label="${rot}">${cs.map(c=>opt('cat:'+c.id, c.nome)).join('')}</optgroup>` : ''; };
+  return `<select class="ps-input" id="fin-tipo-extrato" title="Tipo de receita ou despesa">
+    ${opt('todos','Todas as receitas e despesas')}${opt('receita','Só receitas (entradas)')}${opt('despesa','Só despesas (saídas)')}
+    ${grupo('Tipos de receita', c=>c.tipo!=='despesa')}${grupo('Tipos de despesa', c=>c.tipo!=='receita')}
+  </select>`;
+}
+/* Janela de meses / anos: abre como a de dias, num quadro por cima, e permite marcar vários. */
+function finAnosDisponiveis(){
+  const hoje = new Date().getFullYear(); let min = hoje, max = hoje+1;
+  FIN_LANCAMENTOS.forEach(l=>[l.dataVencimento, l.diaPagamento].forEach(d=>{ const y = Number(String(d||'').slice(0,4)); if(y>1990){ if(y<min) min=y; if(y>max) max=y; } }));
+  (finBusca.anos||[]).forEach(y=>{ if(y<min) min=y; if(y>max) max=y; });
+  const out = []; for(let y=min; y<=max; y++) out.push(y); return out;
+}
+function finPickHtml(){
+  const b = finBusca;
+  if(b.periodo==='meses'){
+    const ano = FIN_CAL.mesesAno || finView.year;
+    return `<div class="fin-cal fin-pk" id="fin-pk">
+      <div class="fin-cal-cab"><button type="button" class="btn-mini" data-fin-pk-ano="-1" title="Ano anterior">‹</button><b>${ano}</b><button type="button" class="btn-mini" data-fin-pk-ano="1" title="Próximo ano">›</button></div>
+      <div class="fin-pk-grade">${MESES_LONGO.map((m,i)=>{ const k = `${ano}-${String(i+1).padStart(2,'0')}`; return `<button type="button" class="fin-cal-dia ${b.meses.includes(k)?'ponta':''}" data-fin-pk-mes="${k}">${m.slice(0,3)}</button>`; }).join('')}</div>
+      <div class="fin-pk-rodape"><span class="fin-cal-dica">${b.meses.length ? `${b.meses.length} ${b.meses.length===1?'mês escolhido':'meses escolhidos'}` : 'Clique nos meses que quer ver. Pode trocar o ano nas setas.'}</span>${b.meses.length? '<button type="button" class="btn-mini" data-fin-pk-limpar="1">Limpar</button>' : ''}<button type="button" class="btn-mini" data-fin-pk-ok="1">Pronto</button></div>
+    </div>`;
+  }
+  if(b.periodo==='anos'){
+    return `<div class="fin-cal fin-pk" id="fin-pk">
+      <div class="fin-cal-cab"><b>Anos</b></div>
+      <div class="fin-pk-grade">${finAnosDisponiveis().map(y=>`<button type="button" class="fin-cal-dia ${b.anos.includes(y)?'ponta':''}" data-fin-pk-anoval="${y}">${y}</button>`).join('')}</div>
+      <div class="fin-pk-rodape"><span class="fin-cal-dica">${b.anos.length ? `${b.anos.length} ${b.anos.length===1?'ano escolhido':'anos escolhidos'}` : 'Clique nos anos que quer ver.'}</span>${b.anos.length? '<button type="button" class="btn-mini" data-fin-pk-limpar="1">Limpar</button>' : ''}<button type="button" class="btn-mini" data-fin-pk-ok="1">Pronto</button></div>
+    </div>`;
+  }
+  return '';
+}
+function finPickBotaoHtml(){
+  const b = finBusca;
+  if(b.periodo!=='meses' && b.periodo!=='anos') return '';
+  const lista = b.periodo==='meses' ? b.meses : b.anos;
+  const txt = lista.length ? finRotuloPeriodo() : (b.periodo==='meses' ? 'Escolher os meses' : 'Escolher os anos');
+  return `<div class="fin-dias"><button type="button" class="ps-input fin-dias-btn" id="fin-pk-btn" title="${escapeAttr(txt)}">${icon('calendar','tiny')}<span class="fin-pk-txt">${escapeHtml(txt)}</span></button>${FIN_CAL.pick ? finPickHtml() : ''}</div>`;
+}
+function finPickBind(){
+  const b = finBusca;
+  const btn = document.getElementById('fin-pk-btn');
+  if(btn) btn.addEventListener('click', ()=>{ FIN_CAL.pick = FIN_CAL.pick ? null : b.periodo; renderFinanceiro(); });
+  document.querySelectorAll('[data-fin-pk-ano]').forEach(x=>x.addEventListener('click', ()=>{ FIN_CAL.mesesAno = (FIN_CAL.mesesAno||finView.year) + Number(x.dataset.finPkAno); renderFinanceiro(); }));
+  document.querySelectorAll('[data-fin-pk-mes]').forEach(x=>x.addEventListener('click', ()=>{ const k = x.dataset.finPkMes, i = b.meses.indexOf(k); if(i===-1) b.meses.push(k); else b.meses.splice(i,1); renderFinanceiro(); }));
+  document.querySelectorAll('[data-fin-pk-anoval]').forEach(x=>x.addEventListener('click', ()=>{ const y = Number(x.dataset.finPkAnoval), i = b.anos.indexOf(y); if(i===-1) b.anos.push(y); else b.anos.splice(i,1); renderFinanceiro(); }));
+  document.querySelectorAll('[data-fin-pk-limpar]').forEach(x=>x.addEventListener('click', ()=>{ if(b.periodo==='meses') b.meses = []; else b.anos = []; renderFinanceiro(); }));
+  document.querySelectorAll('[data-fin-pk-ok]').forEach(x=>x.addEventListener('click', ()=>{ FIN_CAL.pick = null; renderFinanceiro(); }));
+}
+/* Extrato de uma conta no período: saldo anterior, linhas com saldo corrido (o saldo considera todas as
+   movimentações da conta, mesmo as que ficam fora do filtro de meses/anos ou de tipo) e saldo final. */
+function finExtratoDados(ehDaConta, ordem){
+  const lim = finPeriodoLimites();
+  const daConta = FIN_LANCAMENTOS.filter(l=>l.pagou && ehDaConta(l)).sort(ordem);
+  let saldoAnt = 0, ent = 0, sai = 0; const linhas = [];
+  daConta.forEach(l=>{ if((finDataEfetiva(l)||'') < lim.ini) saldoAnt += (l.tipo==='pagar'? -finValorEfetivo(l) : finValorEfetivo(l)); });
+  let saldo = saldoAnt;
+  daConta.forEach(l=>{
+    const d = finDataEfetiva(l)||'';
+    if(d < lim.ini || d > lim.fim) return;
+    const v = finValorEfetivo(l);
+    saldo += (l.tipo==='pagar'? -v : v);
+    if(!finNoPeriodo(d) || !finTipoExtratoOk(l)) return;
+    if(l.tipo==='pagar') sai += v; else ent += v;
+    linhas.push({l, saldo, v});
+  });
+  return {inicio:lim.ini, saldoAnt, linhas, ent, sai, saldo};
+}
 function finSituacao(l){
   if(l.pagou) return 'pago';
   const hoje = new Date(); const h = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
@@ -30407,14 +30532,7 @@ function finBuscaResultados(){
   const q = normTxt(finBusca.texto).trim();
   if(!finBuscaAtiva()) return [];
   const catName = (id)=> (FIN_CATEGORIAS.find(c=>c.id===id)||{}).nome || '';
-  const noPeriodo = (l)=>{
-    if(finBusca.periodo==='todos') return true;
-    const d = l.dataVencimento || '';
-    if(finBusca.periodo==='dias'){ if(!finBusca.de) return true; return d>=finBusca.de && d<=(finBusca.ate||finBusca.de); }
-    const [y,m] = d.split('-').map(Number);
-    if(finBusca.periodo==='ano') return y===finView.year;
-    return y===finView.year && (m-1)===finView.month;
-  };
+  const noPeriodo = (l)=> finNoPeriodo(l.dataVencimento || '');
   return FIN_LANCAMENTOS
     .filter(l=> noPeriodo(l)
       && (finBusca.situacao==='todas' || finSituacao(l)===finBusca.situacao)
@@ -30426,7 +30544,7 @@ function finBuscaHtml(){
   const catName = (id)=> (FIN_CATEGORIAS.find(c=>c.id===id)||{}).nome || '—';
   const pago = lista.filter(l=>l.pagou), aberto = lista.filter(l=>!l.pagou);
   const soma = (arr, tipo)=> arr.filter(l=>l.tipo===tipo).reduce((s,l)=>s+(l.pagou? finValorEfetivo(l) : l.valor),0);
-  const periodoTxt = finBusca.periodo==='dias' && finBusca.de ? (finBusca.ate && finBusca.ate!==finBusca.de ? `${formatDateBR(finBusca.de)} a ${formatDateBR(finBusca.ate)}` : formatDateBR(finBusca.de)) : finBusca.periodo==='todos' ? 'todos os meses' : (finBusca.periodo==='ano' ? `o ano de ${finView.year}` : `${MESES_LONGO[finView.month]}/${finView.year}`);
+  const periodoTxt = finRotuloPeriodo();
   const sitTxt = {pago:'recebidos/pagos', aberto:'a receber/a pagar', vencido:'vencidos'}[finBusca.situacao] || '';
   return `
     <div class="fin-busca-info">${lista.length} lançamento(s)${sitTxt? ' '+sitTxt : ''}${finBusca.texto.trim()? ` para <strong>"${escapeHtml(finBusca.texto.trim())}"</strong>` : ''} em ${periodoTxt} · Recebido: <strong>${formatBRL(soma(pago,'receber'))}</strong> · A receber: <strong>${formatBRL(soma(aberto,'receber'))}</strong> · Pago: <strong>${formatBRL(soma(pago,'pagar'))}</strong> · A pagar: <strong>${formatBRL(soma(aberto,'pagar'))}</strong></div>
@@ -30517,26 +30635,16 @@ function renderFinLancamentos(container){
     const ehDaConta = (l)=> contaAtual==='__sem__'
         ? (!l.contaId || !FIN_CONTAS.some(c=>c.id===l.contaId))
         : l.contaId===contaAtual;
-    const daConta = pagos.filter(ehDaConta).sort(byEfetivaAsc);
-    /* Saldo anterior: tudo que já foi efetivado nesta conta antes do 1º dia do mês — assim o mês
+    /* Saldo anterior: tudo que já foi efetivado nesta conta antes do 1º dia do período — assim o período
        começa de onde o anterior parou, como no extrato do banco. */
-    const saldoAnterior = finPorDias()
-      ? FIN_LANCAMENTOS.filter(l=>l.pagou && ehDaConta(l) && (finDataEfetiva(l)||'') < finBusca.de).reduce((s,l)=> s + (l.tipo==='pagar'? -finValorEfetivo(l) : finValorEfetivo(l)), 0)
-      : finSaldoAnterior(ehDaConta, finView.year, finView.month);
-    let saldo = saldoAnterior;
-    const rows = daConta.map(l=>{
-      const v = finValorEfetivo(l);
-      saldo += (l.tipo==='pagar'? -v : v);
-      return {l, saldo, v};
-    });
-    const entradas = daConta.filter(l=>l.tipo==='receber').reduce((s,l)=>s+finValorEfetivo(l),0);
-    const saidas = daConta.filter(l=>l.tipo==='pagar').reduce((s,l)=>s+finValorEfetivo(l),0);
+    const ex = finExtratoDados(ehDaConta, byEfetivaAsc);
+    const saldoAnterior = ex.saldoAnt, saldo = ex.saldo, rows = ex.linhas, entradas = ex.ent, saidas = ex.sai;
     const nomeConta = (opcoes.find(o=>o.id===contaAtual)||{}).nome || '—';
     bodyHtml = `
       <div class="table-wrap"><table class="ps-table">
         <thead><tr><th>Data</th><th>Categoria</th><th>Cliente</th><th>Descrição</th><th>Tipo</th><th title="Documento pago e comprovante / nota fiscal">Anexos</th><th style="text-align:right">Valor</th><th style="text-align:right">Saldo</th></tr></thead>
         <tbody>
-        <tr class="fin-saldo-anterior"><td style="white-space:nowrap">${finPorDias() ? formatDateBR(finBusca.de) : `${String(new Date(finView.year, finView.month, 1).getDate()).padStart(2,'0')}/${String(finView.month+1).padStart(2,'0')}/${finView.year}`}</td><td colspan="6" style="color:var(--text-mute)">Saldo anterior (até ${MESES_LONGO[(finView.month+11)%12]}${finView.month===0? '/'+(finView.year-1) : ''})</td><td class="cf-saldo ${saldoAnterior<0?'neg':''}" style="text-align:right;font-weight:700">${formatBRL(saldoAnterior)}</td></tr>
+        <tr class="fin-saldo-anterior"><td style="white-space:nowrap">${ex.inicio ? formatDateBR(ex.inicio) : '—'}</td><td colspan="6" style="color:var(--text-mute)">Saldo anterior</td><td class="cf-saldo ${saldoAnterior<0?'neg':''}" style="text-align:right;font-weight:700">${formatBRL(saldoAnterior)}</td></tr>
         ${rows.map(({l,saldo,v})=>`<tr data-fllinha="${l.id}" title="${escapeAttr(l.descricao||'')}">
           <td style="white-space:nowrap">${formatDateBR(finDataEfetiva(l))}</td>
           <td>${escapeHtml((FIN_CATEGORIAS.find(c=>c.id===l.categoriaId)||{}).nome || '—')}</td>
@@ -30571,10 +30679,13 @@ function renderFinLancamentos(container){
       <input class="ps-input" type="text" id="fin-busca-texto" value="${escapeAttr(finBusca.texto)}" placeholder="Buscar por cliente, descrição ou categoria…">
       <select class="ps-input" id="fin-busca-periodo" title="Período da busca">
         <option value="mes" ${finBusca.periodo==='mes'?'selected':''}>Mês selecionado</option>
+        <option value="meses" ${finBusca.periodo==='meses'?'selected':''}>Por meses</option>
         <option value="ano" ${finBusca.periodo==='ano'?'selected':''}>Ano selecionado</option>
+        <option value="anos" ${finBusca.periodo==='anos'?'selected':''}>Por anos</option>
         <option value="todos" ${finBusca.periodo==='todos'?'selected':''}>Todos os meses</option>
         <option value="dias" ${finBusca.periodo==='dias'?'selected':''}>Por dias</option>
       </select>
+      ${finPickBotaoHtml()}
       ${finBusca.periodo==='dias' ? `<div class="fin-dias"><button type="button" class="ps-input fin-dias-btn" id="fin-dias-btn">${icon('calendar','tiny')}<span>${finBusca.de ? (finBusca.ate && finBusca.ate!==finBusca.de ? `${formatDateBR(finBusca.de)} a ${formatDateBR(finBusca.ate)}` : formatDateBR(finBusca.de)) : 'Escolher os dias'}</span></button>${FIN_CAL.aberto ? finCalHtml() : ''}</div>` : ''}
       <select class="ps-input" id="fin-busca-situacao" title="Situação">
         <option value="todas" ${finBusca.situacao==='todas'?'selected':''}>Todas as situações</option>
@@ -30582,7 +30693,8 @@ function renderFinLancamentos(container){
         <option value="aberto" ${finBusca.situacao==='aberto'?'selected':''}>A receber / A pagar</option>
         <option value="vencido" ${finBusca.situacao==='vencido'?'selected':''}>Vencido</option>
       </select>
-      ${finBuscaAtiva()? `<button type="button" class="btn-outline" id="fin-busca-limpar">${icon('x','tiny')} Limpar</button>` : ''}
+      ${finTab==='extrato' && !finBuscaAtiva() ? finTipoExtratoSelectHtml() : ''}
+      ${finBuscaAtiva() || finBusca.periodo!=='mes' || (finTab==='extrato' && finBusca.tipoExtrato!=='todos') ? `<button type="button" class="btn-outline" id="fin-busca-limpar">${icon('x','tiny')} Limpar</button>` : ''}
     </div>
     </div>
     ${buscando? '' : `
@@ -30606,11 +30718,20 @@ function renderFinLancamentos(container){
     buscaTimer = setTimeout(()=>{ const pos = buscaEl.selectionStart; renderFinanceiro(); const el = document.getElementById('fin-busca-texto'); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(err){} } }, 350);
   });
   buscaEl.addEventListener('keydown', e=>{ if(e.key==='Enter'){ clearTimeout(buscaTimer); renderFinanceiro(); } });
-  document.getElementById('fin-busca-periodo').addEventListener('change', e=>{ finBusca.periodo = e.target.value; FIN_CAL.aberto = finBusca.periodo==='dias' && !finBusca.de; renderFinanceiro(); });
+  document.getElementById('fin-busca-periodo').addEventListener('change', e=>{
+    finBusca.periodo = e.target.value; FIN_CAL.aberto = finBusca.periodo==='dias' && !finBusca.de;
+    FIN_CAL.pick = (finBusca.periodo==='meses' || finBusca.periodo==='anos') ? finBusca.periodo : null;
+    if(finBusca.periodo==='meses' && !finBusca.meses.length){ FIN_CAL.mesesAno = finView.year; finBusca.meses = [`${finView.year}-${String(finView.month+1).padStart(2,'0')}`]; }
+    if(finBusca.periodo==='anos' && !finBusca.anos.length) finBusca.anos = [finView.year];
+    renderFinanceiro();
+  });
   finCalBind();
+  finPickBind();
+  const tipoEx = document.getElementById('fin-tipo-extrato');
+  if(tipoEx) tipoEx.addEventListener('change', e=>{ finBusca.tipoExtrato = e.target.value; renderFinanceiro(); });
   document.getElementById('fin-busca-situacao').addEventListener('change', e=>{ finBusca.situacao = e.target.value; renderFinanceiro(); });
   const limparEl = document.getElementById('fin-busca-limpar');
-  if(limparEl) limparEl.addEventListener('click', ()=>{ finBusca.texto=''; finBusca.situacao='todas'; finBusca.de=''; finBusca.ate=''; if(finBusca.periodo==='dias') finBusca.periodo='mes'; FIN_CAL.aberto=false; renderFinanceiro(); });
+  if(limparEl) limparEl.addEventListener('click', ()=>{ finBusca.texto=''; finBusca.situacao='todas'; finBusca.de=''; finBusca.ate=''; finBusca.meses=[]; finBusca.anos=[]; finBusca.tipoExtrato='todos'; finBusca.periodo='mes'; FIN_CAL.aberto=false; FIN_CAL.pick=null; renderFinanceiro(); });
   document.querySelectorAll('[data-finconta]').forEach(btn=>{
     btn.addEventListener('click',()=>{ finExtratoConta = btn.dataset.finconta; renderFinanceiro(); });
   });
@@ -30648,7 +30769,8 @@ async function exportFinanceiroPDF(comAnexos){
   const byEfetivaAsc = (a,b)=>{ const da=finDataEfetiva(a), db=finDataEfetiva(b); return da<db? -1 : (da>db? 1 : finOrdemLancamento(a,b)); };
   const win = window.open('', '_blank');
   if(!win){ alert('Seu navegador bloqueou a abertura da aba de impressão. Permita pop-ups para este site e tente de novo.'); return; }
-  const mesAno = `${MESES_LONGO[finView.month]}/${finView.year}`;
+  const tipoSelPdf = finTab==='extrato' ? document.getElementById('fin-tipo-extrato') : null;
+  const mesAno = finRotuloPeriodo() + (tipoSelPdf && tipoSelPdf.value!=='todos' ? ' · ' + tipoSelPdf.options[tipoSelPdf.selectedIndex].text : '');
   const catName = (id)=> (FIN_CATEGORIAS.find(c=>c.id===id)||{}).nome || '—';
   const formaName = (id)=> (FIN_FORMAS.find(f=>f.id===id)||{}).nome || '—';
   const contaName = (id)=> (FIN_CONTAS.find(c=>c.id===id)||{}).nome || '—';
@@ -30657,7 +30779,8 @@ async function exportFinanceiroPDF(comAnexos){
   if(finTab==='receber' || finTab==='pagar'){
     /* Mesmo recorte da tela: só o que continua em aberto. */
     const list = FIN_LANCAMENTOS
-      .filter(l=>l.tipo===finTab && !l.pagou && finNoMes(l.dataVencimento, finView.year, finView.month))
+      .filter(l=>l.tipo===finTab && !l.pagou && finNoPeriodo(l.dataVencimento)
+        && (finAbertoConta==='todas' || l.contaId===finAbertoConta))
       .sort(byVencAsc);
     anexosLista = list; anexosTipos = ['documento'];
     titulo = finTab==='receber'? 'Contas a Receber (em aberto)' : 'Contas a Pagar (em aberto)';
@@ -30672,23 +30795,20 @@ async function exportFinanceiroPDF(comAnexos){
       <td>${escapeHtml(formaName(l.formaId))}</td>
       <td>${l.parcelaTotal>1? `${l.parcelaNum} de ${l.parcelaTotal}` : '—'}</td>
       <td>${formatBRL(l.valor)}</td>
-    </tr>`).join('') || `<tr><td colspan="8" style="text-align:center;color:#999;">Nada em aberto neste mês.</td></tr>`;
+    </tr>`).join('') || `<tr><td colspan="8" style="text-align:center;color:#999;">Nada em aberto no período.</td></tr>`;
     totalHtml = `<div class="total">Total ${finTab==='receber'?'a receber':'a pagar'} em aberto: <strong>${formatBRL(total)}</strong></div>`;
   } else {
     /* Extrato da conta bancária aberta na tela, só com o que já foi efetivado. */
-    const pagos = FIN_LANCAMENTOS.filter(l=>l.pagou && finNoMes(finDataEfetiva(l), finView.year, finView.month));
     const semConta = (l)=> !l.contaId || !FIN_CONTAS.some(c=>c.id===l.contaId);
     const ehDaConta = (l)=> finExtratoConta==='__sem__' ? semConta(l) : l.contaId===finExtratoConta;
-    const list = pagos.filter(ehDaConta).sort(byEfetivaAsc);
+    const ex = finExtratoDados(ehDaConta, byEfetivaAsc);
+    const list = ex.linhas.map(x=>x.l);
     anexosLista = list; anexosTipos = ['documento','comprovante'];
     const nomeConta = finExtratoConta==='__sem__' ? 'Sem conta' : contaName(finExtratoConta);
     titulo = `Extrato — ${nomeConta}`;
-    const saldoAnterior = finSaldoAnterior(ehDaConta, finView.year, finView.month);
-    let saldo = saldoAnterior;
+    const saldoAnterior = ex.saldoAnt, saldo = ex.saldo;
     theadHtml = '<tr><th>Data</th><th>Categoria</th><th>Cliente</th><th>Descrição</th><th>Tipo</th><th>Valor</th><th>Saldo</th></tr>';
-    rowsHtml = `<tr><td>01/${String(finView.month+1).padStart(2,'0')}/${finView.year}</td><td colspan="5"><em>Saldo anterior</em></td><td><strong>${formatBRL(saldoAnterior)}</strong></td></tr>` + list.map(l=>{
-      const v = finValorEfetivo(l);
-      saldo += (l.tipo==='pagar'? -v : v);
+    rowsHtml = `<tr><td>${ex.inicio ? formatDateBR(ex.inicio) : '—'}</td><td colspan="5"><em>Saldo anterior</em></td><td><strong>${formatBRL(saldoAnterior)}</strong></td></tr>` + ex.linhas.map(({l, v, saldo})=>{
       return `<tr>
         <td>${formatDateBR(finDataEfetiva(l))}</td>
         <td>${escapeHtml(catName(l.categoriaId))}</td>
@@ -30699,8 +30819,7 @@ async function exportFinanceiroPDF(comAnexos){
         <td>${formatBRL(saldo)}</td>
       </tr>`;
     }).join('');
-    const entradas = list.filter(l=>l.tipo==='receber').reduce((s,l)=>s+finValorEfetivo(l),0);
-    const saidas = list.filter(l=>l.tipo==='pagar').reduce((s,l)=>s+finValorEfetivo(l),0);
+    const entradas = ex.ent, saidas = ex.sai;
     totalHtml = `<div class="total">Saldo anterior: <strong>${formatBRL(saldoAnterior)}</strong> &nbsp;·&nbsp; Entradas: <strong>${formatBRL(entradas)}</strong> &nbsp;·&nbsp; Saídas: <strong>${formatBRL(saidas)}</strong> &nbsp;·&nbsp; Saldo final: <strong>${formatBRL(saldo)}</strong></div>`;
   }
 
