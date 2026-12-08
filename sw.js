@@ -45,7 +45,7 @@ self.addEventListener('fetch', (e)=>{
       try{
         /* cache:'no-store': não aceita cópia guardada pelo navegador; vai sempre ao servidor. */
         const resp = await fetch(req.url, { cache:'no-store', credentials:'same-origin' });
-        if(resp && resp.ok){ const c = await caches.open(CACHE); c.put('./index.html', resp.clone()); }
+        if(resp && resp.ok && /\/(index\.html)?$/.test(url.pathname)){ const c = await caches.open(CACHE); c.put('./index.html', resp.clone()); } // só o app; páginas avulsas (retrospectiva, cadastro) não substituem a cópia offline
         return resp;
       }catch(err){
         const c = await caches.open(CACHE);
