@@ -21652,7 +21652,7 @@ function fsReuniaoHtml(){
     <div class="fsr-kpis">
       <div class="fsr-kpi ${env.length===itens.length?'ok':''}"><b>${env.length}<small>/${itens.length}</small></b><span>áreas enviadas</span></div>
       <div class="fsr-kpi ${dec.length?'alerta':''}"><b>${dec.length}</b><span>${dec.length===1?'decisão pedida':'decisões pedidas'}</span></div>
-      <div class="fsr-kpi ${falta.length?'falta':''}"><b>${falta.length}</b><span>${falta.length ? (falta.length===1?'área faltando: ':'áreas faltando: ')+escapeHtml(falta.map(x=>x.c.area).join(', ')) : 'áreas faltando'}</span></div>
+      <div class="fsr-kpi ${falta.length?'falta':''}"><b>${falta.length}</b><span>${falta.length ? (falta.length===1?'Área faltando: ':'Áreas faltando: ')+escapeHtml(falta.map(x=>x.c.area).join(', ')) : 'áreas faltando'}</span></div>
     </div>
     <div class="fsr-dec"><div class="fsr-lbl">Decisões e pendências para a reunião</div>
       ${dec.length ? `<ul>${dec.map(x=>`<li><b>${escapeHtml(x.c.area)}</b> <span class="fsr-quem">${escapeHtml(x.c.pessoa)}</span><div>${escapeHtml(String(x.r.decisoes).trim()).replace(/\n/g,'<br>')}</div></li>`).join('')}</ul>` : '<p class="fsr-vazio">Nenhuma decisão pedida nesta semana.</p>'}
