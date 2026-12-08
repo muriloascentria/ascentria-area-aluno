@@ -4353,7 +4353,7 @@
   .ga-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
   .ga-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text-dim);}
   .ga-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg-soft,rgba(0,0,0,.05));color:var(--text);}
-  .ga-tag.t-Ponto{background:#fdecea;color:#a3261b;} .ga-tag.t-Elogio{background:#e8f6ec;color:#1d6b35;} .ga-tag.t-Combinado{background:#eaf0fb;color:#24427a;} .ga-tag.t-Percepção{background:#f4effa;color:#5b3a86;}
+  .ga-tag.t-Ponto{background:#fdecea;color:#a3261b;} .ga-tag.t-Elogio{background:#e8f6ec;color:#1d6b35;} .ga-tag.t-Oportunidade{background:#fff4e0;color:#8a5a00;} .ga-tag.t-Combinado{background:#eaf0fb;color:#24427a;} .ga-tag.t-Percepção{background:#f4effa;color:#5b3a86;}
   .ga-texto{font-size:13.5px;white-space:pre-wrap;line-height:1.5;}
   .ga-acoes{display:flex;gap:6px;margin-left:auto;}
   /* Gestão do Time · Contratados (só sócios) */
@@ -22503,10 +22503,10 @@ function renderGestaoTime(){
   document.getElementById('gt-atualizar').addEventListener('click', ()=>{ gtCarregar(true); fsCarregar(true); });
   fsBindMurilo(el);
 }
-/* ================= MINHAS ANÁLISES DO TIME (só o Murilo) =================
+/* ================= MINHAS ANÁLISES (só o Murilo) =================
    Pedido de 08/12/2026: área privada para registrar análises e percepções do time.
    Tabela gestao_analises com RLS: só o usuário do Murilo lê e grava (nem os sócios veem). */
-const GA_TIPOS = ['Análise','Percepção','Ponto de atenção','Elogio','Combinado'];
+const GA_TIPOS = ['Análise','Percepção','Ponto de atenção','Oportunidade','Elogio','Combinado'];
 const GA = { lista:null, carregando:false, erro:null, filtro:'', tipo:'', editando:null };
 async function gaCarregar(forcar){
   if(!souMurilo() || GA.carregando || (GA.lista && !forcar)) return;
@@ -22530,7 +22530,7 @@ function gaSecaoHtml(pessoaFixa){
   const filtro = pessoaFixa || GA.filtro;
   if(filtro==='__time') itens = itens.filter(x=>!x.pessoa_id); else if(filtro) itens = itens.filter(x=>x.pessoa_id===filtro);
   if(GA.tipo) itens = itens.filter(x=>x.tipo===GA.tipo);
-  const titulo = pessoaFixa ? 'MINHAS ANÁLISES SOBRE '+gaNomePessoa(pessoaFixa).toUpperCase() : 'MINHAS ANÁLISES DO TIME';
+  const titulo = pessoaFixa ? 'MINHAS ANÁLISES SOBRE '+gaNomePessoa(pessoaFixa).toUpperCase() : 'MINHAS ANÁLISES';
   const conta = GA.lista ? (itens.length+(itens.length===1?' registro':' registros')+' · só você vê') : 'só você vê';
   const opPessoa = (sel)=>`<option value="">Time todo</option>${pessoas.map(p=>`<option value="${escapeAttr(p.id)}" ${sel===p.id?'selected':''}>${escapeHtml(p.nome)}</option>`).join('')}`;
   const opTipo = (sel)=>GA_TIPOS.map(t=>`<option ${sel===t?'selected':''}>${escapeHtml(t)}</option>`).join('');
@@ -22538,7 +22538,7 @@ function gaSecaoHtml(pessoaFixa){
     ${fsCabRec(chave, 'lock', titulo, conta)}
     ${GT_RECOLHIDOS[chave] ? '' : `
     <div class="ga-cadeado">${icon('lock','tiny')} Área privada: nenhuma outra pessoa do time, nem os sócios, tem acesso a estes registros.</div>
-    <div class="ga-sub">${pessoaFixa ? 'Registro das análises sobre '+escapeHtml(gaNomePessoa(pessoaFixa)) : 'Registro das análises do time'}</div>
+    <div class="ga-sub">${pessoaFixa ? 'Registro das minhas análises sobre '+escapeHtml(gaNomePessoa(pessoaFixa)) : 'Registro das minhas análises'}</div>
     <div class="ga-form">
       <div class="ga-linha ga-cheia">
         ${pessoaFixa ? '' : `<select data-ga-nova-pessoa aria-label="Sobre quem">${opPessoa('')}</select>`}
@@ -22548,7 +22548,7 @@ function gaSecaoHtml(pessoaFixa){
       <div class="ga-linha"><button type="button" class="btn-accent" data-ga-salvar>${icon('check','tiny')} Registrar</button></div>
     </div>
     ${GA.erro ? `<div class="empty-state">Não foi possível carregar suas análises agora. <button type="button" class="btn-mini" data-ga-tentar>Tentar de novo</button></div>` : GA.lista===null ? '<div class="gt-atual-det">Carregando…</div>' : `
-    <div class="ga-sub ga-hist">${pessoaFixa ? 'Histórico das análises sobre '+escapeHtml(gaNomePessoa(pessoaFixa)) : 'Histórico das análises do time'}</div>
+    <div class="ga-sub ga-hist">${pessoaFixa ? 'Histórico das minhas análises sobre '+escapeHtml(gaNomePessoa(pessoaFixa)) : 'Histórico das minhas análises'}</div>
     <div class="ga-linha ga-cheia">
       ${pessoaFixa ? '' : `<select data-ga-filtro aria-label="Filtrar por pessoa"><option value="">Todas as pessoas</option><option value="__time" ${GA.filtro==='__time'?'selected':''}>Só o time todo</option>${pessoas.map(p=>`<option value="${escapeAttr(p.id)}" ${GA.filtro===p.id?'selected':''}>${escapeHtml(p.nome)}</option>`).join('')}</select>`}
       <select data-ga-filtro-tipo aria-label="Filtrar por tipo"><option value="">Todos os tipos</option>${GA_TIPOS.map(t=>`<option ${GA.tipo===t?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>

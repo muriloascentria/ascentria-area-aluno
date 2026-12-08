@@ -17,3 +17,6 @@ drop policy if exists gestao_analises_so_murilo on public.gestao_analises;
 create policy gestao_analises_so_murilo on public.gestao_analises for all to authenticated
   using (auth.uid() = '8b4539a4-4c0e-4be5-a9d3-0b13eba7c8c3'::uuid and autor = auth.uid())
   with check (auth.uid() = '8b4539a4-4c0e-4be5-a9d3-0b13eba7c8c3'::uuid and autor = auth.uid());
+-- Tipo Oportunidade (08/12/2026).
+alter table public.gestao_analises drop constraint if exists gestao_analises_tipo_check;
+alter table public.gestao_analises add constraint gestao_analises_tipo_check check (tipo in ('Análise','Percepção','Ponto de atenção','Oportunidade','Elogio','Combinado'));
