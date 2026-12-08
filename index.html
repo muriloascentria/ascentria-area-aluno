@@ -21675,8 +21675,8 @@ function fsPainelMuriloHtml(){
   const n = FS_LISTA.filter(c=>fsLinha(c.uid, atual, c.area)).length;
   const arquivo = [1,2,3,4,5,6,7,8,9,10,11,12].map(fsSemana).filter(x=>x>=FS_INICIO && !fsAberta(x));
   return `<div class="fs-painel">
-    <div class="fs-cab"><div class="fs-tit">${icon('calendar','tiny')} FECHAMENTO DA SEMANA <span class="fs-conta">${aberta ? `${n} de ${FS_LISTA.length} preenchidos · semana passada, ${escapeHtml(fsRotSemana(atual))} · prazo quinta-feira, ${fsDm(fsPrazo(atual))}, às 23h59` : 'nenhuma semana aberta'}</span></div></div>
-    ${aberta ? fsLideresHtml(atual) : '<div class="gt-atual-det">O fechamento da semana passada foi encerrado na quinta-feira às 23h59 e está no arquivo abaixo. O próximo abre na segunda-feira.</div>'}
+    ${fsCabRec('fechamento', 'calendar', 'FECHAMENTO DA SEMANA', aberta ? `${n} de ${FS_LISTA.length} preenchidos · semana passada, ${escapeHtml(fsRotSemana(atual))} · prazo quinta-feira, ${fsDm(fsPrazo(atual))}, às 23h59` : 'nenhuma semana aberta')}
+    ${GT_RECOLHIDOS.fechamento ? '' : aberta ? fsLideresHtml(atual) : '<div class="gt-atual-det">O fechamento da semana passada foi encerrado na quinta-feira às 23h59 e está no arquivo abaixo. O próximo abre na segunda-feira.</div>'}
   </div>
   ${arquivo.length ? `<div class="fs-painel">
     ${fsCabRec('arquivo', 'folder', 'ARQUIVO DOS FECHAMENTOS DA SEMANA', arquivo.length+(arquivo.length===1?' semana encerrada':' semanas encerradas'))}
