@@ -4341,6 +4341,18 @@
   .gt-vazio-edit{font-size:13px;color:var(--text-mute);padding:6px 0;}
   .gt-add{margin-top:10px;padding-top:12px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:6px;}
   .gt-evid{margin-top:10px;font-size:12.5px;color:var(--text-dim);}
+  .ga-form{display:flex;flex-direction:column;gap:8px;}
+  .ga-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .ga-linha select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font:inherit;font-size:13px;}
+  .ga-form textarea,.ga-item textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);color:var(--text);font:inherit;font-size:13.5px;resize:vertical;box-sizing:border-box;}
+  .ga-cadeado{font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:6px;}
+  .ga-lista{display:flex;flex-direction:column;gap:8px;}
+  .ga-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
+  .ga-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text-dim);}
+  .ga-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg-soft,rgba(0,0,0,.05));color:var(--text);}
+  .ga-tag.t-Ponto{background:#fdecea;color:#a3261b;} .ga-tag.t-Elogio{background:#e8f6ec;color:#1d6b35;} .ga-tag.t-Combinado{background:#eaf0fb;color:#24427a;} .ga-tag.t-Percepção{background:#f4effa;color:#5b3a86;}
+  .ga-texto{font-size:13.5px;white-space:pre-wrap;line-height:1.5;}
+  .ga-acoes{display:flex;gap:6px;margin-left:auto;}
   /* Gestão do Time · Contratados (só sócios) */
   .gt-secao-ct{margin-top:30px;padding-top:6px;border-top:1px solid var(--border);}
   .gt-sec-head .gt-aba-n{vertical-align:2px;}
@@ -22464,6 +22476,7 @@ function renderGestaoTime(){
     </div>
     ${fsReuniaoHtml()}
     ${fsPainelMuriloHtml()}
+    ${gaSecaoHtml()}
     <div class="gt-grid">
       ${pessoas.map(p=>{
         const papeis = gtPapeis(p.id);
@@ -22481,10 +22494,111 @@ function renderGestaoTime(){
     </div>
     </div>`;
   gtRecolherBind(el);
+  gaBind(el);
   comCt();
   el.querySelectorAll('[data-gt-pessoa]').forEach(b=>b.addEventListener('click', ()=>{ GT.pessoa = b.dataset.gtPessoa; GT.freq = 'diaria'; renderGestaoTime(); window.scrollTo(0,0); }));
   document.getElementById('gt-atualizar').addEventListener('click', ()=>{ gtCarregar(true); fsCarregar(true); });
   fsBindMurilo(el);
+}
+/* ================= MINHAS ANÁLISES DO TIME (só o Murilo) =================
+   Pedido de 08/12/2026: área privada para registrar análises e percepções do time.
+   Tabela gestao_analises com RLS: só o usuário do Murilo lê e grava (nem os sócios veem). */
+const GA_TIPOS = ['Análise','Percepção','Ponto de atenção','Elogio','Combinado'];
+const GA = { lista:null, carregando:false, erro:null, filtro:'', tipo:'', editando:null };
+async function gaCarregar(forcar){
+  if(!souMurilo() || GA.carregando || (GA.lista && !forcar)) return;
+  GA.carregando = true; GA.erro = null;
+  try{
+    const { data, error } = await sb.from('gestao_analises').select('*').order('criado_em', { ascending:false });
+    if(error) throw error;
+    GA.lista = data || [];
+  }catch(e){ console.error('gestao_analises', e); GA.erro = (e && e.message) || 'erro'; GA.lista = GA.lista || null; }
+  GA.carregando = false;
+  if(currentView==='gestaotime') renderGestaoTime();
+}
+function gaNomePessoa(id){ const p = ((GT.dados&&GT.dados.pessoas)||[]).find(x=>x.id===id); return p ? p.nome : 'Time todo'; }
+function gaQuando(iso){ try{ return new Date(iso).toLocaleString('pt-BR',{ day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'America/Sao_Paulo' }); }catch(e){ return ''; } }
+function gaSecaoHtml(pessoaFixa){
+  if(!souMurilo()) return '';
+  const chave = pessoaFixa ? 'analises-'+pessoaFixa : 'analises';
+  if(GA.lista===null && !GA.erro) gaCarregar();
+  const pessoas = ((GT.dados&&GT.dados.pessoas)||[]).filter(p=>p.id!=='murilo');
+  let itens = GA.lista || [];
+  const filtro = pessoaFixa || GA.filtro;
+  if(filtro==='__time') itens = itens.filter(x=>!x.pessoa_id); else if(filtro) itens = itens.filter(x=>x.pessoa_id===filtro);
+  if(GA.tipo) itens = itens.filter(x=>x.tipo===GA.tipo);
+  const titulo = pessoaFixa ? 'MINHAS ANÁLISES SOBRE '+gaNomePessoa(pessoaFixa).toUpperCase() : 'MINHAS ANÁLISES DO TIME';
+  const conta = GA.lista ? (itens.length+(itens.length===1?' registro':' registros')+' · só você vê') : 'só você vê';
+  const opPessoa = (sel)=>`<option value="">Time todo</option>${pessoas.map(p=>`<option value="${escapeAttr(p.id)}" ${sel===p.id?'selected':''}>${escapeHtml(p.nome)}</option>`).join('')}`;
+  const opTipo = (sel)=>GA_TIPOS.map(t=>`<option ${sel===t?'selected':''}>${escapeHtml(t)}</option>`).join('');
+  return `<div class="fs-painel ga-painel" data-ga-fixa="${escapeAttr(pessoaFixa||'')}">
+    ${fsCabRec(chave, 'lock', titulo, conta)}
+    ${GT_RECOLHIDOS[chave] ? '' : `
+    <div class="ga-cadeado">${icon('lock','tiny')} Área privada: nenhuma outra pessoa do time, nem os sócios, tem acesso a estes registros.</div>
+    <div class="ga-form">
+      <div class="ga-linha">
+        ${pessoaFixa ? '' : `<select data-ga-nova-pessoa aria-label="Sobre quem">${opPessoa('')}</select>`}
+        <select data-ga-novo-tipo aria-label="Tipo">${opTipo('Análise')}</select>
+      </div>
+      <textarea data-ga-novo-texto placeholder="Escreva sua análise ou percepção…"></textarea>
+      <div class="ga-linha"><button type="button" class="btn-accent" data-ga-salvar>${icon('check','tiny')} Registrar</button></div>
+    </div>
+    ${GA.erro ? `<div class="empty-state">Não foi possível carregar suas análises agora. <button type="button" class="btn-mini" data-ga-tentar>Tentar de novo</button></div>` : GA.lista===null ? '<div class="gt-atual-det">Carregando…</div>' : `
+    <div class="ga-linha">
+      ${pessoaFixa ? '' : `<select data-ga-filtro aria-label="Filtrar por pessoa"><option value="">Todas as pessoas</option><option value="__time" ${GA.filtro==='__time'?'selected':''}>Só o time todo</option>${pessoas.map(p=>`<option value="${escapeAttr(p.id)}" ${GA.filtro===p.id?'selected':''}>${escapeHtml(p.nome)}</option>`).join('')}</select>`}
+      <select data-ga-filtro-tipo aria-label="Filtrar por tipo"><option value="">Todos os tipos</option>${GA_TIPOS.map(t=>`<option ${GA.tipo===t?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>
+    </div>
+    <div class="ga-lista">
+      ${itens.length ? itens.map(x=>GA.editando===x.id ? `<div class="ga-item" data-ga-id="${x.id}">
+          <div class="ga-linha"><select data-ga-ed-pessoa>${opPessoa(x.pessoa_id||'')}</select><select data-ga-ed-tipo>${opTipo(x.tipo)}</select></div>
+          <textarea data-ga-ed-texto>${escapeHtml(x.texto)}</textarea>
+          <div class="ga-linha"><button type="button" class="btn-accent" data-ga-ed-salvar>${icon('check','tiny')} Salvar</button><button type="button" class="btn-mini" data-ga-ed-cancelar>${icon('x','tiny')} Cancelar</button></div>
+        </div>` : `<div class="ga-item" data-ga-id="${x.id}">
+          <div class="ga-meta"><span class="ga-tag t-${escapeAttr(x.tipo.split(' ')[0])}">${escapeHtml(x.tipo)}</span>${pessoaFixa ? '' : `<b>${escapeHtml(gaNomePessoa(x.pessoa_id))}</b>`}<span>${escapeHtml(gaQuando(x.criado_em))}${x.atualizado_em && Math.abs(new Date(x.atualizado_em)-new Date(x.criado_em))>60000 ? ' · editado' : ''}</span>
+            <span class="ga-acoes"><button type="button" class="btn-mini" data-ga-editar>${icon('edit','tiny')} Editar</button><button type="button" class="btn-mini" data-ga-excluir>${icon('trash','tiny')} Excluir</button></span></div>
+          <div class="ga-texto">${escapeHtml(x.texto)}</div>
+        </div>`).join('') : '<div class="gt-atual-det">Nenhum registro ainda.</div>'}
+    </div>`}`}
+  </div>`;
+}
+function gaBind(el){
+  if(!souMurilo()) return;
+  el.querySelectorAll('.ga-painel').forEach(box=>{
+    const fixa = box.dataset.gaFixa || '';
+    const q = s=>box.querySelector(s);
+    const t = q('[data-ga-tentar]'); if(t) t.addEventListener('click', ()=>{ GA.erro = null; GA.lista = null; gaCarregar(true); renderGestaoTime(); });
+    const f = q('[data-ga-filtro]'); if(f) f.addEventListener('change', ()=>{ GA.filtro = f.value; renderGestaoTime(); });
+    const ft = q('[data-ga-filtro-tipo]'); if(ft) ft.addEventListener('change', ()=>{ GA.tipo = ft.value; renderGestaoTime(); });
+    const sv = q('[data-ga-salvar]'); if(sv) sv.addEventListener('click', async ()=>{
+      const texto = (q('[data-ga-novo-texto]').value||'').trim(); if(!texto){ q('[data-ga-novo-texto]').focus(); return; }
+      const ps = q('[data-ga-nova-pessoa]');
+      const linha = { pessoa_id: fixa || (ps && ps.value) || null, tipo: q('[data-ga-novo-tipo]').value, texto };
+      sv.disabled = true;
+      const { data, error } = await sb.from('gestao_analises').insert(linha).select().single();
+      if(error){ sv.disabled = false; console.error(error); alert('Não foi possível registrar agora. Tente de novo.'); return; }
+      GA.lista = [data].concat(GA.lista||[]); renderGestaoTime();
+    });
+    box.querySelectorAll('[data-ga-id]').forEach(it=>{
+      const id = Number(it.dataset.gaId), reg = (GA.lista||[]).find(x=>x.id===id);
+      const e1 = it.querySelector('[data-ga-editar]'); if(e1) e1.addEventListener('click', ()=>{ GA.editando = id; renderGestaoTime(); });
+      const c1 = it.querySelector('[data-ga-ed-cancelar]'); if(c1) c1.addEventListener('click', ()=>{ GA.editando = null; renderGestaoTime(); });
+      const s1 = it.querySelector('[data-ga-ed-salvar]'); if(s1) s1.addEventListener('click', async ()=>{
+        const texto = (it.querySelector('[data-ga-ed-texto]').value||'').trim(); if(!texto) return;
+        const mud = { texto, tipo: it.querySelector('[data-ga-ed-tipo]').value, pessoa_id: it.querySelector('[data-ga-ed-pessoa]').value || null, atualizado_em: new Date().toISOString() };
+        s1.disabled = true;
+        const { error } = await sb.from('gestao_analises').update(mud).eq('id', id);
+        if(error){ s1.disabled = false; console.error(error); alert('Não foi possível salvar agora.'); return; }
+        Object.assign(reg, mud); GA.editando = null; renderGestaoTime();
+      });
+      const d1 = it.querySelector('[data-ga-excluir]'); if(d1) d1.addEventListener('click', async ()=>{
+        if(!confirm('Excluir este registro? Não dá para desfazer.')) return;
+        const { error } = await sb.from('gestao_analises').delete().eq('id', id);
+        if(error){ console.error(error); alert('Não foi possível excluir agora.'); return; }
+        GA.lista = GA.lista.filter(x=>x.id!==id); renderGestaoTime();
+      });
+    });
+  });
+  gtRecolherBind(el);
 }
 function gtRenderPessoa(el){
   const p = (GT.dados.pessoas||[]).find(x=>x.id===GT.pessoa);
@@ -22550,7 +22664,9 @@ function gtRenderPessoa(el){
         </ul>
         ${evid ? `<div class="gt-evid"><span class="gt-rotulo">Evidência</span> ${escapeHtml(evid.texto)}</div>` : ''}
       </div>`;
-    }).join('')}`;
+    }).join('')}
+    ${p.id!=='murilo' && !GT.editando ? gaSecaoHtml(p.id) : ''}`;
+  gaBind(el);
   document.getElementById('gt-voltar').addEventListener('click', ()=>{ GT.pessoa = null; GT.editando = false; renderGestaoTime(); window.scrollTo(0,0); });
   document.getElementById('gt-editar').addEventListener('click', ()=>{ GT.editando = !GT.editando; renderGestaoTime(); });
   if(GT.editando) gtBindEdicao(el, freq);
