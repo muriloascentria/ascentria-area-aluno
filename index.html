@@ -21650,9 +21650,9 @@ function fsReuniaoHtml(){
     ${fsCabRec('reuniao', 'chart', 'PARA A REUNIÃO ASCENTRIA', 'painel do fechamento · semana de '+escapeHtml(fsRotSemana(sem)))}
     ${fechado ? '' : `<div class="fsr-botoes"><button type="button" class="btn-accent" id="fsr-apresentar">${icon('play','tiny')} Apresentação para a reunião</button><button type="button" class="btn-outline" id="fsr-copiar">${icon('copy','tiny')} Copiar resumo para a pauta</button></div>
     <div class="fsr-kpis">
-      <div class="fsr-kpi ${env.length===itens.length?'ok':''}"><b>${env.length}<small>/${itens.length}</small></b><span>áreas enviadas</span></div>
-      <div class="fsr-kpi ${dec.length?'alerta':''}"><b>${dec.length}</b><span>${dec.length===1?'decisão pedida':'decisões pedidas'}</span></div>
-      <div class="fsr-kpi ${falta.length?'falta':''}"><b>${falta.length}</b><span>${falta.length ? (falta.length===1?'Área faltando: ':'Áreas faltando: ')+escapeHtml(falta.map(x=>x.c.area).join(', ')) : 'áreas faltando'}</span></div>
+      <div class="fsr-kpi ${env.length===itens.length?'ok':''}"><b>${env.length}<small>/${itens.length}</small></b><span>Áreas enviadas</span></div>
+      <div class="fsr-kpi ${dec.length?'alerta':''}"><b>${dec.length}</b><span>${dec.length===1?'Decisão pedida':'Decisões pedidas'}</span></div>
+      <div class="fsr-kpi ${falta.length?'falta':''}"><b>${falta.length}</b><span>${falta.length ? (falta.length===1?'Área faltando: ':'Áreas faltando: ')+escapeHtml(falta.map(x=>x.c.area).join(', ')) : 'Áreas faltando'}</span></div>
     </div>
     <div class="fsr-dec"><div class="fsr-lbl">Decisões e pendências para a reunião</div>
       ${dec.length ? `<ul>${dec.map(x=>`<li><b>${escapeHtml(x.c.area)}</b> <span class="fsr-quem">${escapeHtml(x.c.pessoa)}</span><div>${escapeHtml(String(x.r.decisoes).trim()).replace(/\n/g,'<br>')}</div></li>`).join('')}</ul>` : '<p class="fsr-vazio">Nenhuma decisão pedida nesta semana.</p>'}
