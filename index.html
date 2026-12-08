@@ -6745,6 +6745,7 @@ function mapLiveSessionRow(row){
        individuais (studentId preenchido) ignoram isso, sempre visíveis só pro aluno específico. */
     audience: row.audience || 'mentorado',
     linkGravacao: row.link_gravacao || '',
+    linkTranscricao: row.link_transcricao || '', // documento do Gemini (resumo + transcrição) dos encontros coletivos
     modalidade: row.modalidade || 'meet', // reuniões individuais: 'meet' | 'presencial'
     local: row.local || '',
     /* null = encontro coletivo, visível na Agenda ao Vivo de todos; preenchido = reunião individual
@@ -12530,6 +12531,7 @@ function renderAgenda_cel(){
         ${drive
           ? `<a class="btn-outline" href="${escapeAttr(l.linkGravacao)}" target="_blank" rel="noopener" title="Abrir a gravação no Google Drive">${icon('externallink','tiny')} Drive</a>`
           : `<span class="btn-outline disabled" title="Esta gravação não está no Google Drive">${icon('externallink','tiny')} Drive</span>`}
+        ${l.linkTranscricao ? `<a class="btn-outline" href="${escapeAttr(l.linkTranscricao)}" target="_blank" rel="noopener" title="Resumo e transcrição do encontro">${icon('file','tiny')} Transcrição</a>` : ''}
         <button type="button" class="btn-outline watched-btn ${watched?'active':''}" data-watched="${l.id}">${icon('check','tiny')} Assistido</button>
       </div>
     </div>`;
@@ -12561,6 +12563,7 @@ function renderAgenda_cel(){
             ${l.linkGravacao
               ? `<a class="btn-outline" href="${escapeAttr(l.linkGravacao)}" target="_blank" rel="noopener" data-player="${escapeAttr(gravTituloPlayer(l))}">${icon('play','tiny')} Assistir</a>${playerDriveId(l.linkGravacao) ? `<a class="btn-outline" href="${escapeAttr(l.linkGravacao)}" target="_blank" rel="noopener" title="Se o vídeo der erro aqui dentro, abra direto no Google Drive">${icon('externallink','tiny')} Abrir no Drive</a>` : ''}`
               : `<span class="btn-outline disabled" title="A equipe interna ainda não adicionou o link desta gravação">${icon('play','tiny')} Assistir</span>`}
+            ${l.linkTranscricao ? `<a class="btn-outline" href="${escapeAttr(l.linkTranscricao)}" target="_blank" rel="noopener" title="Resumo e transcrição do encontro">${icon('file','tiny')} Transcrição</a>` : ''}
             <button type="button" class="btn-outline watched-btn ${watched?'active':''}" data-watched="${l.id}">${watched? icon('check','tiny') : ''} Assistido</button>
           </div>`}
     </div>`;
@@ -12658,6 +12661,7 @@ function renderAgenda_web(){
             ${l.linkGravacao
               ? `<a class="btn-outline" href="${escapeAttr(l.linkGravacao)}" target="_blank" rel="noopener" data-player="${escapeAttr(gravTituloPlayer(l))}">${icon('play','tiny')} Assistir</a>${playerDriveId(l.linkGravacao) ? `<a class="btn-outline" href="${escapeAttr(l.linkGravacao)}" target="_blank" rel="noopener" title="Se o vídeo der erro aqui dentro, abra direto no Google Drive">${icon('externallink','tiny')} Abrir no Drive</a>` : ''}`
               : `<span class="btn-outline disabled" title="A equipe interna ainda não adicionou o link desta gravação">${icon('play','tiny')} Assistir</span>`}
+            ${l.linkTranscricao ? `<a class="btn-outline" href="${escapeAttr(l.linkTranscricao)}" target="_blank" rel="noopener" title="Resumo e transcrição do encontro">${icon('file','tiny')} Transcrição</a>` : ''}
             <button type="button" class="btn-outline watched-btn ${watched?'active':''}" data-watched="${l.id}">${watched? icon('check','tiny') : ''} Assistido</button>
           </div>`}
     </div>`;
@@ -17542,7 +17546,7 @@ function renderConteudo(){
     <p class="section-sub" style="margin-top:0">Agende aqui qualquer encontro ao vivo — coletivo (Mastermind, Plantão de Dúvidas, Consultório Simulado, visível na Agenda ao Vivo de todos) ou 1:1 com um mentorado específico (visível só pra ele). 1h depois do horário marcado, o encontro sai de "Próximos encontros" automaticamente: os coletivos vão para as gravações da Agenda ao Vivo, separadas por tipo; os 1:1 vão para Minhas Sessões 1:1 do mentorado. Reuniões 1:1 também podem ser agendadas direto do Acompanhamento Interno do aluno, na aba "Registro de Contatos Futuros".</p>
     <div class="table-wrap">
       <table class="check-table">
-        <thead><tr><th>Título</th><th>Tipo</th><th>Público</th><th>Para</th><th>Data</th><th>Horário</th><th>Situação</th><th>Link da gravação</th><th></th></tr></thead>
+        <thead><tr><th>Título</th><th>Tipo</th><th>Público</th><th>Para</th><th>Data</th><th>Horário</th><th>Situação</th><th>Link da gravação</th><th>Link da transcrição</th><th></th></tr></thead>
         <tbody>
           ${LIVE_SESSIONS.slice().sort((a,b)=>a._eventDate<b._eventDate?1:-1).map(l=>{
             const tipoLabel = TIPO_ENCONTRO_LABELS[l.tipo] || (l.studentId? 'Encontro 1:1' : 'Encontro');
@@ -17557,9 +17561,10 @@ function renderConteudo(){
               <td style="min-width:140px">${escapeHtml(l.time||'—')}</td>
               <td>${l.type==='upcoming'? '<span class="pill live">Próximo</span>' : '<span class="pill replay">Passado</span>'}</td>
               <td style="min-width:200px"><input class="ps-input" data-live-link="${l.id}" value="${escapeAttr(l.linkGravacao)}" placeholder="https://..."></td>
+              <td style="min-width:200px">${l.studentId ? '—' : `<input class="ps-input" data-live-transc="${l.id}" value="${escapeAttr(l.linkTranscricao||'')}" placeholder="https://docs.google.com/...">`}</td>
               <td><button class="btn-mini danger" data-del-live="${l.id}">${icon('trash')} Remover</button></td>
             </tr>`;
-          }).join('') || `<tr><td colspan="9" style="color:var(--text-mute)">Nenhum evento cadastrado ainda.</td></tr>`}
+          }).join('') || `<tr><td colspan="10" style="color:var(--text-mute)">Nenhum evento cadastrado ainda.</td></tr>`}
         </tbody>
       </table>
     </div>
@@ -17673,6 +17678,14 @@ function renderConteudo(){
       if(!l) return;
       l.linkGravacao = inp.value.trim();
       syncLiveSessionUpdate(l.id, {link_gravacao: l.linkGravacao || null});
+    });
+  });
+  document.querySelectorAll('[data-live-transc]').forEach(inp=>{
+    inp.addEventListener('change',()=>{
+      const l = LIVE_SESSIONS.find(x=>x.id==inp.dataset.liveTransc);
+      if(!l) return;
+      l.linkTranscricao = inp.value.trim();
+      syncLiveSessionUpdate(l.id, {link_transcricao: l.linkTranscricao || null});
     });
   });
   document.getElementById('new-live-tipo').addEventListener('change', ()=>{
