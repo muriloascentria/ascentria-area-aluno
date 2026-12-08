@@ -4345,6 +4345,9 @@
   .ga-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
   .ga-linha select{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font:inherit;font-size:13px;}
   .ga-form textarea,.ga-item textarea{width:100%;min-height:84px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-card);color:var(--text);font:inherit;font-size:13.5px;resize:vertical;box-sizing:border-box;}
+  .ga-linha.ga-cheia select{flex:1 1 0;min-width:0;}
+  .ga-sub{font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--text);margin:4px 0 0;padding-top:4px;}
+  .ga-sub.ga-hist{border-top:1px solid var(--border);padding-top:12px;margin-top:6px;}
   .ga-cadeado{font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:6px;}
   .ga-lista{display:flex;flex-direction:column;gap:8px;}
   .ga-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
@@ -22535,8 +22538,9 @@ function gaSecaoHtml(pessoaFixa){
     ${fsCabRec(chave, 'lock', titulo, conta)}
     ${GT_RECOLHIDOS[chave] ? '' : `
     <div class="ga-cadeado">${icon('lock','tiny')} Área privada: nenhuma outra pessoa do time, nem os sócios, tem acesso a estes registros.</div>
+    <div class="ga-sub">${pessoaFixa ? 'Registro das análises sobre '+escapeHtml(gaNomePessoa(pessoaFixa)) : 'Registro das análises do time'}</div>
     <div class="ga-form">
-      <div class="ga-linha">
+      <div class="ga-linha ga-cheia">
         ${pessoaFixa ? '' : `<select data-ga-nova-pessoa aria-label="Sobre quem">${opPessoa('')}</select>`}
         <select data-ga-novo-tipo aria-label="Tipo">${opTipo('Análise')}</select>
       </div>
@@ -22544,7 +22548,8 @@ function gaSecaoHtml(pessoaFixa){
       <div class="ga-linha"><button type="button" class="btn-accent" data-ga-salvar>${icon('check','tiny')} Registrar</button></div>
     </div>
     ${GA.erro ? `<div class="empty-state">Não foi possível carregar suas análises agora. <button type="button" class="btn-mini" data-ga-tentar>Tentar de novo</button></div>` : GA.lista===null ? '<div class="gt-atual-det">Carregando…</div>' : `
-    <div class="ga-linha">
+    <div class="ga-sub ga-hist">${pessoaFixa ? 'Histórico das análises sobre '+escapeHtml(gaNomePessoa(pessoaFixa)) : 'Histórico das análises do time'}</div>
+    <div class="ga-linha ga-cheia">
       ${pessoaFixa ? '' : `<select data-ga-filtro aria-label="Filtrar por pessoa"><option value="">Todas as pessoas</option><option value="__time" ${GA.filtro==='__time'?'selected':''}>Só o time todo</option>${pessoas.map(p=>`<option value="${escapeAttr(p.id)}" ${GA.filtro===p.id?'selected':''}>${escapeHtml(p.nome)}</option>`).join('')}</select>`}
       <select data-ga-filtro-tipo aria-label="Filtrar por tipo"><option value="">Todos os tipos</option>${GA_TIPOS.map(t=>`<option ${GA.tipo===t?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>
     </div>
