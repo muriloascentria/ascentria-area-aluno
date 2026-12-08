@@ -4,6 +4,7 @@
 create table if not exists public.retrospectiva_2026 (
   student_id uuid primary key references public.profiles(id) on delete cascade,
   kind text not null default 'neutro' check (kind in ('enfermagem','terapeuta','neutro')),
+  genero text check (genero in ('F','M')),
   esis jsonb,
   conquistas jsonb,
   created_at timestamptz not null default now()
@@ -42,7 +43,7 @@ begin
     'mods', (select coalesce(jsonb_object_agg(x.mod_id, jsonb_build_array(x.feitas, x.n)), '{}'::jsonb) from (
                select c.mod_id, count(*) n, count(*) filter (where exists (select 1 from course_progress cp where cp.student_id = p.id and cp.course_id = c.id and cp.pct >= 100)) feitas
                from courses c group by c.mod_id) x),
-    'kind', t.kind, 'esis', t.esis, 'conquistas', t.conquistas)
+    'kind', t.kind, 'genero', t.genero, 'esis', t.esis, 'conquistas', t.conquistas)
   into r
   from profiles p join retrospectiva_2026 t on t.student_id = p.id
   left join student_cadastro sc on sc.student_id = p.id
