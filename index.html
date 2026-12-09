@@ -10537,6 +10537,28 @@ function libAte(s){
 /* Aula ou item do Dashboard que a equipe vinculou a uma tarefa do mentorado (Checklist de Acompanhamento)
    fica liberado na hora, mesmo fora do bloco atual. */
 function libVinculadoEmTarefa(s, id){ return (s.checklist||[]).some(t=>(t.aulas||[]).some(x=>String(x)===String(id))); }
+/* ePLANNER do dia (pedido do Murilo, 09/12/2026): as aulas e tarefas que estão no plano de HOJE do ePLANNER
+   ficam liberadas, mesmo fora do bloco de 3. Libera o passo inteiro (aula, resumo e tarefa daquele passo).
+   Inclui o que já foi feito hoje, para a aula não voltar a travar depois de marcada. Não vale para quem
+   está em ritmo lento (decisão da equipe de segurar o ritmo). Cache curto porque as telas consultam muitas vezes. */
+const LIB_EP_CACHE = {};
+function libPassosHoje(s){
+  if(!s || s.ritmoLento || typeof epConfig!=='function') return null;
+  let cfg = null; try{ cfg = epConfig(s.id); }catch(e){}
+  if(!epConfigurado(cfg)) return null;
+  const dia = epISO(epHoje()), agora = Date.now(), c = LIB_EP_CACHE[s.id];
+  if(c && c.dia===dia && agora-c.t<3000) return c.set;
+  const set = new Set();
+  try{
+    const ag = epAgenda(s, cfg, 1); const L = libPassos();
+    const add = (modId, idx)=>{ const k = L.porItem[modId+':'+idx]; if(k!==undefined) set.add(k); };
+    ((ag.dias[0]||{}).blocos||[]).forEach(b=>add(b.it.modId, b.it.idx));
+    (ag.feitos||[]).forEach(f=>add(f.modId, f.idx));
+  }catch(e){ console.error('libPassosHoje', e); }
+  LIB_EP_CACHE[s.id] = { dia, t:agora, set };
+  return set;
+}
+function libNoEplannerHoje(s, k){ if(k===undefined) return false; const set = libPassosHoje(s); return !!(set && set.has(k)); }
 function libBloqueadoAtivo(){ return currentRole!=='staff'; }
 function isLessonLocked(courseId, student){
   if(!libBloqueadoAtivo()) return false; // equipe interna nunca é bloqueada
@@ -10544,7 +10566,8 @@ function isLessonLocked(courseId, student){
   if(libVinculadoEmTarefa(student, courseId)) return false;
   const L = libPassos(); const k = L.porCurso[courseId];
   if(k===undefined) return false;
-  return k >= libAte(student);
+  if(k < libAte(student)) return false;
+  return !libNoEplannerHoje(student, k);
 }
 function isItemLocked(modId, idx, student){
   if(!libBloqueadoAtivo()) return false;
@@ -10552,7 +10575,11 @@ function isItemLocked(modId, idx, student){
   if(libVinculadoEmTarefa(student, `chk:${modId}:${idx}`)) return false;
   const k = libPassos().porItem[modId+':'+idx];
   if(k===undefined) return false;
-  return k >= libAte(student);
+  if(k < libAte(student)) return false;
+  /* Item "Assistir aula ..." cuja aula foi vinculada a uma tarefa do mentorado: abre junto com a aula. */
+  const passo = libPassos().passos[k];
+  if(passo && passo.courseId && passo.idxs[0]===idx && libVinculadoEmTarefa(student, passo.courseId)) return false;
+  return !libNoEplannerHoje(student, k);
 }
 function libMsgTravada(){
   const st = getStudent(currentStudentId);
