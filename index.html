@@ -14981,7 +14981,7 @@ const ME_JORNADA = [
   { t:'Vendas', itens:[
     { n:'Roteiro de vendas', material:'roteiro de vendas' },
     { n:'Treinamento de vendas' }, { n:'Análise de vendas' }, { n:'Contrato' } ] },
-  { t:'Gestão da Mentoria', itens:[ { n:'O Embarque do mentorado' }, { n:'ePLAT' }, { n:'eSIS' }, { n:'Acompanhamento e Renovação' } ] },
+  { t:'Gestão da Mentoria', itens:[ { n:'O Embarque do mentorado' }, { n:'ePLAT', aula:'MIm4h35d36s' }, { n:'eSIS' }, { n:'Acompanhamento e Renovação' } ] },
 ];
 const MEJ = { resp:{}, carregando:{}, editando:{} };
 /* Texto com formatação mínima (negrito, itálico, sublinhado e tópicos): guarda só essas marcações. */
@@ -15086,6 +15086,12 @@ function renderMeJornada(){
           <div class="ps-input mej-txt mej-editor" contenteditable="true" data-mej-campo="${it.campo}" data-placeholder="${escapeAttr(it.dica)}">${tem ? mejHtml(r.texto) : ''}</div>`
           : `<div class="mej-lido">${tem ? mejHtml(r.texto) : '<span class="mej-vazio">Sem texto por enquanto. Clique em Editar para preencher.</span>'}</div>`}
       </div>`;
+    }
+    if(it.aula){   // aula própria do item (ex.: ePLAT em Gestão da Mentoria), no mesmo formato da aula da etapa
+      return `<div class="mej-item mej-aberto"><div class="mej-item-h">${icon('film','tiny')}<b>${escapeHtml(it.n)}</b></div>
+        <button type="button" class="mej-aula mej-aula-capa" data-mej-aula="${escapeAttr(it.aula)}" data-mej-aula-t="${escapeAttr(it.n)}" aria-label="Assistir à aula de ${escapeAttr(it.n)}">
+          <img src="https://img.youtube.com/vi/${escapeAttr(it.aula)}/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${escapeAttr(it.aula)}/hqdefault.jpg'">
+          <span class="mej-aula-play">${fillIcon('play','play-fill')}</span></button></div>`;
     }
     if(it.material){
       return `<div class="mej-item mej-aberto"><div class="mej-item-h">${icon('file','tiny')}<b>${escapeHtml(it.n)}</b>
