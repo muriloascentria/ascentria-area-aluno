@@ -17839,6 +17839,10 @@ function tarefaPartesResumo(t){
 }
 function tarefaAberta(t){ return !t.excluida && t.status!=='concluida' && t.status!=='cancelada' && !(tarefaCompartilhada(t) && tarefaEhResp(t, tarefasEu()) && tarefaMinhaParteOk(t)); }
 function tarefaAtrasada(t){ return tarefaAberta(t) && !!t.prazoData && t.prazoData < tzHojeISO(); }
+/* Aberta / atrasada do ponto de vista de UMA pessoa (quadro de cada membro): numa tarefa compartilhada,
+   quem já fez a sua parte não fica com ela pendente nem atrasada, mesmo que o outro ainda não tenha feito. */
+function tarefaAbertaPara(t, uid){ return !t.excluida && t.status!=='concluida' && t.status!=='cancelada' && !(tarefaCompartilhada(t) && tarefaEhResp(t, uid) && !!tarefaParteDe(t, uid)); }
+function tarefaAtrasadaPara(t, uid){ return tarefaAbertaPara(t, uid) && !!t.prazoData && t.prazoData < tzHojeISO(); }
 function tarefaVenceHoje(t){ return tarefaAberta(t) && t.prazoData===tzHojeISO(); }
 function tarefaNova(t){ // recém-atribuída a mim (últimas 48h, por outra pessoa) ou com aviso de atribuição ainda não lido
   const eu = tarefasEu();
@@ -18180,7 +18184,7 @@ function tarefasKanbanHtml(lista){
 function tarefasSubquadroHtml(m, lista){
   const minhas = lista.filter(t=>tarefaEhResp(t, m.userId));
   const todas = TAREFAS.filter(t=>tarefaEhResp(t, m.userId) && !t.excluida);
-  const pend = todas.filter(tarefaAberta).length, atr = todas.filter(tarefaAtrasada).length, conc = todas.filter(t=>t.status==='concluida').length;
+  const pend = todas.filter(t=>tarefaAbertaPara(t, m.userId)).length, atr = todas.filter(t=>tarefaAtrasadaPara(t, m.userId)).length, conc = todas.filter(t=>t.status==='concluida').length;
   const rec = !!tarefasUI.recolhidos[m.userId];
   return `
     <div class="tf-membro ${rec?'recolhido':''}" id="tf-membro-${m.userId}">
