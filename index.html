@@ -4227,6 +4227,16 @@
   .mc-ideias li label{flex:1;display:flex;gap:8px;align-items:center;min-width:0;}
   .mc-ideias li.usada span{text-decoration:line-through;color:var(--text-mute);}
   .mc-ideias li small{color:var(--text-mute);font-size:12px;}
+  .mc-op-form{display:flex;flex-direction:column;gap:8px;}
+  .mc-op-form .mc-op-linha{display:flex;gap:8px;}
+  .mc-op-form .mc-op-linha .ps-input{flex:1;min-width:0;}
+  .mc-op-form .mc-op-acoes{display:flex;justify-content:flex-end;}
+  .mc-op-form .btn-accent{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+  .mc-op-tipo{appearance:none;-webkit-appearance:none;padding-right:36px !important;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9a9ba' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px;}
+  .mc-op-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;background:rgba(0,0,0,.05);}
+  .mc-op-tag.t-Negócio{background:#eaf0fb;color:#24427a;} .mc-op-tag.t-Parceria{background:#f4effa;color:#5b3a86;} .mc-op-tag.t-Produto{background:#fff4e0;color:#8a5a00;} .mc-op-tag.t-Crescimento{background:#e8f6ec;color:#1d6b35;}
+  .mc-ideias li.usada span.mc-op-tag{text-decoration:none;opacity:.6;}
+  .mc-op-sub{font-size:12.5px;color:var(--text-dim);margin:0 0 10px;}
   @media (max-width:700px){ .mc-ativo{grid-template-columns:minmax(0,1fr);gap:6px;} }
   .fs-painel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:14px 0 18px;display:flex;flex-direction:column;gap:12px;}
   .fs-cab{display:flex;flex-direction:column;gap:8px;}
@@ -21943,13 +21953,14 @@ async function mcCarregarExtras(){
   if(MC.carregando.extras) return; MC.carregando.extras = true;
   try{
     const dono = mcEditaTudo();
-    const [i, a, at] = await Promise.all([
+    const [i, op, a, at] = await Promise.all([
       dono ? sb.from('marca_ideias').select('*').order('usada').order('criado_em', {ascending:false}) : Promise.resolve({data:[]}),
+      dono ? sb.from('marca_oportunidades').select('*').order('avaliada').order('criado_em', {ascending:false}) : Promise.resolve({data:[]}),
       dono ? sb.from('marca_avaliacao').select('*').order('criado_em', {ascending:false}) : Promise.resolve({data:[]}),
       sb.from('marca_ativos').select('*') ]);
-    MC.ideias = i.data || []; MC.aval = a.data || [];
+    MC.ideias = i.data || []; MC.oport = op.data || []; MC.aval = a.data || [];
     MC.ativos = {}; (at.data||[]).forEach(x=>{ MC.ativos[x.chave] = x.link; });
-  }catch(e){ MC.ideias = MC.ideias || []; MC.aval = MC.aval || []; MC.ativos = MC.ativos || {}; }
+  }catch(e){ MC.ideias = MC.ideias || []; MC.oport = MC.oport || []; MC.aval = MC.aval || []; MC.ativos = MC.ativos || {}; }
   MC.carregando.extras = false;
   if(currentView==='marca') renderMarca();
 }
@@ -21988,7 +21999,7 @@ function mcPastaBind(el){
 }
 function mcAbrir(url){ const u = String(url||'').trim(); return /^https?:\/\//i.test(u) ? `<a class="mc-abrir" href="${escapeAttr(u)}" target="_blank" rel="noopener" title="Abrir">${icon('externallink','tiny')}</a>` : ''; }
 /* Seções recolhíveis no padrão do ePLAT (o mesmo cabeçalho da aba Tarefas e da Visão Geral). */
-const MC_ICONES = { stories:'video', materiais:'video', gravar:'video', arqgrav:'folder', aulas:'film', funil:'chart', aval:'award', ativos:'folder', links:'externallink', ideias:'comment' };
+const MC_ICONES = { stories:'video', materiais:'video', gravar:'video', arqgrav:'folder', aulas:'film', funil:'chart', aval:'award', ativos:'folder', links:'externallink', ideias:'comment', oport:'target' };
 /* Materiais em vídeo para edição (aulas e outros vídeos, diferentes do funil): o Murilo e o Diego
    sobem o bruto, o editor devolve o editado. Tabela marca_materiais. */
 async function mcCarregarMateriais(){
@@ -22222,6 +22233,14 @@ function renderMarca(){
   const ativos = listaLinks(MC_ATIVOS, 'Cole aqui o link do Drive'), links = listaLinks(MC_LINKS, 'Cole aqui o link');
   const ideias = `<form class="mc-ideia-form" id="mc-ideia-form"><input class="ps-input" id="mc-ideia" placeholder="Anote uma ideia de conteúdo…"><button type="submit" class="btn-accent">${icon('plus','tiny')}<span>Registrar</span></button></form>
       <ul class="mc-ideias">${(MC.ideias||[]).map(i=>`<li class="${i.usada?'usada':''}"><label><input type="checkbox" data-mc-ideia="${i.id}" ${i.usada?'checked':''}> <span>${escapeHtml(i.texto)}</span></label><small>${tzDataCurta(String(i.criado_em).slice(0,10))}</small><button type="button" class="btn-mini" data-mc-ideia-del="${i.id}" title="Excluir">${icon('x','tiny')}</button></li>`).join('') || '<li class="mc-vazio">Nenhuma ideia registrada.</li>'}</ul>`;
+  const MC_OP_TIPOS = ['Negócio','Parceria','Produto','Crescimento'];
+  const oport = `<p class="mc-op-sub">Reflita e registre oportunidades relevantes de negócio, parceria, produto ou crescimento. Marque quando já tiver avaliado.</p>
+      <form class="mc-op-form" id="mc-op-form">
+        <div class="mc-op-linha"><select class="ps-input mc-op-tipo" id="mc-op-tipo" aria-label="Tipo">${MC_OP_TIPOS.map(t=>`<option>${t}</option>`).join('')}</select></div>
+        <div class="mc-op-linha"><input class="ps-input" id="mc-op" placeholder="Descreva a oportunidade…"></div>
+        <div class="mc-op-acoes"><button type="submit" class="btn-accent">${icon('plus','tiny')}<span>Registrar</span></button></div>
+      </form>
+      <ul class="mc-ideias" style="margin-top:10px">${(MC.oport||[]).map(o=>`<li class="${o.avaliada?'usada':''}"><label><input type="checkbox" data-mc-op="${o.id}" ${o.avaliada?'checked':''} title="Já avaliei"> <span class="mc-op-tag t-${escapeAttr(o.tipo)}">${escapeHtml(o.tipo)}</span> <span>${escapeHtml(o.texto)}</span></label><small>${tzDataCurta(String(o.criado_em).slice(0,10))}</small><button type="button" class="btn-mini" data-mc-op-del="${o.id}" title="Excluir">${icon('x','tiny')}</button></li>`).join('')}</ul>`;
   el.innerHTML = `
     <p class="section-sub" style="margin-top:0">${dono ? 'Cole em BRUTO o link da pasta do Drive com o que foi gravado: o editor vê na hora e, quando terminar, cola o link em EDITADO e o conteúdo vira "Pronto". Ao marcar "Postado" com o link do conteúdo, ele desce sozinho para a Avaliação de Conteúdo.' : 'Os vídeos para editar aparecem com a pasta BRUTO preenchida. Abra a pasta, baixe, edite e cole em EDITADO o link da pasta com o vídeo pronto.'}</p>
     ${mcPastaHtml(dono)}
@@ -22231,7 +22250,8 @@ function renderMarca(){
     ${dono ? mcSecao('aval', 'AVALIAÇÃO DE CONTEÚDO', aval, `${(MC.aval||[]).length} postado${(MC.aval||[]).length===1?'':'s'}`) : ''}
     ${dono ? mcSecao('ativos', 'MATERIAIS DA MARCA', ativos) : ''}
     ${dono ? mcSecao('links', 'LINKS IMPORTANTES', links) : ''}
-    ${dono ? mcSecao('ideias', 'BANCO DE IDEIAS', ideias, `${(MC.ideias||[]).filter(i=>!i.usada).length} para usar`) : ''}`;
+    ${dono ? mcSecao('ideias', 'BANCO DE IDEIAS', ideias, `${(MC.ideias||[]).filter(i=>!i.usada).length} para usar`) : ''}
+    ${dono ? mcSecao('oport', 'BANCO DE OPORTUNIDADES', oport, `${(MC.oport||[]).filter(o=>!o.avaliada).length} para avaliar`) : ''}`;
   el.querySelectorAll('[data-mc-toggle]').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.mcToggle; MC.fechado[k] = !MC.fechado[k]; renderMarca(); }));
   el.querySelectorAll('[data-mc-sem]').forEach(b=>b.addEventListener('click', ()=>{ MC.semana = b.dataset.mcSem; renderMarca(); }));
   mcAulasBind(el);
@@ -22267,6 +22287,22 @@ function renderMarca(){
   el.querySelectorAll('[data-mc-ideia-del]').forEach(b=>b.addEventListener('click', async ()=>{
     const id = Number(b.dataset.mcIdeiaDel); await sb.from('marca_ideias').delete().eq('id', id);
     MC.ideias = MC.ideias.filter(x=>x.id!==id); renderMarca();
+  }));
+  const fo = el.querySelector('#mc-op-form');
+  if(fo) fo.addEventListener('submit', async e=>{
+    e.preventDefault(); const t = el.querySelector('#mc-op').value.trim(); if(!t) return;
+    const { data, error } = await sb.from('marca_oportunidades').insert({ texto:t, tipo:el.querySelector('#mc-op-tipo').value }).select().single();
+    if(error){ alert('Não foi possível registrar: '+error.message); return; }
+    MC.oport = [data].concat(MC.oport||[]); renderMarca();
+  });
+  el.querySelectorAll('[data-mc-op]').forEach(c=>c.addEventListener('change', async ()=>{
+    const id = Number(c.dataset.mcOp); await sb.from('marca_oportunidades').update({ avaliada:c.checked }).eq('id', id);
+    const o = (MC.oport||[]).find(x=>x.id===id); if(o) o.avaliada = c.checked; renderMarca();
+  }));
+  el.querySelectorAll('[data-mc-op-del]').forEach(b=>b.addEventListener('click', async ()=>{
+    if(!confirm('Excluir esta oportunidade?')) return;
+    const id = Number(b.dataset.mcOpDel); await sb.from('marca_oportunidades').delete().eq('id', id);
+    MC.oport = (MC.oport||[]).filter(x=>x.id!==id); renderMarca();
   }));
   el.querySelectorAll('.mc-av').forEach(i=>i.addEventListener('change', ()=>{ const pr = (async ()=>{
     const id = Number(i.dataset.mcAv); const { error } = await sb.from('marca_avaliacao').update({ [i.dataset.mcK]: i.value }).eq('id', id);
