@@ -10569,7 +10569,11 @@ function libPassosHoje(s){
   return set;
 }
 function libNoEplannerHoje(s, k){ if(k===undefined) return false; const set = libPassosHoje(s); return !!(set && set.has(k)); }
-function libBloqueadoAtivo(){ return currentRole!=='staff'; }
+/* 09/12/2026, pedido do Murilo: todas as aulas e tarefas do Dashboard liberadas para todos os alunos
+   (sem a liberação de 3 em 3 passos, sem ritmo lento). Para voltar ao bloqueio progressivo, é só pôr false:
+   os dados de cada aluno (liberação individual, ritmo lento, passo atual) continuam guardados. */
+const LIB_TUDO_LIBERADO = true;
+function libBloqueadoAtivo(){ return !LIB_TUDO_LIBERADO && currentRole!=='staff'; }
 function isLessonLocked(courseId, student){
   if(!libBloqueadoAtivo()) return false; // equipe interna nunca é bloqueada
   if(!student || student.aulasLiberadas) return false;
