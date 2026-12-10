@@ -970,6 +970,23 @@
   .rf-prem-valor{display:flex;align-items:center;font-weight:800;color:var(--text);background:var(--bg-card);}
   .rf-btn-ic{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
   .rf-btn-ic .icon{flex:none;}
+  .cq-card{max-width:460px;width:100%;}
+  .cq-card h4{margin:0 0 6px;}
+  .cq-card > p{margin:0 0 14px;color:var(--text-dim);font-size:13.5px;}
+  .cq-op{display:flex;flex-direction:column;gap:10px;margin-bottom:6px;}
+  .cq-op button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font:inherit;cursor:pointer;}
+  .cq-op button:hover{border-color:var(--accent);}
+  .cq-op button b{display:block;font-size:14px;} .cq-op button small{color:var(--text-dim);font-size:12.5px;}
+  .cq-campos{display:flex;flex-direction:column;gap:12px;margin-bottom:6px;}
+  .cq-campos label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;}
+  .cq-campos label small{font-weight:400;color:var(--text-dim);}
+  .cq-linha{display:flex;gap:10px;} .cq-linha > label{flex:1;min-width:0;}
+  .cq-sn{display:flex;gap:8px;} .cq-sn button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font:inherit;cursor:pointer;}
+  .cq-sn button.on{background:var(--accent);color:#0b0b0a;border-color:var(--accent);font-weight:700;}
+  .cq-erro{color:var(--danger);font-size:12.5px;min-height:16px;margin:4px 0 0;}
+  .post-conq{margin:8px 0 2px;padding:10px 12px;border-radius:10px;background:var(--success-soft);font-size:13px;line-height:1.5;}
+  .post-conq .pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
+  .post-conq .pc-chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--bg-card);color:var(--success);}
   .app-confirm-backdrop{position:fixed;inset:0;background:rgba(5,5,10,0.75);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px;}
   .app-confirm-card{width:100%;max-width:400px;background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:0 12px 32px rgba(0,0,0,0.4);}
   .app-confirm-card h4{font-size:15.5px;margin:0 0 8px;}
@@ -6364,6 +6381,7 @@ function mapPostRow(p){
     id:p.id, authorId:p.author_id, type:p.type, time:timeAgo(p.created_at), text:p.text,
     courseId:p.course_id||null, audience:p.audience||'mentorado', notifyAuthor:!!p.notify_author,
     mentions:p.mentions||[], mentionAll:!!p.mention_all,
+    conqTipo:p.conquista_tipo||null, conqValor:p.conquista_valor!=null?Number(p.conquista_valor):null, protConsultas:p.protocolo_consultas||null, protDescricao:p.protocolo_descricao||'', protNursing:p.protocolo_nursing_plan,
     likes: p.likes_count || 0,   // contador mantido por gatilho no banco (ver community_likes_recount)
     liked: MEUS_LIKES.has(p.id),
     comments:(p.community_comments||[]).map(c=>({id:c.id, authorId:c.author_id, text:c.text, replyTo:c.reply_to_comment_id||null, notifyAuthor:!!c.notify_author, mentions:c.mentions||[], mentionAll:!!c.mention_all})),
@@ -8360,12 +8378,78 @@ function syncPanelDataNow(sid, topicId, data){
 function syncPanelOverride(sid, topicId, filled){
   syncNow(sb.from('panel_overrides').upsert({student_id:sid, topic_id:topicId, filled}));
 }
+/* ===== Detalhes da conquista (10/12/2026, em teste só na conta de teste do aluno) =====
+   Ao publicar uma Conquista, pergunta se é a venda de um protocolo ou uma conquista de outra natureza.
+   Protocolo: nº de consultas, preço, para que era e se seguiu a estratégia do Nursing Plan. Outra: valor (opcional).
+   Para liberar a todos, trocar conqDetAtivo() para retornar true. */
+function conqDetAtivo(){ const pe = getPerson(actingAuthorId()); return !!(pe && pe.contaTeste); }
+function conqNum(v){ const t = String(v||'').replace(/[^\d,.-]/g,''); if(!t) return null; const n = Number(t.includes(',') ? t.replace(/\./g,'').replace(',','.') : t); return isFinite(n) ? n : null; }
+function conqPerguntar(){
+  return new Promise(resolve=>{
+    const st = { tipo:null, consultas:'', valor:'', descricao:'', nursing:null, erro:'' };
+    const wrap = document.createElement('div'); wrap.className = 'app-confirm-backdrop';
+    document.body.appendChild(wrap);
+    const fim = r=>{ wrap.remove(); resolve(r); };
+    const desenhar = ()=>{
+      let corpo;
+      if(!st.tipo) corpo = `<h4>Que tipo de conquista é esta?</h4><p>Conte para a gente, para registrarmos o resultado certinho.</p>
+        <div class="cq-op">
+          <button type="button" data-cq-tipo="protocolo">${icon('file','tiny')}<span><b>Venda de um protocolo</b><small>Você vendeu um protocolo de atendimento</small></span></button>
+          <button type="button" data-cq-tipo="outra">${icon('award','tiny')}<span><b>Conquista de outra natureza</b><small>Outro resultado, marco ou vitória</small></span></button>
+        </div>
+        <div class="app-confirm-actions"><button type="button" class="btn-outline" id="cq-cancelar">Cancelar</button></div>`;
+      else if(st.tipo==='protocolo') corpo = `<h4>Sobre o protocolo</h4><p>Esses dados ajudam a acompanhar os seus resultados.</p>
+        <div class="cq-campos">
+          <div class="cq-linha">
+            <label>Quantas consultas?<input class="ps-input" id="cq-consultas" type="number" min="1" step="1" inputmode="numeric" value="${escapeAttr(st.consultas)}" placeholder="Ex.: 6"></label>
+            <label>Preço que vendeu (R$)<input class="ps-input" id="cq-valor" inputmode="decimal" value="${escapeAttr(st.valor)}" placeholder="Ex.: 1.800,00"></label>
+          </div>
+          <label>Para que era o protocolo?<textarea class="ps-input" id="cq-descricao" rows="3" maxlength="1000" placeholder="Ex.: tratamento da insônia com aromaterapia e auriculoterapia">${escapeHtml(st.descricao)}</textarea></label>
+          <label>Seguiu a estratégia do Nursing Plan?<div class="cq-sn"><button type="button" data-cq-np="1" class="${st.nursing===true?'on':''}">Sim</button><button type="button" data-cq-np="0" class="${st.nursing===false?'on':''}">Não</button></div></label>
+        </div>
+        <p class="cq-erro" role="alert">${escapeHtml(st.erro)}</p>
+        <div class="app-confirm-actions"><button type="button" class="btn-outline" id="cq-voltar">Voltar</button><button type="button" class="btn-accent" id="cq-ok">${icon('check','tiny')} Publicar conquista</button></div>`;
+      else corpo = `<h4>Sobre a sua conquista</h4><p>Se ela gerou algum valor, conte para a gente. Se não, é só publicar.</p>
+        <div class="cq-campos"><label>Valor gerado (R$) <small>opcional</small><input class="ps-input" id="cq-valor" inputmode="decimal" value="${escapeAttr(st.valor)}" placeholder="Ex.: 500,00"></label></div>
+        <p class="cq-erro" role="alert">${escapeHtml(st.erro)}</p>
+        <div class="app-confirm-actions"><button type="button" class="btn-outline" id="cq-voltar">Voltar</button><button type="button" class="btn-accent" id="cq-ok">${icon('check','tiny')} Publicar conquista</button></div>`;
+      wrap.innerHTML = `<div class="app-confirm-card cq-card">${corpo}</div>`;
+      const ler = ()=>{ ['consultas','valor','descricao'].forEach(k=>{ const e = wrap.querySelector('#cq-'+k); if(e) st[k] = e.value; }); };
+      wrap.querySelectorAll('[data-cq-tipo]').forEach(b=>b.addEventListener('click', ()=>{ st.tipo = b.dataset.cqTipo; st.erro = ''; desenhar(); }));
+      wrap.querySelectorAll('[data-cq-np]').forEach(b=>b.addEventListener('click', ()=>{ ler(); st.nursing = b.dataset.cqNp==='1'; desenhar(); }));
+      const c = wrap.querySelector('#cq-cancelar'); if(c) c.addEventListener('click', ()=>fim(null));
+      const v = wrap.querySelector('#cq-voltar'); if(v) v.addEventListener('click', ()=>{ ler(); st.tipo = null; st.erro = ''; desenhar(); });
+      const ok = wrap.querySelector('#cq-ok'); if(ok) ok.addEventListener('click', ()=>{
+        ler();
+        const valor = conqNum(st.valor);
+        if(st.tipo==='protocolo'){
+          const n = parseInt(st.consultas,10);
+          if(!(n>0)){ st.erro = 'Informe quantas consultas tem o protocolo.'; return desenhar(); }
+          if(!(valor>0)){ st.erro = 'Informe o preço que você vendeu o protocolo.'; return desenhar(); }
+          if(!st.descricao.trim()){ st.erro = 'Conte para que era o protocolo.'; return desenhar(); }
+          if(st.nursing===null){ st.erro = 'Responda se seguiu a estratégia do Nursing Plan.'; return desenhar(); }
+          return fim({ conquista_tipo:'protocolo', conquista_valor:valor, protocolo_consultas:n, protocolo_descricao:st.descricao.trim().slice(0,1000), protocolo_nursing_plan:st.nursing });
+        }
+        if(st.valor.trim() && !(valor>=0)){ st.erro = 'Confira o valor.'; return desenhar(); }
+        fim({ conquista_tipo:'outra', conquista_valor: valor });
+      });
+    };
+    desenhar();
+  });
+}
+function conqDetalheHtml(p){
+  if(!p || p.type!=='conquista' || !p.conqTipo) return '';
+  if(p.conqTipo==='protocolo') return `<div class="post-conq"><div class="pc-chips"><span class="pc-chip">Protocolo de ${p.protConsultas} consulta${p.protConsultas>1?'s':''}</span>${p.conqValor!=null?`<span class="pc-chip">${formatBRL(p.conqValor)}</span>`:''}${p.protNursing!=null?`<span class="pc-chip">${p.protNursing?'Seguiu o Nursing Plan':'Sem o Nursing Plan'}</span>`:''}</div>${p.protDescricao?escapeHtml(p.protDescricao):''}</div>`;
+  return p.conqValor!=null && p.conqValor>0 ? `<div class="post-conq"><div class="pc-chips"><span class="pc-chip">Conquista · ${formatBRL(p.conqValor)}</span></div></div>` : '';
+}
 async function createCommunityPost(authorId, type, text, courseId, audience, mencoes){
   const m = mencoes || {mentions:[], mentionAll:false};
-  const { data, error } = await sb.from('community_posts').insert({author_id:authorId, type, text, course_id:courseId||null, audience:audience||'mentorado', mentions:m.mentions||[], mention_all:!!m.mentionAll}).select().single();
+  let det = {};
+  if(type==='conquista' && conqDetAtivo()){ det = await conqPerguntar(); if(!det) throw Object.assign(new Error('cancelado'), { cancelado:true }); }
+  const { data, error } = await sb.from('community_posts').insert(Object.assign({author_id:authorId, type, text, course_id:courseId||null, audience:audience||'mentorado', mentions:m.mentions||[], mention_all:!!m.mentionAll}, det)).select().single();
   if(error) throw error;
   anivMarcarParabenizados(m);
-  return {id:data.id, authorId:data.author_id, type:data.type, time:timeAgo(data.created_at), text:data.text, courseId:data.course_id||null, audience:data.audience||'mentorado', notifyAuthor:false, likes:0, liked:false, comments:[]};
+  return {id:data.id, authorId:data.author_id, type:data.type, time:timeAgo(data.created_at), text:data.text, courseId:data.course_id||null, audience:data.audience||'mentorado', notifyAuthor:false, likes:0, liked:false, comments:[], conqTipo:data.conquista_tipo||null, conqValor:data.conquista_valor!=null?Number(data.conquista_valor):null, protConsultas:data.protocolo_consultas||null, protDescricao:data.protocolo_descricao||'', protNursing:data.protocolo_nursing_plan};
 }
 /* Liga os botões "Sobre a aula: X — abrir aula" de qualquer lista de posts renderizada, para abrir
    direto o player+comentários daquela aula, sem precisar navegar manualmente até "Aulas". */
@@ -11797,6 +11881,7 @@ function postHtml(p,compact,showCourseTag){
       ${(isMine && p.notifyAuthor)? `<div class="staff-note new-reply">${icon('bell','tiny')} Nova resposta da equipe interna!</div>` : ''}
       ${fuiMencionadoEm(p.id)? `<div class="staff-note new-reply">${icon('bell','tiny')} Você foi mencionado(a) nesta publicação.</div>` : ''}
       <div class="post-text">${linkify(p.text, p)}</div>
+      ${conqDetalheHtml(p)}
       ${p.type==='duvida'? (answered
         ? `<div class="staff-note answered">${icon('check','tiny')} Respondida pela equipe interna.</div>`
         : `<div class="staff-note">${icon('bell','tiny')} Equipe interna notificada — vamos responder em breve.</div>`) : ''}
