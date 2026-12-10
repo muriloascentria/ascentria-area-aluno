@@ -582,6 +582,7 @@
   .ee-link-box{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:16px;}
   .ee-link-rotulo{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--text-mute);margin-bottom:10px;}
   /* Prêmio: os seis quadros de contagem numa linha só, e cada um funciona como filtro. */
+  .pe-tiles.fd-tiles{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
   .pe-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:6px 0 16px;}
   .pe-tile{min-width:0;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,background .15s;}
   .pe-tile .value{font-size:22px;}
@@ -27463,7 +27464,7 @@ function renderFormDocs(){
   const vis = todas.filter(r=>(FD_UI.filtro==='todas' || (FD_UI.filtro==='novas' ? !r.lida : r.lida))
     && (!q || normTxt([r.nome,r.servico,r.protocolos,r.pops,r.politicas,r.email,r.coren,r.detalhes,r.escalas,r.escalas_desejadas].join(' ')).includes(q)));
   const naoLidas = o=>daAba(o).filter(r=>!r.lida).length;
-  const abaBtn = (k, rot)=>`<button type="button" class="cf-month-btn ${aba===k?'active':''}" data-fd-aba="${k}">${rot} (${daAba(k).length})${naoLidas(k) ? ` <span class="fd-aba-nova">${naoLidas(k)} nova${naoLidas(k)>1?'s':''}</span>` : ''}</button>`;
+  const abaBtn = (k, rot)=>`<button type="button" class="cf-month-btn ${aba===k?'active':''}" data-fd-aba="${k}">${rot}</button>`;
   const nNovas = todas.filter(r=>!r.lida).length;
   const tile = (k, rot, n)=>`<button type="button" class="kpi-tile pe-tile ${FD_UI.filtro===k?'on':''}" data-fd-f="${k}"><div class="label">${rot}</div><div class="value">${n}</div></button>`;
   const sec = (t, v)=>`<div class="fdq-sec"><h4>${t}</h4><p class="${v?'':'fdq-vazio'}">${v ? escapeHtml(v) : 'Não respondeu'}</p></div>`;
@@ -27504,7 +27505,7 @@ function renderFormDocs(){
       </div>
     </div>
     ${aba==='escalas' ? `<p class="section-sub" style="margin-top:0">Respostas dos alunos sobre as escalas de avaliação que usam na prática clínica e as que gostariam de usar. O aluno pode editar a resposta pelo mesmo aparelho ou pelo link de edição.</p>` : `<p class="section-sub" style="margin-top:0">Respostas dos alunos sobre os protocolos assistenciais de enfermagem, os POPs e as políticas internas que cada um precisa para o próprio serviço. O aluno pode editar a resposta pelo mesmo aparelho em que respondeu ou pelo link de edição (botão em cada resposta). Quando ele edita, a resposta volta para Não lidas. Só a equipe interna vê esta área.</p>`}`}
-    <div class="pe-tiles">${tile('todas','Respostas', todas.length)}${tile('novas','Não lidas', nNovas)}${tile('lidas','Arquivadas', todas.length-nNovas)}</div>
+    <div class="pe-tiles fd-tiles">${tile('todas','Respostas', todas.length)}${tile('novas','Não lidas', nNovas)}${tile('lidas','Arquivadas', todas.length-nNovas)}</div>
     <div class="fdq-filtros">
       <input type="search" class="reu-busca" id="fd-busca" placeholder="Buscar por nome ou palavra (ex.: curativo)" value="${escapeHtml(FD_UI.busca)}">
       <button type="button" class="btn-outline" id="fd-csv" ${todas.length?'':'disabled'}>${icon('download','tiny')} Baixar planilha</button>
