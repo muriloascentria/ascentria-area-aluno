@@ -501,6 +501,7 @@
   .hero-mini-stats{display:flex;gap:10px;}
   .hero-mini-stat{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 16px;text-align:center;min-width:84px;}
   .hero-mini-value{font-size:20px;font-weight:800;color:var(--accent);}
+  .fat-stat .hero-mini-value{font-variant-numeric:tabular-nums;white-space:nowrap;}
   .hero-mini-label{font-size:11px;color:var(--text-dim);margin-top:2px;white-space:nowrap;}
   .essencia-banner{display:block;margin-top:20px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);line-height:0;transition:opacity .15s, transform .15s;}
   .essencia-banner:hover{opacity:0.92;transform:translateY(-1px);}
@@ -10129,6 +10130,33 @@ function inicioComunidadeHtml(){
   return `<div class="im-com">${novas.map(p=>`<div class="im-com-item" data-inicio-post="${p.id}" data-aud="${escapeAttr(p.audience)}" role="button" tabindex="0" title="Abrir na Comunidade">${postHtml(p,true,true)}<div class="im-com-abrir">Toque para abrir na Comunidade ›</div></div>`).join('')}</div>`;
 }
 /* 22/11/2026: o layout novo desta tela vale só no celular; no computador fica a versão anterior. */
+/* ===== Faturômetro (10/12/2026) =====
+   No Início do mentorado, ao lado de Conquistas e Dias faltantes: quanto os mentorados já faturaram vendendo
+   protocolos, somando as conquistas do tipo protocolo desde o início do Ranking (função protocolos_faturados).
+   Em teste junto com o novo registro de conquistas: aparece só na conta de teste (conqDetAtivo). */
+let FAT_DADOS = null, FAT_CARREGANDO = false;
+function fatFmt(n){ return 'R$ ' + Math.round(n).toLocaleString('pt-BR'); }
+function fatHtml(){
+  if(typeof conqDetAtivo!=='function' || !conqDetAtivo()) return '';
+  setTimeout(fatAnimar, 0);
+  const qtd = FAT_DADOS ? FAT_DADOS.qtd : 0;
+  return `<div class="hero-mini-stat fat-stat" title="${qtd} protocolos vendidos pelos mentorados desde o início do Ranking"><div class="hero-mini-value fat-valor">${FAT_DADOS ? fatFmt(0) : 'R$ …'}</div><div class="hero-mini-label">Faturômetro</div></div>`;
+}
+async function fatAnimar(){
+  const els = Array.from(document.querySelectorAll('.fat-valor')); if(!els.length) return;
+  if(!FAT_DADOS){
+    if(FAT_CARREGANDO) return; FAT_CARREGANDO = true;
+    try{ const { data, error } = await sb.rpc('protocolos_faturados'); if(error) throw error; FAT_DADOS = data || { total:0, qtd:0 }; }
+    catch(e){ console.error('faturometro', e); FAT_CARREGANDO = false; return; }
+    FAT_CARREGANDO = false;
+    document.querySelectorAll('.fat-stat').forEach(el=>el.title = `${FAT_DADOS.qtd} protocolos vendidos pelos mentorados desde o início do Ranking`);
+  }
+  const alvo = Number(FAT_DADOS.total||0), t0 = performance.now(), dur = 1600;
+  const passo = (t)=>{ const k = Math.min(1, (t-t0)/dur), v = alvo * (1 - Math.pow(1-k, 3));
+    document.querySelectorAll('.fat-valor').forEach(el=>{ el.textContent = fatFmt(v); });
+    if(k<1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
 function renderInicio(){ return ehCel() ? renderInicio_cel() : renderInicio_web(); }
 function renderInicio_cel(){
   const s = getStudent(currentStudentId);
@@ -10154,6 +10182,7 @@ function renderInicio_cel(){
       <div class="hero-mini-stats">
         <div class="hero-mini-stat"><div class="hero-mini-value">${heroPts.conquistas||0}</div><div class="hero-mini-label">Conquistas</div></div>
         <div class="hero-mini-stat"><div class="hero-mini-value">${Math.max(0,heroDias)}</div><div class="hero-mini-label">${heroDias<0? 'Dias em atraso' : 'Dias faltantes'}</div></div>
+        ${fatHtml()}
       </div>
     </div>
     <div class="stat-row">
@@ -10221,6 +10250,7 @@ function renderInicio_web(){
       <div class="hero-mini-stats">
         <div class="hero-mini-stat"><div class="hero-mini-value">${heroPts.conquistas||0}</div><div class="hero-mini-label">Conquistas</div></div>
         <div class="hero-mini-stat"><div class="hero-mini-value">${Math.max(0,heroDias)}</div><div class="hero-mini-label">${heroDias<0? 'Dias em atraso' : 'Dias faltantes'}</div></div>
+        ${fatHtml()}
       </div>
       ${initialsAvatar(s.initials,s.color,56,s.avatarUrl)}
     </div>
