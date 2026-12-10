@@ -11,3 +11,13 @@ returns jsonb language sql stable security definer set search_path to 'public' a
      and (not coalesce(p.conta_teste,false) or exists(select 1 from profiles me where me.id = auth.uid() and me.conta_teste))
 $$;
 grant execute on function public.protocolos_faturados() to authenticated;
+-- Atualização (10/12, 13h41): base de R$ 322.000 desde setembro + conquistas de protocolo publicadas depois de 10/12 13h41.
+create or replace function public.protocolos_faturados()
+returns jsonb language sql stable security definer set search_path to 'public' as $$
+  select jsonb_build_object('total', 322000 + coalesce(sum(cp.conquista_valor),0), 'base', 322000, 'novos', count(*), 'desde', '2026-09-01')
+    from community_posts cp join profiles p on p.id = cp.author_id
+   where cp.type = 'conquista' and cp.conquista_tipo = 'protocolo' and cp.conquista_valor > 0
+     and coalesce(cp.audience,'mentorado') = 'mentorado'
+     and cp.created_at > '2026-12-10 13:41:00-03'::timestamptz
+     and (not coalesce(p.conta_teste,false) or exists(select 1 from profiles me where me.id = auth.uid() and me.conta_teste))
+$$;

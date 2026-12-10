@@ -10132,15 +10132,14 @@ function inicioComunidadeHtml(){
 /* 22/11/2026: o layout novo desta tela vale só no celular; no computador fica a versão anterior. */
 /* ===== Faturômetro (10/12/2026) =====
    No Início do mentorado, ao lado de Conquistas e Dias faltantes: quanto os mentorados já faturaram vendendo
-   protocolos, somando as conquistas do tipo protocolo desde o início do Ranking (função protocolos_faturados).
+   protocolos desde setembro: parte de R$ 322 mil (informado em 10/12) e soma cada conquista de protocolo publicada depois.
    Em teste junto com o novo registro de conquistas: aparece só na conta de teste (conqDetAtivo). */
 let FAT_DADOS = null, FAT_CARREGANDO = false;
 function fatFmt(n){ return 'R$ ' + Math.round(n).toLocaleString('pt-BR'); }
 function fatHtml(){
   if(typeof conqDetAtivo!=='function' || !conqDetAtivo()) return '';
   setTimeout(fatAnimar, 0);
-  const qtd = FAT_DADOS ? FAT_DADOS.qtd : 0;
-  return `<div class="hero-mini-stat fat-stat" title="${qtd} protocolos vendidos pelos mentorados desde o início do Ranking"><div class="hero-mini-value fat-valor">${FAT_DADOS ? fatFmt(0) : 'R$ …'}</div><div class="hero-mini-label">Faturômetro</div></div>`;
+  return `<div class="hero-mini-stat fat-stat" title="Faturado pelos mentorados com a venda de protocolos desde setembro"><div class="hero-mini-value fat-valor">${FAT_DADOS ? fatFmt(0) : 'R$ …'}</div><div class="hero-mini-label">Faturômetro</div></div>`;
 }
 async function fatAnimar(){
   const els = Array.from(document.querySelectorAll('.fat-valor')); if(!els.length) return;
@@ -10149,7 +10148,6 @@ async function fatAnimar(){
     try{ const { data, error } = await sb.rpc('protocolos_faturados'); if(error) throw error; FAT_DADOS = data || { total:0, qtd:0 }; }
     catch(e){ console.error('faturometro', e); FAT_CARREGANDO = false; return; }
     FAT_CARREGANDO = false;
-    document.querySelectorAll('.fat-stat').forEach(el=>el.title = `${FAT_DADOS.qtd} protocolos vendidos pelos mentorados desde o início do Ranking`);
   }
   const alvo = Number(FAT_DADOS.total||0), t0 = performance.now(), dur = 1600;
   const passo = (t)=>{ const k = Math.min(1, (t-t0)/dur), v = alvo * (1 - Math.pow(1-k, 3));
