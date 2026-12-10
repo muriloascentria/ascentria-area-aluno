@@ -4240,6 +4240,7 @@
   .mc-op-sub{font-size:12.5px;color:var(--text-dim);margin:0 0 10px;}
   @media (max-width:700px){ .mc-ativo{grid-template-columns:minmax(0,1fr);gap:6px;} }
   .fs-painel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:14px 0 18px;display:flex;flex-direction:column;gap:12px;}
+  .fd-arquivo{margin-top:18px;} .fd-arquivo .fdq-lista{margin-top:12px;}
   .fs-cab{display:flex;flex-direction:column;gap:8px;}
   .fs-cab.fs-cab-rec{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;user-select:none;}
   .fs-cab-rec .vg-sec-toggle{margin-left:auto;flex-shrink:0;}
@@ -27370,32 +27371,14 @@ function renderFormDocs(){
   const nNovas = todas.filter(r=>!r.lida).length;
   const tile = (k, rot, n)=>`<button type="button" class="kpi-tile pe-tile ${FD_UI.filtro===k?'on':''}" data-fd-f="${k}"><div class="label">${rot}</div><div class="value">${n}</div></button>`;
   const sec = (t, v)=>`<div class="fdq-sec"><h4>${t}</h4><p class="${v?'':'fdq-vazio'}">${v ? escapeHtml(v) : 'Não respondeu'}</p></div>`;
-  el.innerHTML = `
-    <div class="seg fd-abas">${abaBtn('eplat','Solicitações por meio de formulários do ePlat')}${abaBtn('esis','Solicitações por meio do eSIS')}${abaBtn('escalas','Escalas de avaliação')}</div>
-    ${aba==='esis' ? `<p class="section-sub" style="margin-top:0">Pedidos de protocolos assistenciais e POPs que os profissionais fizeram de dentro do eSIS, pelo botão “Solicitar à equipe” das áreas Protocolos Assistenciais de Enfermagem e POPs. Nome, e-mail, COREN e consultório vêm do perfil do eSIS.</p>` : `
-    <div class="ee-link-box">
-      <div class="ee-link-rotulo">Link do formulário para enviar aos alunos (abre sem login)</div>
-      <div class="ee-link-linha">
-        <a class="ee-link-url" href="${escapeAttr(urlAba)}" target="_blank" rel="noopener" title="${escapeAttr(urlAba)}">${icon('externallink','tiny')}<span>${escapeHtml(urlAba)}</span></a>
-        <button type="button" class="btn-accent" id="fd-copiar">${icon('copy','tiny')} <span>Copiar link</span></button>
-      </div>
-    </div>
-    ${aba==='escalas' ? `<p class="section-sub" style="margin-top:0">Respostas dos alunos sobre as escalas de avaliação que usam na prática clínica e as que gostariam de usar. O aluno pode editar a resposta pelo mesmo aparelho ou pelo link de edição.</p>` : `<p class="section-sub" style="margin-top:0">Respostas dos alunos sobre os protocolos assistenciais de enfermagem, os POPs e as políticas internas que cada um precisa para o próprio serviço. O aluno pode editar a resposta pelo mesmo aparelho em que respondeu ou pelo link de edição (botão em cada resposta). Quando ele edita, a resposta volta para Não lidas. Só a equipe interna vê esta área.</p>`}`}
-    <div class="pe-tiles">${tile('todas','Respostas', todas.length)}${tile('novas','Não lidas', nNovas)}${tile('lidas','Lidas', todas.length-nNovas)}</div>
-    <div class="fdq-filtros">
-      <input type="search" class="reu-busca" id="fd-busca" placeholder="Buscar por nome ou palavra (ex.: curativo)" value="${escapeHtml(FD_UI.busca)}">
-      <button type="button" class="btn-outline" id="fd-csv" ${todas.length?'':'disabled'}>${icon('download','tiny')} Baixar planilha</button>
-    </div>
-    ${FD_UI.erro ? '<div class="empty-state">Não foi possível carregar as respostas. Recarregue a página.</div>' : ''}
-    <div class="fdq-lista">
-      ${vis.map(r=>{ const s = fdAluno(r.nome); return `
+  const fdCard = r=>{ const s = fdAluno(r.nome); return `
         <div class="fdq-item ${r.lida?'':'nova'}">
           <div class="fdq-hd">
             <strong>${escapeHtml(r.nome)}</strong>${s ? msgProdutoPill(s) : ''}
             <small>${tzDataHora(r.created_at,true)}${r.updated_at ? ' · editada em '+tzDataHora(r.updated_at,true) : ''}</small>
             <span class="fdq-acoes">
               ${r.edit_token && fdOrigem(r)!=='esis' ? `<button type="button" class="btn-mini" data-fd-link="${r.id}" title="Copia o link para o aluno editar esta resposta">${icon('copy','tiny')} <span>Copiar link de edição</span></button>` : ''}
-              <button type="button" class="btn-mini" data-fd-lida="${r.id}">${icon(r.lida?'x':'check','tiny')} ${r.lida?'Marcar como não lida':'Marcar como lida'}</button>
+              <button type="button" class="btn-mini" data-fd-lida="${r.id}">${icon(r.lida?'x':'check','tiny')} ${r.lida?'Desarquivar (não lida)':'Marcar como lida e arquivar'}</button>
               <button type="button" class="btn-mini" data-fd-del="${r.id}" title="Apagar resposta" aria-label="Apagar resposta">${icon('trash','tiny')}</button>
             </span>
           </div>
@@ -27410,9 +27393,38 @@ function renderFormDocs(){
           ${sec('Protocolos assistenciais de enfermagem', r.protocolos)}
           ${sec('POPs', r.pops)}
           ${sec('Políticas internas de funcionamento', r.politicas)}`}
-        </div>`; }).join('') || `<div class="empty-state">${todas.length ? 'Nenhuma resposta com esse filtro.' : (aba==='esis' ? 'Nenhuma solicitação feita pelo eSIS ainda.' : aba==='escalas' ? 'Nenhuma resposta ainda. Copie o link acima e envie para os alunos.' : 'Nenhuma resposta ainda. Copie o link acima e envie para os alunos.')}</div>`}
+        </div>`; };
+  /* 10/12/2026: marcar como lida arquiva a resposta (seção ARQUIVO, recolhível, no fim da lista). */
+  const ativas = vis.filter(r=>!r.lida), arquivadas = vis.filter(r=>r.lida);
+  const arqAberto = !!FD_UI.arqAberto || FD_UI.filtro==='lidas';
+  el.innerHTML = `
+    <div class="seg fd-abas">${abaBtn('eplat','Solicitações por meio de formulários do ePlat')}${abaBtn('esis','Solicitações por meio do eSIS')}${abaBtn('escalas','Escalas de avaliação')}</div>
+    ${aba==='esis' ? `<p class="section-sub" style="margin-top:0">Pedidos de protocolos assistenciais e POPs que os profissionais fizeram de dentro do eSIS, pelo botão “Solicitar à equipe” das áreas Protocolos Assistenciais de Enfermagem e POPs. Nome, e-mail, COREN e consultório vêm do perfil do eSIS.</p>` : `
+    <div class="ee-link-box">
+      <div class="ee-link-rotulo">Link do formulário para enviar aos alunos (abre sem login)</div>
+      <div class="ee-link-linha">
+        <a class="ee-link-url" href="${escapeAttr(urlAba)}" target="_blank" rel="noopener" title="${escapeAttr(urlAba)}">${icon('externallink','tiny')}<span>${escapeHtml(urlAba)}</span></a>
+        <button type="button" class="btn-accent" id="fd-copiar">${icon('copy','tiny')} <span>Copiar link</span></button>
+      </div>
+    </div>
+    ${aba==='escalas' ? `<p class="section-sub" style="margin-top:0">Respostas dos alunos sobre as escalas de avaliação que usam na prática clínica e as que gostariam de usar. O aluno pode editar a resposta pelo mesmo aparelho ou pelo link de edição.</p>` : `<p class="section-sub" style="margin-top:0">Respostas dos alunos sobre os protocolos assistenciais de enfermagem, os POPs e as políticas internas que cada um precisa para o próprio serviço. O aluno pode editar a resposta pelo mesmo aparelho em que respondeu ou pelo link de edição (botão em cada resposta). Quando ele edita, a resposta volta para Não lidas. Só a equipe interna vê esta área.</p>`}`}
+    <div class="pe-tiles">${tile('todas','Respostas', todas.length)}${tile('novas','Não lidas', nNovas)}${tile('lidas','Arquivadas', todas.length-nNovas)}</div>
+    <div class="fdq-filtros">
+      <input type="search" class="reu-busca" id="fd-busca" placeholder="Buscar por nome ou palavra (ex.: curativo)" value="${escapeHtml(FD_UI.busca)}">
+      <button type="button" class="btn-outline" id="fd-csv" ${todas.length?'':'disabled'}>${icon('download','tiny')} Baixar planilha</button>
+    </div>
+    ${FD_UI.erro ? '<div class="empty-state">Não foi possível carregar as respostas. Recarregue a página.</div>' : ''}
+    <div class="fdq-lista">
+      ${ativas.map(fdCard).join('') || (arquivadas.length ? `<div class="empty-state">Nenhuma resposta nova. As lidas estão no arquivo abaixo.</div>` : `<div class="empty-state">${todas.length ? 'Nenhuma resposta com esse filtro.' : (aba==='esis' ? 'Nenhuma solicitação feita pelo eSIS ainda.' : aba==='escalas' ? 'Nenhuma resposta ainda. Copie o link acima e envie para os alunos.' : 'Nenhuma resposta ainda. Copie o link acima e envie para os alunos.')}</div>`)}
+    </div>
+    ${arquivadas.length ? `<div class="fs-painel fd-arquivo">
+      <div class="fs-cab fs-cab-rec" id="fd-arq-cab"><div class="fs-tit">${icon('file','tiny')} ARQUIVO <span class="fs-conta">${arquivadas.length} resposta${arquivadas.length>1?'s':''} lida${arquivadas.length>1?'s':''}</span></div>
+        <button type="button" class="vg-sec-toggle ${arqAberto?'':'fechado'}">${icon('down')} ${arqAberto?'Recolher':'Expandir'}</button></div>
+      ${arqAberto ? `<div class="fdq-lista">${arquivadas.map(fdCard).join('')}</div>` : ''}
+    </div>` : ''}
     </div>`;
   if(el.querySelector('#fd-copiar')) eeBindCopiar(el.querySelector('#fd-copiar'), urlAba);
+  const arqCab = el.querySelector('#fd-arq-cab'); if(arqCab) arqCab.addEventListener('click', ()=>{ const ab = !!FD_UI.arqAberto || FD_UI.filtro==='lidas'; FD_UI.arqAberto = !ab; if(ab && FD_UI.filtro==='lidas') FD_UI.filtro = 'todas'; renderFormDocs(); });
   el.querySelectorAll('[data-fd-aba]').forEach(b=>b.addEventListener('click', ()=>{ if(FD_UI.aba===b.dataset.fdAba) return; FD_UI.aba = b.dataset.fdAba; FD_UI.filtro = 'todas'; renderFormDocs(); }));
   el.querySelectorAll('[data-fd-f]').forEach(b=>b.addEventListener('click', ()=>{ FD_UI.filtro = (FD_UI.filtro===b.dataset.fdF && b.dataset.fdF!=='todas') ? 'todas' : b.dataset.fdF; renderFormDocs(); }));
   const busca = el.querySelector('#fd-busca');
