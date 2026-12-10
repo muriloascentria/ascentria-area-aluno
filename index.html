@@ -501,6 +501,7 @@
   .hero-mini-stats{display:flex;gap:10px;}
   .hero-mini-stat{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 16px;text-align:center;min-width:84px;}
   .hero-mini-value{font-size:20px;font-weight:800;color:var(--accent);}
+  .fat-stat .fat-desde{opacity:.75;}
   .fat-stat .hero-mini-value{font-variant-numeric:tabular-nums;white-space:nowrap;}
   .hero-mini-label{font-size:11px;color:var(--text-dim);margin-top:2px;white-space:nowrap;}
   .essencia-banner{display:block;margin-top:20px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);line-height:0;transition:opacity .15s, transform .15s;}
@@ -10139,7 +10140,7 @@ function fatFmt(n){ return 'R$ ' + Math.round(n).toLocaleString('pt-BR'); }
 function fatHtml(){
   if(typeof conqDetAtivo!=='function' || !conqDetAtivo()) return '';
   setTimeout(fatAnimar, 0);
-  return `<div class="hero-mini-stat fat-stat" title="Faturado pelos mentorados com a venda de protocolos desde setembro"><div class="hero-mini-value fat-valor">${FAT_DADOS ? fatFmt(0) : 'R$ …'}</div><div class="hero-mini-label">Faturômetro</div></div>`;
+  return `<div class="hero-mini-stat fat-stat" title="Faturado pelos mentorados com a venda de protocolos desde setembro"><div class="hero-mini-value fat-valor">${FAT_DADOS ? fatFmt(0) : 'R$ …'}</div><div class="hero-mini-label">Faturômetro <span class="fat-desde">desde 09/26</span></div></div>`;
 }
 async function fatAnimar(){
   const els = Array.from(document.querySelectorAll('.fat-valor')); if(!els.length) return;
