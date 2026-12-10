@@ -8388,16 +8388,34 @@ function syncPanelOverride(sid, topicId, filled){
 function conqDetAtivo(){ const pe = getPerson(actingAuthorId()); return !!(pe && pe.contaTeste); }
 /* 10/12/2026: a janela abre já ao tocar na tag Conquista; os dados ficam guardados até publicar. */
 let CONQ_PENDENTE = null;
-async function conqAoEscolher(tipo){
+/* A janela é o próprio formulário da conquista: ao Confirmar, já publica na Comunidade (ou nos comentários da aula).
+   ctx: { ta (campo de texto do composer, para aproveitar o que já foi escrito), courseId, audience, depois(post) }.
+   Devolve true quando a tag deve ser selecionada normalmente (outras tags) e false quando já publicou ou cancelou. */
+async function conqAoEscolher(tipo, ctx){
   if(tipo!=='conquista'){ CONQ_PENDENTE = null; return true; }
   if(!conqDetAtivo()) return true;
-  const det = await conqPerguntar(); if(!det) return false;
-  CONQ_PENDENTE = det; return true;
+  const c = ctx || {};
+  const det = await conqPerguntar(c.ta ? c.ta.value : ''); if(!det) return false;
+  const texto = (det.texto||'').trim() || conqResumoTexto(det);
+  delete det.texto;
+  CONQ_PENDENTE = det;
+  try{
+    const post = await createCommunityPost(actingAuthorId(), 'conquista', texto, c.courseId||null, c.audience, c.ta ? extractMentions(c.ta) : undefined);
+    COMMUNITY_POSTS.unshift(post);
+    if(c.ta) c.ta.value = '';
+    refreshPendencias();
+    if(c.depois) c.depois(post);
+  }catch(e){ console.error('conquista', e); CONQ_PENDENTE = null; if(!e.cancelado) showAppAlert('Não foi possível publicar a conquista agora. Tente de novo.'); }
+  return false;
+}
+function conqResumoTexto(d){
+  if(d.conquista_tipo==='protocolo') return `Vendi um protocolo de ${d.protocolo_consultas} consulta${d.protocolo_consultas>1?'s':''} por ${formatBRL(d.conquista_valor)}.`;
+  return d.conquista_valor>0 ? `Nova conquista: ${formatBRL(d.conquista_valor)}.` : 'Nova conquista!';
 }
 function conqNum(v){ const t = String(v||'').replace(/[^\d,.-]/g,''); if(!t) return null; const n = Number(t.includes(',') ? t.replace(/\./g,'').replace(',','.') : t); return isFinite(n) ? n : null; }
-function conqPerguntar(){
+function conqPerguntar(textoInicial){
   return new Promise(resolve=>{
-    const st = { tipo:null, consultas:'', valor:'', descricao:'', nursing:null, erro:'' };
+    const st = { tipo:null, consultas:'', valor:'', descricao:'', nursing:null, texto:textoInicial||'', erro:'' };
     const wrap = document.createElement('div'); wrap.className = 'app-confirm-backdrop';
     document.body.appendChild(wrap);
     const fim = r=>{ wrap.remove(); resolve(r); };
@@ -8417,15 +8435,17 @@ function conqPerguntar(){
           </div>
           <label>Para que era o protocolo?<textarea class="ps-input" id="cq-descricao" rows="3" maxlength="1000" placeholder="Ex.: tratamento da insônia com aromaterapia e auriculoterapia">${escapeHtml(st.descricao)}</textarea></label>
           <label>Seguiu a estratégia do Nursing Plan?<div class="cq-sn"><button type="button" data-cq-np="1" class="${st.nursing===true?'on':''}">Sim</button><button type="button" data-cq-np="0" class="${st.nursing===false?'on':''}">Não</button></div></label>
+          <label>Fale um pouco mais sobre isso <small>opcional</small><textarea class="ps-input" id="cq-texto" rows="4" maxlength="4000" placeholder="Como foi a venda, o que a cliente buscava, o que você sentiu...">${escapeHtml(st.texto)}</textarea></label>
         </div>
         <p class="cq-erro" role="alert">${escapeHtml(st.erro)}</p>
-        <div class="app-confirm-actions"><button type="button" class="btn-outline" id="cq-voltar">Voltar</button><button type="button" class="btn-accent" id="cq-ok">${icon('check','tiny')} Confirmar</button></div>`;
-      else corpo = `<h4>Sobre a sua conquista</h4><p>Se ela gerou algum valor, conte para a gente. Se não, é só publicar.</p>
-        <div class="cq-campos"><label>Valor gerado (R$) <small>opcional</small><input class="ps-input" id="cq-valor" inputmode="decimal" value="${escapeAttr(st.valor)}" placeholder="Ex.: 500,00"></label></div>
+        <div class="app-confirm-actions"><button type="button" class="btn-outline" id="cq-voltar">Voltar</button><button type="button" class="btn-accent" id="cq-ok">${icon('check','tiny')} Confirmar e publicar</button></div>`;
+      else corpo = `<h4>Sobre a sua conquista</h4><p>Conte para a turma. Se ela gerou algum valor, informe também.</p>
+        <div class="cq-campos"><label>Valor gerado (R$) <small>opcional</small><input class="ps-input" id="cq-valor" inputmode="decimal" value="${escapeAttr(st.valor)}" placeholder="Ex.: 500,00"></label>
+          <label>Descreva a sua conquista<textarea class="ps-input" id="cq-texto" rows="4" maxlength="4000" placeholder="Conte para a turma o que você conquistou...">${escapeHtml(st.texto)}</textarea></label></div>
         <p class="cq-erro" role="alert">${escapeHtml(st.erro)}</p>
-        <div class="app-confirm-actions"><button type="button" class="btn-outline" id="cq-voltar">Voltar</button><button type="button" class="btn-accent" id="cq-ok">${icon('check','tiny')} Confirmar</button></div>`;
+        <div class="app-confirm-actions"><button type="button" class="btn-outline" id="cq-voltar">Voltar</button><button type="button" class="btn-accent" id="cq-ok">${icon('check','tiny')} Confirmar e publicar</button></div>`;
       wrap.innerHTML = `<div class="app-confirm-card cq-card">${corpo}</div>`;
-      const ler = ()=>{ ['consultas','valor','descricao'].forEach(k=>{ const e = wrap.querySelector('#cq-'+k); if(e) st[k] = e.value; }); };
+      const ler = ()=>{ ['consultas','valor','descricao','texto'].forEach(k=>{ const e = wrap.querySelector('#cq-'+k); if(e) st[k] = e.value; }); };
       wrap.querySelectorAll('[data-cq-tipo]').forEach(b=>b.addEventListener('click', ()=>{ st.tipo = b.dataset.cqTipo; st.erro = ''; desenhar(); }));
       wrap.querySelectorAll('[data-cq-np]').forEach(b=>b.addEventListener('click', ()=>{ ler(); st.nursing = b.dataset.cqNp==='1'; desenhar(); }));
       const c = wrap.querySelector('#cq-cancelar'); if(c) c.addEventListener('click', ()=>fim(null));
@@ -8439,10 +8459,11 @@ function conqPerguntar(){
           if(!(valor>0)){ st.erro = 'Informe o preço que você vendeu o protocolo.'; return desenhar(); }
           if(!st.descricao.trim()){ st.erro = 'Conte para que era o protocolo.'; return desenhar(); }
           if(st.nursing===null){ st.erro = 'Responda se seguiu a estratégia do Nursing Plan.'; return desenhar(); }
-          return fim({ conquista_tipo:'protocolo', conquista_valor:valor, protocolo_consultas:n, protocolo_descricao:st.descricao.trim().slice(0,1000), protocolo_nursing_plan:st.nursing });
+          return fim({ conquista_tipo:'protocolo', conquista_valor:valor, protocolo_consultas:n, protocolo_descricao:st.descricao.trim().slice(0,1000), protocolo_nursing_plan:st.nursing, texto:st.texto });
         }
         if(st.valor.trim() && !(valor>=0)){ st.erro = 'Confira o valor.'; return desenhar(); }
-        fim({ conquista_tipo:'outra', conquista_valor: valor });
+        if(!st.texto.trim()){ st.erro = 'Descreva a sua conquista.'; return desenhar(); }
+        fim({ conquista_tipo:'outra', conquista_valor: valor, texto:st.texto });
       });
     };
     desenhar();
@@ -8456,7 +8477,7 @@ function conqDetalheHtml(p){
 async function createCommunityPost(authorId, type, text, courseId, audience, mencoes){
   const m = mencoes || {mentions:[], mentionAll:false};
   let det = {};
-  if(type==='conquista' && conqDetAtivo()){ det = CONQ_PENDENTE || await conqPerguntar(); if(!det) throw Object.assign(new Error('cancelado'), { cancelado:true }); }
+  if(type==='conquista' && conqDetAtivo()){ det = CONQ_PENDENTE || await conqPerguntar(text); if(!det) throw Object.assign(new Error('cancelado'), { cancelado:true }); det = Object.assign({}, det); delete det.texto; }
   const { data, error } = await sb.from('community_posts').insert(Object.assign({author_id:authorId, type, text, course_id:courseId||null, audience:audience||'mentorado', mentions:m.mentions||[], mention_all:!!m.mentionAll}, det)).select().single();
   if(error) throw error;
   if(type==='conquista') CONQ_PENDENTE = null;
@@ -11008,7 +11029,7 @@ function bindCourseComments(c){
   markVisiblePostsSeen(COMMUNITY_POSTS.filter(p=>p.courseId===c.id && p.audience===getViewingTier()));
   modalEl.querySelectorAll('#cm-type-select [data-cm-type]').forEach(btn=>{
     btn.addEventListener('click', async ()=>{
-      if(!(await conqAoEscolher(btn.dataset.cmType))) return;
+      if(!(await conqAoEscolher(btn.dataset.cmType, { ta: modalEl.querySelector('#cm-new-post'), courseId: c.id, audience: getViewingTier(), depois: ()=>openCourseModal(c.id) }))) return;
       selectedCoursePostType = btn.dataset.cmType;
       /* celular: igual à Comunidade, sem redesenhar (o texto digitado não se perde) */
       if(ehCel()){ CM_TAG_ABERTA = true; modalEl.querySelectorAll('#cm-type-select [data-cm-type]').forEach(b=>b.classList.toggle('active', b===btn)); const cx = modalEl.querySelector('.course-comments .comp2'); if(cx) cx.classList.add('tag-aberta'); return; }
@@ -12152,7 +12173,7 @@ function renderComunidade_cel(){
     if(btn.disabled) return;
     /* Sem redesenhar a tela (o texto digitado não se perde): a tag tocada abre o nome e o Publicar vira só o ícone. */
     btn.addEventListener('click', async ()=>{
-      if(!(await conqAoEscolher(btn.dataset.type))) return;
+      if(!(await conqAoEscolher(btn.dataset.type, { ta: root.querySelector('#new-post'), audience: currentCommunityAudience, depois: ()=>{ COMP_TAG_ABERTA = false; renderComunidade(); } }))) return;
       selectedPostType = btn.dataset.type; COMP_TAG_ABERTA = true;
       root.querySelectorAll('#type-select [data-type]').forEach(b=>b.classList.toggle('active', b===btn));
       const c = root.querySelector('.comp2'); if(c) c.classList.add('tag-aberta');
@@ -12347,7 +12368,7 @@ function renderComunidade_web(){
   bindOpenCourseTags(root);
   root.querySelectorAll('#type-select [data-type]').forEach(btn=>{
     if(btn.disabled) return;
-    btn.addEventListener('click', async ()=>{ if(!(await conqAoEscolher(btn.dataset.type))) return; selectedPostType = btn.dataset.type; renderComunidade(); });
+    btn.addEventListener('click', async ()=>{ if(!(await conqAoEscolher(btn.dataset.type, { ta: root.querySelector('#new-post'), audience: currentCommunityAudience, depois: ()=>renderComunidade() }))) return; selectedPostType = btn.dataset.type; renderComunidade(); });
   });
   root.querySelectorAll('#community-filters [data-filter]').forEach(btn=>{
     btn.addEventListener('click',()=>{ communityFilter = btn.dataset.filter; renderComunidade(); });
