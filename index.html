@@ -983,6 +983,7 @@
   .cq-campos{display:flex;flex-direction:column;gap:12px;margin-bottom:6px;}
   .cq-campos label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;}
   .cq-campos label small{font-weight:400;color:var(--text-dim);}
+  .cq-campos label .cq-opc{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-left:4px;}
   .cq-linha{display:flex;gap:10px;} .cq-linha > label{flex:1;min-width:0;}
   .cq-sn{display:flex;gap:8px;} .cq-sn button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font:inherit;cursor:pointer;}
   .cq-sn button.on{background:var(--accent);color:#0b0b0a;border-color:var(--accent);font-weight:700;}
@@ -8435,12 +8436,12 @@ function conqPerguntar(textoInicial){
           </div>
           <label>Para que era o protocolo?<textarea class="ps-input" id="cq-descricao" rows="3" maxlength="1000" placeholder="Ex.: tratamento da insônia com aromaterapia e auriculoterapia">${escapeHtml(st.descricao)}</textarea></label>
           <label>Seguiu a estratégia do Nursing Plan?<div class="cq-sn"><button type="button" data-cq-np="1" class="${st.nursing===true?'on':''}">Sim</button><button type="button" data-cq-np="0" class="${st.nursing===false?'on':''}">Não</button></div></label>
-          <label>Fale um pouco mais sobre isso <small>opcional</small><textarea class="ps-input" id="cq-texto" rows="4" maxlength="4000" placeholder="Como foi a venda, o que a cliente buscava, o que você sentiu...">${escapeHtml(st.texto)}</textarea></label>
+          <label>Fale um pouco mais sobre isso<textarea class="ps-input" id="cq-texto" rows="4" maxlength="4000" placeholder="Como foi a venda, o que a cliente buscava, o que você sentiu...">${escapeHtml(st.texto)}</textarea></label>
         </div>
         <p class="cq-erro" role="alert">${escapeHtml(st.erro)}</p>
         <div class="app-confirm-actions"><button type="button" class="btn-outline" id="cq-voltar">Voltar</button><button type="button" class="btn-accent" id="cq-ok">${icon('check','tiny')} Confirmar e publicar</button></div>`;
       else corpo = `<h4>Sobre a sua conquista</h4><p>Conte para a turma. Se ela gerou algum valor, informe também.</p>
-        <div class="cq-campos"><label>Valor gerado (R$) <small>opcional</small><input class="ps-input" id="cq-valor" inputmode="decimal" value="${escapeAttr(st.valor)}" placeholder="Ex.: 500,00"></label>
+        <div class="cq-campos"><label><span>Valor gerado (R$) <small class="cq-opc">(OPCIONAL)</small></span><input class="ps-input" id="cq-valor" inputmode="decimal" value="${escapeAttr(st.valor)}" placeholder="Ex.: 500,00"></label>
           <label>Descreva a sua conquista<textarea class="ps-input" id="cq-texto" rows="4" maxlength="4000" placeholder="Conte para a turma o que você conquistou...">${escapeHtml(st.texto)}</textarea></label></div>
         <p class="cq-erro" role="alert">${escapeHtml(st.erro)}</p>
         <div class="app-confirm-actions"><button type="button" class="btn-outline" id="cq-voltar">Voltar</button><button type="button" class="btn-accent" id="cq-ok">${icon('check','tiny')} Confirmar e publicar</button></div>`;
@@ -8459,6 +8460,7 @@ function conqPerguntar(textoInicial){
           if(!(valor>0)){ st.erro = 'Informe o preço que você vendeu o protocolo.'; return desenhar(); }
           if(!st.descricao.trim()){ st.erro = 'Conte para que era o protocolo.'; return desenhar(); }
           if(st.nursing===null){ st.erro = 'Responda se seguiu a estratégia do Nursing Plan.'; return desenhar(); }
+          if(!st.texto.trim()){ st.erro = 'Fale um pouco mais sobre essa venda.'; return desenhar(); }
           return fim({ conquista_tipo:'protocolo', conquista_valor:valor, protocolo_consultas:n, protocolo_descricao:st.descricao.trim().slice(0,1000), protocolo_nursing_plan:st.nursing, texto:st.texto });
         }
         if(st.valor.trim() && !(valor>=0)){ st.erro = 'Confira o valor.'; return desenhar(); }
