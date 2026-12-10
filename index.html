@@ -27464,7 +27464,7 @@ function renderFormDocs(){
   const vis = todas.filter(r=>(FD_UI.filtro==='todas' || (FD_UI.filtro==='novas' ? !r.lida : r.lida))
     && (!q || normTxt([r.nome,r.servico,r.protocolos,r.pops,r.politicas,r.email,r.coren,r.detalhes,r.escalas,r.escalas_desejadas].join(' ')).includes(q)));
   const naoLidas = o=>daAba(o).filter(r=>!r.lida).length;
-  const abaBtn = (k, rot)=>`<button type="button" class="cf-month-btn ${aba===k?'active':''}" data-fd-aba="${k}">${rot}</button>`;
+  const abaBtn = (k, rot)=>`<button type="button" class="cf-month-btn ${aba===k?'active':''}" data-fd-aba="${k}">${rot}${naoLidas(k) ? ` <span class="fd-aba-nova">${naoLidas(k)} nova${naoLidas(k)>1?'s':''}</span>` : ''}</button>`;
   const nNovas = todas.filter(r=>!r.lida).length;
   const tile = (k, rot, n)=>`<button type="button" class="kpi-tile pe-tile ${FD_UI.filtro===k?'on':''}" data-fd-f="${k}"><div class="label">${rot}</div><div class="value">${n}</div></button>`;
   const sec = (t, v)=>`<div class="fdq-sec"><h4>${t}</h4><p class="${v?'':'fdq-vazio'}">${v ? escapeHtml(v) : 'Não respondeu'}</p></div>`;
