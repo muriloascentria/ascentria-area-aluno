@@ -22874,7 +22874,7 @@ const EQUIPE_ATALHOS = [
   {view:'embarque',   desc:'Os 30 primeiros dias de cada mentorado: grupo, mensagens iniciais, onboardings e mentorias de desenvolvimento.'},
   {view:'radar',      desc:'Quem precisa de atenção hoje e por quê: acesso, avanço, mensagens, ritmo e próximas ações.'},
   {view:'indicacoes', desc:'Quem indicou quem para a Mentoria, o progresso de cada um e os níveis Embaixador e Elite.'},
-  {view:'formdocs',   desc:'Respostas dos alunos sobre os protocolos, POPs e políticas internas que cada um precisa, com o link do formulário.'},
+  {view:'formdocs',   desc:'Respostas dos alunos sobre os protocolos, POPs e políticas internas que cada um precisa e sobre as escalas de avaliação que usam, com os links dos formulários.'},
   {view:'evento',     desc:'Prêmio Essência Experience e as inscrições do evento, com os links para quem não tem acesso ao PLAT.'},
   {view:'reunioes',   desc:'Vídeo, transcrição e ata de cada reunião, com a concordância de quem participou, e as pautas da próxima.'},
   {view:'politicas',  desc:'Políticas internas da Ascentria, com os POPs de cada área, os links e a revisão dos sócios nos documentos em revisão.'},
@@ -27224,11 +27224,116 @@ function fdAbrir(){
   };
   if(/^[0-9a-f-]{36}$/i.test(tokUrl)) carregar(tokUrl); else desenhar(true);
 }
+/* ================= FORMULÁRIO DE ESCALAS DE AVALIAÇÃO (10/12/2026) =================
+   Link público (?escalas), sem login, no mesmo visual do Formulário de Documentos. Pergunta quais escalas de
+   avaliação o aluno usa na prática clínica. As respostas caem em "Formulário de Documentos", aba "Escalas de avaliação". */
+const FE_EXEMPLOS = ['Escala Visual Analógica (EVA) ou Escala Numérica de Dor','Escala de Braden (risco de lesão por pressão)','Escala de Morse (risco de queda)','Escala de Coma de Glasgow','GAD-7 ou Escala de Ansiedade de Hamilton','PHQ-9 ou Inventário de Depressão de Beck','Índice de Gravidade de Insônia (ISI) ou PSQI (qualidade do sono)','Escala de Fadiga de Chalder ou FSS','Índice de Barthel ou Escala de Katz (funcionalidade)','Mini Avaliação Nutricional (MNA)','Escala PUSH (cicatrização de feridas)','Mini Exame do Estado Mental (MEEM)'];
+function feLinkPublico(){ return location.origin + location.pathname + '?escalas'; }
+function feEditLink(t){ return location.origin + location.pathname + '?escalas=' + t; }
+function feTokensSalvos(){ try{ return JSON.parse(localStorage.getItem('fe_tokens')||'[]').filter(t=>/^[0-9a-f-]{36}$/i.test(t)); }catch(e){ return []; } }
+function feTokenSalvar(t){ try{ const l = feTokensSalvos().filter(x=>x!==t); l.unshift(t); localStorage.setItem('fe_tokens', JSON.stringify(l.slice(0,5))); }catch(e){} }
+function feAbrir(){
+  if(document.querySelector('.fd-page')) return;
+  const tokUrl = (new URLSearchParams(location.search).get('escalas')||'').trim();
+  const st = { nome:'', servico:'', escalas:'', desejadas:'', erro:'', campoErro:'', enviando:false, fim:false,
+    token:null, carregando:false, salvo:feTokensSalvos()[0]||null, editada:false, linkErro:'' };
+  const page = document.createElement('div');
+  page.className = 'fd-page'; page.setAttribute('role','main'); page.setAttribute('aria-label','Formulário de escalas de avaliação');
+  document.body.appendChild(page);
+  document.body.style.overflow = 'hidden';
+  const mic = wfDitadoDisponivel();
+  const carregar = async (t)=>{
+    st.carregando = true; st.linkErro = ''; desenhar(true);
+    const { data, error } = await sb.rpc('fe_obter', { p_token:t });
+    st.carregando = false;
+    const r = Array.isArray(data) ? data[0] : data;
+    if(error || !r){ if(error) console.error('fe_obter', error); st.linkErro = 'Não encontramos respostas para este link de edição. Confira o link ou envie as respostas de novo.'; st.token = null; desenhar(true); return; }
+    st.token = t; st.nome = r.nome||''; st.servico = r.servico||''; st.escalas = r.escalas||''; st.desejadas = r.escalas_desejadas||''; st.fim = false; st.erro = '';
+    feTokenSalvar(t); st.salvo = t; desenhar(true);
+  };
+  const linkBox = t=>`<div class="fd-link">
+      <p>Guarde este link para editar as suas respostas depois, de qualquer aparelho:</p>
+      <div class="fd-link-linha"><input class="fd-in" readonly value="${escapeHtml(feEditLink(t))}" aria-label="Link de edição"><button type="button" class="fd-btn fd-btn-sec" id="fd-copiar-link">Copiar link</button></div>
+    </div>`;
+  const campo = (k, ph, max)=>`<div class="fd-campo">
+          <textarea class="fd-in ${st.campoErro==='fe-'+k?'erro':''}" id="fe-${k}" maxlength="${max||5000}" placeholder="${escapeHtml(ph)}">${escapeHtml(st[k])}</textarea>
+          ${mic ? `<button type="button" class="fd-mic" data-fe-mic="${k}" title="Falar" aria-label="Falar em vez de digitar">${icon('mic')}</button>` : ''}
+        </div>`;
+  const desenhar = (topo)=>{
+    let corpo;
+    if(st.carregando) corpo = `<div class="fd-card fd-fim"><p>Carregando as suas respostas…</p></div>`;
+    else if(st.fim) corpo = `<div class="fd-card fd-fim">
+          <h2>${st.editada ? 'Respostas atualizadas!' : 'Respostas enviadas!'}</h2>
+          <p>Obrigado, ${escapeHtml(st.nome.trim().split(/\s+/)[0]||'')}. A equipe já recebeu as suas respostas sobre as escalas de avaliação que você usa.</p>
+          <div class="fd-acoes" style="justify-content:center;margin-top:16px"><button type="button" class="fd-btn" id="fd-editar">Ver e editar minhas respostas</button></div>
+          ${linkBox(st.token)}
+        </div>`;
+    else corpo = `
+      ${st.token ? '' : `<div class="fd-hero">
+        <div class="fd-k">Escalas de avaliação</div>
+        <h1>Quais escalas de avaliação você usa na sua prática clínica?</h1>
+        <p>Queremos conhecer as escalas que você já usa nos seus atendimentos e as que gostaria de passar a usar. Leia a explicação e os exemplos e escreva com as suas palavras. Pode listar quantas quiser.</p>
+      </div>`}
+      ${st.linkErro ? `<div class="fd-aviso">${escapeHtml(st.linkErro)}</div>` : ''}
+      ${st.token ? `<div class="fd-aviso fd-aviso-edit"><b>Você está editando as respostas que já enviou.</b> Altere o que quiser e toque em "Salvar alterações" no final.</div>`
+        : (st.salvo ? `<div class="fd-card fd-ja"><div><b>Você já respondeu este formulário?</b><br><span>Veja e edite as respostas que você enviou deste aparelho.</span></div><button type="button" class="fd-btn" id="fd-ver-salvo">Ver e editar minhas respostas</button></div>` : '')}
+      <div class="fd-card">
+        <label class="fd-label" for="fe-nome">Qual é o seu nome completo?</label>
+        <input class="fd-in ${st.campoErro==='fe-nome'?'erro':''}" id="fe-nome" type="text" maxlength="150" autocomplete="name" value="${escapeHtml(st.nome)}" placeholder="Seu nome completo">
+      </div>
+      <div class="fd-card">
+        <label class="fd-label" for="fe-servico">Em qual área ou tipo de atendimento você atua? <span class="fd-opc">(opcional)</span></label>
+        <input class="fd-in" id="fe-servico" type="text" maxlength="300" value="${escapeHtml(st.servico)}" placeholder="Ex.: feridas, saúde mental, terapias integrativas, saúde da mulher...">
+      </div>
+      <div class="fd-card">
+        <h2><span class="fd-num">1</span>Escalas que você já usa</h2>
+        <p class="fd-def">Escalas de avaliação são <b>instrumentos padronizados para medir</b> algo no paciente, como dor, risco, sintomas, funcionalidade ou qualidade de vida. Elas ajudam a decidir a conduta, acompanhar a evolução e registrar o cuidado com segurança.</p>
+        <div class="fd-ex"><b>Exemplos</b><ul>${FE_EXEMPLOS.map(e=>`<li>${escapeHtml(e)}</li>`).join('')}</ul></div>
+        <label class="fd-label" for="fe-escalas">Quais escalas de avaliação você utiliza hoje na sua prática clínica? Se puder, conte para que usa cada uma.</label>
+        ${campo('escalas','Ex.: EVA para dor em todas as consultas; Braden nos pacientes acamados; GAD-7 na primeira consulta...')}
+      </div>
+      <div class="fd-card">
+        <h2><span class="fd-num">2</span>Escalas que você gostaria de usar <span class="fd-opc">(opcional)</span></h2>
+        <p class="fd-def">Tem alguma escala que você gostaria de começar a usar, ou que gostaria de ter pronta para aplicar nos seus atendimentos?</p>
+        <label class="fd-label" for="fe-desejadas">Quais escalas você gostaria de usar ou ter prontas?</label>
+        ${campo('desejadas','Ex.: Escala de qualidade do sono, escala de fadiga...')}
+      </div>
+      <p class="fd-erro" role="alert">${escapeHtml(st.erro)}</p>
+      <div class="fd-acoes"><button type="button" class="fd-btn" id="fd-enviar" ${st.enviando?'disabled':''}>${st.enviando?(st.token?'Salvando...':'Enviando...'):(st.token?'Salvar alterações':'Enviar respostas')}</button></div>`;
+    page.innerHTML = `<div class="fd-wrap"><div class="fd-top"><img src="email-logo-metodo.png" alt="Método Essência"></div>${corpo}</div>`;
+    if(topo) page.scrollTop = 0;
+    ['nome','servico','escalas','desejadas'].forEach(k=>{ const e = page.querySelector('#fe-'+k); if(e) e.addEventListener('input', ()=>{ st[k] = e.value; e.classList.remove('erro'); }); });
+    page.querySelectorAll('[data-fe-mic]').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.feMic; const c = page.querySelector('#fe-'+k); premioDitar(b, c, t=>{ st[k] = t; }); }));
+    const env = page.querySelector('#fd-enviar'); if(env) env.addEventListener('click', enviar);
+    const ver = page.querySelector('#fd-ver-salvo'); if(ver) ver.addEventListener('click', ()=>carregar(st.salvo));
+    const ed = page.querySelector('#fd-editar'); if(ed) ed.addEventListener('click', ()=>carregar(st.token));
+    const cp = page.querySelector('#fd-copiar-link'); if(cp) cp.addEventListener('click', async ()=>{
+      const url = feEditLink(st.token);
+      try{ await navigator.clipboard.writeText(url); cp.textContent = 'Link copiado!'; setTimeout(()=>{ cp.textContent = 'Copiar link'; }, 2000); }
+      catch(e){ const i = page.querySelector('.fd-link input'); if(i){ i.focus(); i.select(); } }
+    });
+  };
+  const enviar = async ()=>{
+    premioDitarParar();
+    st.campoErro = '';
+    if(st.nome.trim().length < 2){ st.erro = 'Escreva o seu nome.'; st.campoErro = 'fe-nome'; desenhar(); const e = page.querySelector('#fe-nome'); if(e){ e.focus(); e.scrollIntoView({block:'center'}); } return; }
+    if(!st.escalas.trim() && !st.desejadas.trim()){ st.erro = 'Conte pelo menos quais escalas você usa ou gostaria de usar.'; st.campoErro = 'fe-escalas'; desenhar(); const e = page.querySelector('#fe-escalas'); if(e){ e.focus(); e.scrollIntoView({block:'center'}); } return; }
+    st.enviando = true; st.erro = ''; desenhar();
+    const args = { p_nome: st.nome.trim().slice(0,150), p_servico: st.servico.trim().slice(0,300), p_escalas: st.escalas.trim().slice(0,5000), p_desejadas: st.desejadas.trim().slice(0,5000) };
+    let error, data;
+    if(st.token){ ({ data, error } = await sb.rpc('fe_atualizar', Object.assign({ p_token:st.token }, args))); if(!error && data===false) error = { message:'não encontrado' }; st.editada = true; }
+    else { ({ data, error } = await sb.rpc('fe_enviar', args)); if(!error && data){ st.token = data; feTokenSalvar(data); st.salvo = data; } st.editada = false; }
+    st.enviando = false;
+    if(error){ console.error('form_escalas', error); st.erro = 'Não foi possível enviar agora. Confira a internet e tente de novo.'; desenhar(); return; }
+    st.fim = true; desenhar(true);
+  };
+  if(/^[0-9a-f-]{36}$/i.test(tokUrl)) carregar(tokUrl); else desenhar(true);
+}
 /* ---- Visão da equipe ---- */
 const FD_UI = { rows:null, carregando:false, erro:false, busca:'', filtro:'todas', aba:'eplat' };
 /* Duas origens (07/12/2026): 'eplat' = respostas do formulário nativo (link ?documentos) e 'esis' = pedidos de
    protocolo/POP feitos de dentro do eSIS (botão Solicitar à equipe), gravados pela função fd_enviar_esis. */
-function fdOrigem(r){ return r.origem==='esis' ? 'esis' : 'eplat'; }
+function fdOrigem(r){ return r.origem==='esis' ? 'esis' : r.origem==='escalas' ? 'escalas' : 'eplat'; }
 async function fdCarregar(){
   if(FD_UI.carregando) return; FD_UI.carregando = true;
   try{ const { data, error } = await sb.from('form_documentos').select('*').order('created_at',{ascending:false}); if(error) throw error; FD_UI.rows = data || []; FD_UI.erro = false; }
@@ -27243,8 +27348,8 @@ function fdAluno(nome){
 }
 function fdCsv(rows){
   const q = v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const cab = ['Data','Origem','Nome','E-mail','COREN','Serviço','Protocolos assistenciais','POPs','Políticas internas','Detalhes'];
-  const linhas = rows.map(r=>[tzDataHora(r.created_at,true), fdOrigem(r)==='esis'?'eSIS':'Formulário do ePlat', r.nome, r.email, r.coren, r.servico, r.protocolos, r.pops, r.politicas, r.detalhes].map(q).join(';'));
+  const cab = ['Data','Origem','Nome','E-mail','COREN','Serviço','Protocolos assistenciais','POPs','Políticas internas','Detalhes','Escalas que usa','Escalas que gostaria de usar'];
+  const linhas = rows.map(r=>[tzDataHora(r.created_at,true), fdOrigem(r)==='esis'?'eSIS':fdOrigem(r)==='escalas'?'Escalas de avaliação':'Formulário do ePlat', r.nome, r.email, r.coren, r.servico, r.protocolos, r.pops, r.politicas, r.detalhes, r.escalas, r.escalas_desejadas].map(q).join(';'));
   const blob = new Blob(['﻿'+[cab.map(q).join(';'), ...linhas].join('\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'formulario-documentos.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
@@ -27254,27 +27359,28 @@ function renderFormDocs(){
   if(FD_UI.rows===null){ if(!FD_UI.carregando) fdCarregar(); el.innerHTML = '<div class="empty-state">Carregando as respostas…</div>'; return; }
   const url = fdLinkPublico();
   const q = normTxt(FD_UI.busca).trim();
-  const aba = FD_UI.aba==='esis' ? 'esis' : 'eplat';
+  const aba = ['esis','escalas'].includes(FD_UI.aba) ? FD_UI.aba : 'eplat';
+  const urlAba = aba==='escalas' ? feLinkPublico() : url;
   const daAba = o=>FD_UI.rows.filter(r=>fdOrigem(r)===o);
   const todas = daAba(aba);
   const vis = todas.filter(r=>(FD_UI.filtro==='todas' || (FD_UI.filtro==='novas' ? !r.lida : r.lida))
-    && (!q || normTxt([r.nome,r.servico,r.protocolos,r.pops,r.politicas,r.email,r.coren,r.detalhes].join(' ')).includes(q)));
+    && (!q || normTxt([r.nome,r.servico,r.protocolos,r.pops,r.politicas,r.email,r.coren,r.detalhes,r.escalas,r.escalas_desejadas].join(' ')).includes(q)));
   const naoLidas = o=>daAba(o).filter(r=>!r.lida).length;
   const abaBtn = (k, rot)=>`<button type="button" class="cf-month-btn ${aba===k?'active':''}" data-fd-aba="${k}">${rot} (${daAba(k).length})${naoLidas(k) ? ` <span class="fd-aba-nova">${naoLidas(k)} nova${naoLidas(k)>1?'s':''}</span>` : ''}</button>`;
   const nNovas = todas.filter(r=>!r.lida).length;
   const tile = (k, rot, n)=>`<button type="button" class="kpi-tile pe-tile ${FD_UI.filtro===k?'on':''}" data-fd-f="${k}"><div class="label">${rot}</div><div class="value">${n}</div></button>`;
   const sec = (t, v)=>`<div class="fdq-sec"><h4>${t}</h4><p class="${v?'':'fdq-vazio'}">${v ? escapeHtml(v) : 'Não respondeu'}</p></div>`;
   el.innerHTML = `
-    <div class="seg fd-abas">${abaBtn('eplat','Solicitações por meio de formulários do ePlat')}${abaBtn('esis','Solicitações por meio do eSIS')}</div>
+    <div class="seg fd-abas">${abaBtn('eplat','Solicitações por meio de formulários do ePlat')}${abaBtn('esis','Solicitações por meio do eSIS')}${abaBtn('escalas','Escalas de avaliação')}</div>
     ${aba==='esis' ? `<p class="section-sub" style="margin-top:0">Pedidos de protocolos assistenciais e POPs que os profissionais fizeram de dentro do eSIS, pelo botão “Solicitar à equipe” das áreas Protocolos Assistenciais de Enfermagem e POPs. Nome, e-mail, COREN e consultório vêm do perfil do eSIS.</p>` : `
     <div class="ee-link-box">
       <div class="ee-link-rotulo">Link do formulário para enviar aos alunos (abre sem login)</div>
       <div class="ee-link-linha">
-        <a class="ee-link-url" href="${escapeAttr(url)}" target="_blank" rel="noopener" title="${escapeAttr(url)}">${icon('externallink','tiny')}<span>${escapeHtml(url)}</span></a>
+        <a class="ee-link-url" href="${escapeAttr(urlAba)}" target="_blank" rel="noopener" title="${escapeAttr(urlAba)}">${icon('externallink','tiny')}<span>${escapeHtml(urlAba)}</span></a>
         <button type="button" class="btn-accent" id="fd-copiar">${icon('copy','tiny')} <span>Copiar link</span></button>
       </div>
     </div>
-    <p class="section-sub" style="margin-top:0">Respostas dos alunos sobre os protocolos assistenciais de enfermagem, os POPs e as políticas internas que cada um precisa para o próprio serviço. O aluno pode editar a resposta pelo mesmo aparelho em que respondeu ou pelo link de edição (botão em cada resposta). Quando ele edita, a resposta volta para Não lidas. Só a equipe interna vê esta área.</p>`}
+    ${aba==='escalas' ? `<p class="section-sub" style="margin-top:0">Respostas dos alunos sobre as escalas de avaliação que usam na prática clínica e as que gostariam de usar. O aluno pode editar a resposta pelo mesmo aparelho ou pelo link de edição.</p>` : `<p class="section-sub" style="margin-top:0">Respostas dos alunos sobre os protocolos assistenciais de enfermagem, os POPs e as políticas internas que cada um precisa para o próprio serviço. O aluno pode editar a resposta pelo mesmo aparelho em que respondeu ou pelo link de edição (botão em cada resposta). Quando ele edita, a resposta volta para Não lidas. Só a equipe interna vê esta área.</p>`}`}
     <div class="pe-tiles">${tile('todas','Respostas', todas.length)}${tile('novas','Não lidas', nNovas)}${tile('lidas','Lidas', todas.length-nNovas)}</div>
     <div class="fdq-filtros">
       <input type="search" class="reu-busca" id="fd-busca" placeholder="Buscar por nome ou palavra (ex.: curativo)" value="${escapeHtml(FD_UI.busca)}">
@@ -27293,7 +27399,10 @@ function renderFormDocs(){
               <button type="button" class="btn-mini" data-fd-del="${r.id}" title="Apagar resposta" aria-label="Apagar resposta">${icon('trash','tiny')}</button>
             </span>
           </div>
-          ${fdOrigem(r)==='esis' ? `
+          ${fdOrigem(r)==='escalas' ? `
+          ${r.servico ? `<p class="fdq-serv"><b>Área de atuação:</b> ${escapeHtml(r.servico)}</p>` : ''}
+          ${sec('Escalas que usa na prática clínica', r.escalas)}
+          ${sec('Escalas que gostaria de usar', r.escalas_desejadas)}` : fdOrigem(r)==='esis' ? `
           <p class="fdq-serv">${r.servico ? `<b>Consultório:</b> ${escapeHtml(r.servico)} · ` : ''}${r.coren ? `<b>COREN:</b> ${escapeHtml(r.coren)} · ` : ''}${r.email ? `<b>E-mail:</b> <a href="mailto:${escapeAttr(r.email)}">${escapeHtml(r.email)}</a>` : ''}</p>
           <div class="fdq-sec"><h4>${r.pops ? 'POP solicitado' : 'Protocolo assistencial solicitado'}</h4><p>${escapeHtml(r.pops || r.protocolos || '')}</p></div>
           ${r.detalhes ? `<div class="fdq-sec"><h4>Detalhes</h4><p>${escapeHtml(r.detalhes)}</p></div>` : ''}` : `
@@ -27301,9 +27410,9 @@ function renderFormDocs(){
           ${sec('Protocolos assistenciais de enfermagem', r.protocolos)}
           ${sec('POPs', r.pops)}
           ${sec('Políticas internas de funcionamento', r.politicas)}`}
-        </div>`; }).join('') || `<div class="empty-state">${todas.length ? 'Nenhuma resposta com esse filtro.' : (aba==='esis' ? 'Nenhuma solicitação feita pelo eSIS ainda.' : 'Nenhuma resposta ainda. Copie o link acima e envie para os alunos.')}</div>`}
+        </div>`; }).join('') || `<div class="empty-state">${todas.length ? 'Nenhuma resposta com esse filtro.' : (aba==='esis' ? 'Nenhuma solicitação feita pelo eSIS ainda.' : aba==='escalas' ? 'Nenhuma resposta ainda. Copie o link acima e envie para os alunos.' : 'Nenhuma resposta ainda. Copie o link acima e envie para os alunos.')}</div>`}
     </div>`;
-  if(el.querySelector('#fd-copiar')) eeBindCopiar(el.querySelector('#fd-copiar'), url);
+  if(el.querySelector('#fd-copiar')) eeBindCopiar(el.querySelector('#fd-copiar'), urlAba);
   el.querySelectorAll('[data-fd-aba]').forEach(b=>b.addEventListener('click', ()=>{ if(FD_UI.aba===b.dataset.fdAba) return; FD_UI.aba = b.dataset.fdAba; FD_UI.filtro = 'todas'; renderFormDocs(); }));
   el.querySelectorAll('[data-fd-f]').forEach(b=>b.addEventListener('click', ()=>{ FD_UI.filtro = (FD_UI.filtro===b.dataset.fdF && b.dataset.fdF!=='todas') ? 'todas' : b.dataset.fdF; renderFormDocs(); }));
   const busca = el.querySelector('#fd-busca');
@@ -27311,7 +27420,7 @@ function renderFormDocs(){
   const csv = el.querySelector('#fd-csv'); if(csv) csv.addEventListener('click', ()=>fdCsv(vis));
   el.querySelectorAll('[data-fd-link]').forEach(b=>b.addEventListener('click', async ()=>{
     const r = FD_UI.rows.find(x=>String(x.id)===b.dataset.fdLink); if(!r) return;
-    const url = fdEditLink(r.edit_token);
+    const url = fdOrigem(r)==='escalas' ? feEditLink(r.edit_token) : fdEditLink(r.edit_token);
     try{ await navigator.clipboard.writeText(url); }catch(e){ showAppAlert(url, {title:'Copie o link de edição'}); return; }
     const sp = b.querySelector('span'); if(sp){ sp.textContent = 'Link copiado!'; setTimeout(()=>{ sp.textContent = 'Copiar link de edição'; }, 2000); }
   }));
@@ -31900,10 +32009,11 @@ sb.auth.onAuthStateChange((event, session)=>{
 (async function initApp(){
   document.getElementById('login-screen').style.display = 'none';
   /* Link externo da inscrição no Essência Experience: abre só o formulário, sem login. */
-  if(new URLSearchParams(location.search).has('inscricao') || new URLSearchParams(location.search).has('premio') || new URLSearchParams(location.search).has('documentos')) bootSplashFim();
+  if(new URLSearchParams(location.search).has('inscricao') || new URLSearchParams(location.search).has('premio') || new URLSearchParams(location.search).has('documentos') || new URLSearchParams(location.search).has('escalas')) bootSplashFim();
   if(new URLSearchParams(location.search).has('inscricao')){ eeAbrir({publico:true}); return; }
   if(new URLSearchParams(location.search).has('premio')){ premioAbrir({publico:true}); return; }
   if(new URLSearchParams(location.search).has('documentos')){ fdAbrir(); return; }
+  if(new URLSearchParams(location.search).has('escalas')){ feAbrir(); return; }
   try{
     const { data: { session } } = await sb.auth.getSession();
     if(session && session.user){
