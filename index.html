@@ -9448,7 +9448,7 @@ function updateNotifBadge(){
   // A contagem vem de comunidade_pendencias() no banco (ver refreshPendencias) — antes era feita
   // varrendo COMMUNITY_POSTS, o que só funcionava baixando a comunidade inteira em toda abertura.
   const pend = pendenciasDoSino();
-  const tf = currentRole!=='aluno' ? (tvOn0() ? 1 : 0) + (lembAtivo() ? 1 : 0) + (areaAtiva('tarefas') ? tarefasNaoLidas().length : 0) + (MSG_SO_ALUNOS ? 0 : gtfMinhasAbertas().length) + (areaAtiva('politicas') && typeof polPendentesMeus==='function' ? polPendentesMeus().length : 0) : (currentRole==='aluno' ? TERMOS_PEND.length : 0);
+  const tf = notifDemoItens().length + (currentRole!=='aluno' ? (tvOn0() ? 1 : 0) + (lembAtivo() ? 1 : 0) + (areaAtiva('tarefas') ? tarefasNaoLidas().length : 0) + (MSG_SO_ALUNOS ? 0 : gtfMinhasAbertas().length) + (areaAtiva('politicas') && typeof polPendentesMeus==='function' ? polPendentesMeus().length : 0) : (currentRole==='aluno' ? TERMOS_PEND.length : 0));
   /* Mensagens não entram mais no sininho: o número aparece na bolinha do menu lateral e do Início (msgBolinhas).
      O ícone do app continua somando as conversas por ler, para avisar fora da plataforma. */
   const msgConv = msgSouMentorado() ? Object.values(MSG_ACOMP).filter(a=>a.naoLidas).length : currentRole!=='aluno' ? msgConversasNaoLidas() : 0;
@@ -9457,7 +9457,7 @@ function updateNotifBadge(){
   const sinoBtn = document.getElementById('notif-btn');
   const tvOn = currentRole!=='aluno' && typeof tvAtivo==='function' && tvAtivo();
   const lbOn = currentRole!=='aluno' && !tvOn && lembAtivo();
-  if(sinoBtn){ sinoBtn.classList.toggle('tv-brilho', tvOn); sinoBtn.classList.toggle('lb-brilho', lbOn); sinoBtn.classList.toggle('bv-brilho', !tvOn && !lbOn && pend.some(x=>x.motivo==='boasvindas' || x.motivo==='e27')); }
+  if(sinoBtn){ sinoBtn.classList.toggle('tv-brilho', tvOn); sinoBtn.classList.toggle('lb-brilho', lbOn); sinoBtn.classList.toggle('bv-brilho', !tvOn && !lbOn && (notifDemoAtivo() || pend.some(x=>x.motivo==='boasvindas' || x.motivo==='e27'))); }
   if(currentRole!=='aluno' || tf>0){
     dot.style.display = 'none';
     badge.style.display = (pend.length+tf)>0 ? 'flex' : 'none';
@@ -9552,7 +9552,24 @@ function notifItens(){
     itens.push({ tipo:'comunidade', avatarDe:x.quem_id, quando:x.quando, titulo, sub:(x.texto||'').replace(/\s+/g,' '), acao: ()=>notifAbrirComunidade(x) });
   });
   itens.sort((a,b)=> String(b.quando||'').localeCompare(String(a.quando||'')));
-  return itens;
+  return notifDemoItens().concat(itens);
+}
+/* 10/12/2026: na conta de teste do aluno, o sino mostra um exemplo de cada notificação com brilho, para o
+   Murilo ver todas de uma vez. Só existem na tela (nada vai para o banco) e o clique só avisa que é exemplo. */
+function notifDemoAtivo(){ return currentRole==='aluno' && !!(currentUserProfile && currentUserProfile.contaTeste); }
+function notifDemoItens(){
+  if(!notifDemoAtivo()) return [];
+  const agora = new Date().toISOString();
+  const ex = ()=>showAppAlert('Este é só um exemplo de notificação, visível apenas na conta de teste.', {title:'Exemplo'});
+  const outro = Object.values(PEOPLE||{}).find(pe=>pe.role==='aluno' && !pe.contaTeste && pe.avatarUrl) || null;
+  return [
+    { tipo:'termo', demo:true, quando:agora, titulo:'Leia e concorde com os Termos e Condições de Contratação', sub:'A Ascentria enviou os termos da sua contratação do Método Essência para você ler e confirmar.', acao:ex },
+    { tipo:'e27', demo:true, quando:agora, titulo:'Você foi liberado(a) para a comunidade E27 da Mentoria Essência!', sub:'Entre no grupo do WhatsApp para fazer networking e receber os avisos principais da mentoria.', acao:ex },
+    { tipo:'e27', demo:true, quando:agora, titulo:'Você foi liberado(a) para a comunidade do Método Essência!', sub:'Entre no grupo do WhatsApp para fazer networking e receber os avisos principais do Método Essência.', pill:'Entrar na comunidade do Método', acao:ex },
+    { tipo:'boasvindas', demo:true, avatarDe: outro ? outro.id : null, quando:agora, titulo:`${outro ? outro.name.split(' ')[0] : 'Maria'} acabou de chegar na Mentoria! Dê as boas-vindas`, sub:'Oi, pessoal! Sou enfermeira e estou muito feliz de começar essa jornada com vocês.', acao:ex },
+    { tipo:'vencidas', demo:true, quando:agora, titulo:'Você tem 2 tarefas vencidas', sub:'A Mariane pediu que você finalize as tarefas em atraso. Abra suas tarefas e conclua as que estão com o prazo vencido.', acao:ex },
+    { tipo:'lembrete', demo:true, quando:agora, titulo:'Lembre os sócios: Fechamento da Semana', sub:'Hoje é dia de a Sandra, a Carmem e o Diego preencherem os fechamentos da semana.', acao:ex },
+  ];
 }
 /* Aviso de tarefa: sai do sino no clique, mesmo que a tarefa tenha sido excluída depois. Antes a
    marcação de lido só acontecia dentro da tarefa aberta; se ela não existia mais, o aviso ficava preso. */
@@ -9628,8 +9645,8 @@ function notifPainelAtualizar(){
   p.innerHTML = notifPainelHtml();
   const depois = p.querySelector('.notif-lista'); if(depois && rolagem) depois.scrollTop = rolagem;
   p.querySelectorAll('[data-notif]').forEach(b=>b.addEventListener('click', ()=>{ const it = itens[+b.dataset.notif]; notifPainelFechar(); if(it) it.acao(); }));
-  const lbV = p.querySelector('[data-lb-visto]'); if(lbV) lbV.addEventListener('click', ()=>{ lembMarcarVisto(); });
-  const lbA = p.querySelector('[data-lb-abrir]'); if(lbA) lbA.addEventListener('click', ()=>{ notifPainelFechar(); goTo('gestaotime'); });
+  const lbV = p.querySelector('[data-lb-visto]'); if(lbV) lbV.addEventListener('click', ()=>{ if(notifDemoAtivo()){ showAppAlert('Este é só um exemplo de notificação, visível apenas na conta de teste.', {title:'Exemplo'}); return; } lembMarcarVisto(); });
+  const lbA = p.querySelector('[data-lb-abrir]'); if(lbA) lbA.addEventListener('click', ()=>{ if(notifDemoAtivo()){ showAppAlert('Este é só um exemplo de notificação, visível apenas na conta de teste.', {title:'Exemplo'}); return; } notifPainelFechar(); goTo('gestaotime'); });
   notifPainelPosicionar(p);
 }
 function notifPainelToggle(){ const p = notifPainelEl(); if(p.hidden){ p.hidden = false; notifPainelAtualizar(); } else notifPainelFechar(); }
