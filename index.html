@@ -4257,6 +4257,8 @@
   .mc-op-tipo{appearance:none;-webkit-appearance:none;padding-right:36px !important;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9a9ba' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px;}
   .mc-op-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;background:rgba(0,0,0,.05);}
   .mc-op-tag.t-Negócio{background:#eaf0fb;color:#24427a;} .mc-op-tag.t-Parceria{background:#f4effa;color:#5b3a86;} .mc-op-tag.t-Produto{background:#fff4e0;color:#8a5a00;} .mc-op-tag.t-Crescimento{background:#e8f6ec;color:#1d6b35;}
+  .bi-filtro{margin-top:14px;} .mc-ideias li.bi-vazio{color:var(--text-dim);font-size:13px;}
+  .mc-op-tag.bi-tag-eplat{background:#eaf0fb;color:#24427a;} .mc-op-tag.bi-tag-esis{background:#e8f6ec;color:#1d6b35;} .mc-op-tag.bi-tag-ambos{background:#f4effa;color:#5b3a86;}
   .mc-ideias li.usada span.mc-op-tag{text-decoration:none;opacity:.6;}
   .mc-op-sub{font-size:12.5px;color:var(--text-dim);margin:0 0 10px;}
   @media (max-width:700px){ .mc-ativo{grid-template-columns:minmax(0,1fr);gap:6px;} }
@@ -5098,6 +5100,7 @@
     <button class="nav-item restrict" id="nav-radarfin" data-view="radarfin" style="display:none"></button>
     <button class="nav-item restrict" id="nav-treinamento" data-view="treinamento" style="display:none"></button>
     <button class="nav-item restrict" id="nav-gestaotime" data-view="gestaotime" style="display:none"></button>
+    <button class="nav-item restrict" id="nav-ideias" data-view="ideias" style="display:none"></button>
 
     <div class="sidebar-footer">
       <button class="nav-item" id="logout-btn"></button>
@@ -5181,6 +5184,7 @@
       <div class="view" id="view-financeiro"></div>
       <div class="view" id="view-treinamento"></div>
       <div class="view" id="view-gestaotime"></div>
+      <div class="view" id="view-ideias"></div>
       <div class="view" id="view-radar"></div>
       <div class="view" id="view-indicacoes"></div>
       <div class="view" id="view-formdocs"></div>
@@ -5285,6 +5289,7 @@ const NAV_LABELS = {
   financeiro:['money','Financeiro'],
   treinamento:['play','Treinamento Time'],
   gestaotime:['target','Gestão do Time'],
+  ideias:['sun','Banco de Ideias'],
   radar:['radar','Radar dos Mentorados'],
   indicacoes:['gift','Gestão do Programa de Indicação'], indicacao:['gift','Programa de Indicação'], formdocs:['file','Formulário de Documentos'],
   evento:['award','Evento Essência Experience'],
@@ -9699,7 +9704,7 @@ window.addEventListener('orientationchange', ()=>setTimeout(ajustarTituloTopo, 2
    Os dados continuam no banco. Para reativar uma área, basta tirá-la desta lista. */
 const AREAS_DESATIVADAS = new Set([]);   // reativadas em 12/11/2026 (antes: 'tarefas','reunioes','politicas','treinamento','gestaotime')
 function areaAtiva(v){ return !AREAS_DESATIVADAS.has(v); }
-const VIEWS_EQUIPE = ['equipe','tarefas','comunicacao','mensagens','visaogeral','interno','embarque','radar','indicacoes','formdocs','evento','reunioes','politicas','conteudo','marca','vendas','analise','desempenho','clientes','financeiro','dre','radarfin','treinamento','gestaotime'];
+const VIEWS_EQUIPE = ['equipe','tarefas','comunicacao','mensagens','visaogeral','interno','embarque','radar','indicacoes','formdocs','evento','reunioes','politicas','conteudo','marca','vendas','analise','desempenho','clientes','financeiro','dre','radarfin','treinamento','gestaotime','ideias'];
 function equipeNoModoAluno(){ return currentUserRole==='staff' && currentRole==='aluno'; }
 /* ================= TROCA PARA AS CONTAS DE TESTE (só o Murilo) =================
    No botão lá de cima, Aluno, CS, Consultora e Editor entram de verdade nas contas de teste do Murilo
@@ -9827,6 +9832,7 @@ function setRole(role){
   document.getElementById('nav-financeiro').style.display = staffNav ? 'flex' : 'none';
   document.getElementById('nav-treinamento').style.display = staffNav ? 'flex' : 'none';
   document.getElementById('nav-gestaotime').style.display = (staffNav && (souMurilo() || fsSouLider() || reuSocio())) ? 'flex' : 'none';
+  document.getElementById('nav-ideias').style.display = (staffNav && souMurilo()) ? 'flex' : 'none';
   document.getElementById('nav-radar').style.display = (staffNav && radarPode()) ? 'flex' : 'none';
   document.getElementById('nav-indicacoes').style.display = (staffNav && indPodeGerir()) ? 'flex' : 'none';
   document.getElementById('nav-evento').style.display = (staffNav && radarPode()) ? 'flex' : 'none';
@@ -9943,6 +9949,7 @@ function goTo(view){
   if(view==='tarefas' && !tarefasSouMembro()) view = 'equipe';
   if(staffBloqueios().has(view)) view = 'equipe';
   if(view==='gestaotime' && !souMurilo() && !fsSouLider() && !reuSocio()) view = 'equipe';
+  if(view==='ideias' && !souMurilo()) view = 'equipe';
   if(view==='marca' && !mcPode()) view = 'equipe';
   if((view==='radar' || view==='evento') && !radarPode()) view = 'equipe';
   if(view==='desempenho' && !avPode()) view = 'equipe';
@@ -9976,7 +9983,7 @@ function renderCurrentView(){
   const map = {inicio:renderInicio, aulas:renderAulas, comunidade:renderComunidade, ranking:renderRanking, agenda:renderAgenda,
                materiais:renderMateriais, dashboard:renderDashboard, painel:renderPainel,
                sessoes:renderSessoes, metas:renderMetas, indicacao:renderIndicacao, indicacoes:renderIndicacoes, formdocs:renderFormDocs, interno:renderInterno, conteudo:renderConteudo, visaogeral:renderVisaoGeral,
-               vendas:renderVendas, analise:renderAnalise, clientes:renderClientes, financeiro:renderFinanceiro, radarfin:renderRadarFin, treinamento:renderTreinamento, gestaotime:renderGestaoTime, marca:renderMarca, radar:renderRadar, evento:renderEvento, planner:renderPlanner, desempenho:renderDesempenho, dre:renderDre, reunioes:renderReunioes, politicas:renderPoliticas,
+               vendas:renderVendas, analise:renderAnalise, clientes:renderClientes, financeiro:renderFinanceiro, radarfin:renderRadarFin, treinamento:renderTreinamento, ideias:renderBancoIdeias, gestaotime:renderGestaoTime, marca:renderMarca, radar:renderRadar, evento:renderEvento, planner:renderPlanner, desempenho:renderDesempenho, dre:renderDre, reunioes:renderReunioes, politicas:renderPoliticas,
                comunicacao:renderComunicacao, embarque:renderEmbarque, equipe:renderEquipe, tarefas:renderTarefas, mensagens:renderMensagens, acompanhamento:renderMensagens,
                me_jornada:renderMeJornada, me_aulas:renderMeAulas, me_sessoes:renderMeSessoes, me_metas:renderMeMetas, me_materiais:renderMeMateriais};
   const NEEDS_STUDENT = ['inicio','dashboard','painel','planner','sessoes','metas','interno','me_jornada','me_aulas','me_sessoes','me_metas','me_materiais'];
@@ -22358,6 +22365,86 @@ function mcSecao(id, titulo, corpo, qtd){
     </div>
     ${aberto ? `<div class="mc-sec-b">${corpo}</div>` : ''}`;
 }
+/* ================= BANCO DE IDEIAS (só o Murilo, 14/12/2026) =================
+   Reúne o Banco de ideias de conteúdo e o Banco de oportunidades (que saíram de Conteúdo e Marca, mesmas tabelas
+   marca_ideias e marca_oportunidades) e o novo Banco de ideias para o ePLAT e o eSIS (produto_ideias). */
+const BI = { ideias:null, oport:null, prod:null, carregando:false, fechado:{}, filtroProd:'' };
+const BI_OP_TIPOS = ['Negócio','Parceria','Produto','Crescimento'];
+const BI_PRODUTOS = ['ePLAT','eSIS','Ambos'];
+async function biCarregar(){
+  if(BI.carregando) return; BI.carregando = true;
+  try{
+    const [i, o, p] = await Promise.all([
+      sb.from('marca_ideias').select('*').order('usada').order('criado_em', {ascending:false}),
+      sb.from('marca_oportunidades').select('*').order('avaliada').order('criado_em', {ascending:false}),
+      sb.from('produto_ideias').select('*').order('feita').order('criado_em', {ascending:false}) ]);
+    BI.ideias = i.data || []; BI.oport = o.data || []; BI.prod = p.data || [];
+    MC.ideias = BI.ideias; MC.oport = BI.oport;
+  }catch(e){ console.error('banco de ideias', e); BI.ideias = BI.ideias||[]; BI.oport = BI.oport||[]; BI.prod = BI.prod||[]; }
+  BI.carregando = false;
+  if(currentView==='ideias') renderBancoIdeias();
+}
+function biSecao(id, ic, titulo, corpo, qtd){
+  const aberto = !BI.fechado[id];
+  return `<div class="vg-sec-head" data-bi-toggle="${id}">
+      <h2 class="section-title com-titulo">${icon(ic)} ${titulo}</h2>
+      ${qtd!=null ? `<span class="qtd">${qtd}</span>` : ''}
+      <button type="button" class="vg-sec-toggle ${aberto?'':'fechado'}">${icon('down')} ${aberto?'Recolher':'Expandir'}</button>
+    </div>
+    ${aberto ? `<div class="mc-sec-b">${corpo}</div>` : ''}`;
+}
+function biItem(id, chave, feito, tituloCheck, tag, texto, data){
+  return `<li class="${feito?'usada':''}"><label><input type="checkbox" data-bi-chk="${chave}:${id}" ${feito?'checked':''} title="${escapeAttr(tituloCheck)}"> ${tag||''}<span>${escapeHtml(texto)}</span></label><small>${tzDataCurta(String(data).slice(0,10))}</small><button type="button" class="btn-mini" data-bi-del="${chave}:${id}" title="Excluir">${icon('x','tiny')}</button></li>`;
+}
+function renderBancoIdeias(){
+  const el = document.getElementById('view-ideias'); if(!el) return;
+  if(!souMurilo()){ el.innerHTML = '<div class="empty-state">Esta área é só do Murilo.</div>'; return; }
+  if(BI.ideias===null){ el.innerHTML = '<div class="empty-state">Carregando…</div>'; biCarregar(); return; }
+  const form = (id, sel, ph)=>`<form class="mc-op-form" data-bi-form="${id}">
+        ${sel ? `<div class="mc-op-linha">${sel}</div>` : ''}
+        <div class="mc-op-linha"><input class="ps-input" data-bi-texto placeholder="${escapeAttr(ph)}"></div>
+        <div class="mc-op-acoes"><button type="submit" class="btn-accent">${icon('plus','tiny')}<span>Registrar</span></button></div>
+      </form>`;
+  const opSel = `<select class="ps-input mc-op-tipo" data-bi-sel aria-label="Tipo">${BI_OP_TIPOS.map(t=>`<option>${t}</option>`).join('')}</select>`;
+  const prSel = `<select class="ps-input mc-op-tipo" data-bi-sel aria-label="Plataforma">${BI_PRODUTOS.map(t=>`<option>${t}</option>`).join('')}</select>`;
+  const prodLista = BI.prod.filter(x=>!BI.filtroProd || x.produto===BI.filtroProd);
+  const ideias = `<p class="mc-op-sub">Anote as ideias de conteúdo para as redes. Marque quando já tiver usado.</p>
+      ${form('ideias', '', 'Anote uma ideia de conteúdo…')}
+      <ul class="mc-ideias" style="margin-top:10px">${BI.ideias.map(i=>biItem(i.id, 'ideias', i.usada, 'Já usei', '', i.texto, i.criado_em)).join('') || '<li class="bi-vazio">Nenhuma ideia ainda.</li>'}</ul>`;
+  const oport = `<p class="mc-op-sub">Reflita e registre oportunidades relevantes de negócio, parceria, produto ou crescimento. Marque quando já tiver avaliado.</p>
+      ${form('oport', opSel, 'Descreva a oportunidade…')}
+      <ul class="mc-ideias" style="margin-top:10px">${BI.oport.map(o=>biItem(o.id, 'oport', o.avaliada, 'Já avaliei', `<span class="mc-op-tag t-${escapeAttr(o.tipo)}">${escapeHtml(o.tipo)}</span> `, o.texto, o.criado_em)).join('') || '<li class="bi-vazio">Nenhuma oportunidade ainda.</li>'}</ul>`;
+  const prod = `<p class="mc-op-sub">Melhorias e novidades para as plataformas. Marque quando já tiver sido feita.</p>
+      ${form('prod', prSel, 'Descreva a ideia para a plataforma…')}
+      <div class="mc-op-linha bi-filtro"><select class="ps-input mc-op-tipo" data-bi-filtro aria-label="Filtrar por plataforma"><option value="">Todas as plataformas</option>${BI_PRODUTOS.map(t=>`<option ${BI.filtroProd===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <ul class="mc-ideias" style="margin-top:10px">${prodLista.map(x=>biItem(x.id, 'prod', x.feita, 'Já foi feita', `<span class="mc-op-tag bi-tag-${x.produto==='eSIS'?'esis':x.produto==='Ambos'?'ambos':'eplat'}">${escapeHtml(x.produto)}</span> `, x.texto, x.criado_em)).join('') || '<li class="bi-vazio">Nenhuma ideia ainda.</li>'}</ul>`;
+  el.innerHTML = `<p class="section-sub" style="margin-top:0">Seus bancos de ideias, num lugar só. Só você vê esta área.</p>
+    ${biSecao('ideias', 'comment', 'BANCO DE IDEIAS DE CONTEÚDO', ideias, `${BI.ideias.filter(i=>!i.usada).length} para usar`)}
+    ${biSecao('oport', 'target', 'BANCO DE OPORTUNIDADES', oport, `${BI.oport.filter(o=>!o.avaliada).length} para avaliar`)}
+    ${biSecao('prod', 'gear', 'BANCO DE IDEIAS PARA O ePLAT E O eSIS', prod, `${BI.prod.filter(x=>!x.feita).length} para fazer`)}`;
+  const TAB = { ideias:['marca_ideias','usada'], oport:['marca_oportunidades','avaliada'], prod:['produto_ideias','feita'] };
+  el.querySelectorAll('[data-bi-toggle]').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.biToggle; BI.fechado[k] = !BI.fechado[k]; renderBancoIdeias(); }));
+  const f = el.querySelector('[data-bi-filtro]'); if(f) f.addEventListener('change', ()=>{ BI.filtroProd = f.value; renderBancoIdeias(); });
+  el.querySelectorAll('[data-bi-form]').forEach(fm=>fm.addEventListener('submit', async e=>{
+    e.preventDefault(); const k = fm.dataset.biForm; const t = fm.querySelector('[data-bi-texto]').value.trim(); if(!t) return;
+    const sel = fm.querySelector('[data-bi-sel]'); const linha = { texto:t };
+    if(k==='oport') linha.tipo = sel.value; if(k==='prod') linha.produto = sel.value;
+    const { data, error } = await sb.from(TAB[k][0]).insert(linha).select().single();
+    if(error){ alert('Não foi possível registrar: '+error.message); return; }
+    BI[k] = [data].concat(BI[k]); renderBancoIdeias();
+  }));
+  el.querySelectorAll('[data-bi-chk]').forEach(c=>c.addEventListener('change', async ()=>{
+    const [k, id] = c.dataset.biChk.split(':'); const { error } = await sb.from(TAB[k][0]).update({ [TAB[k][1]]: c.checked }).eq('id', Number(id));
+    if(error){ alert('Não foi possível salvar: '+error.message); return; }
+    const it = BI[k].find(x=>x.id===Number(id)); if(it) it[TAB[k][1]] = c.checked; renderBancoIdeias();
+  }));
+  el.querySelectorAll('[data-bi-del]').forEach(b=>b.addEventListener('click', async ()=>{
+    if(!confirm('Excluir este item?')) return;
+    const [k, id] = b.dataset.biDel.split(':'); const { error } = await sb.from(TAB[k][0]).delete().eq('id', Number(id));
+    if(error){ alert('Não foi possível excluir: '+error.message); return; }
+    BI[k] = BI[k].filter(x=>x.id!==Number(id)); renderBancoIdeias();
+  }));
+}
 function renderMarca(){
   const el = document.getElementById('view-marca'); if(!el) return;
   if(!mcPode()){ el.innerHTML = '<div class="empty-state">Esta área é do Murilo e do editor de vídeos.</div>'; return; }
@@ -22438,8 +22525,7 @@ function renderMarca(){
     ${dono ? mcSecao('aval', 'AVALIAÇÃO DE CONTEÚDO', aval, `${(MC.aval||[]).length} postado${(MC.aval||[]).length===1?'':'s'}`) : ''}
     ${dono ? mcSecao('ativos', 'MATERIAIS DA MARCA', ativos) : ''}
     ${dono ? mcSecao('links', 'LINKS IMPORTANTES', links) : ''}
-    ${dono ? mcSecao('ideias', 'BANCO DE IDEIAS', ideias, `${(MC.ideias||[]).filter(i=>!i.usada).length} para usar`) : ''}
-    ${dono ? mcSecao('oport', 'BANCO DE OPORTUNIDADES', oport, `${(MC.oport||[]).filter(o=>!o.avaliada).length} para avaliar`) : ''}`;
+`;
   el.querySelectorAll('[data-mc-toggle]').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.mcToggle; MC.fechado[k] = !MC.fechado[k]; renderMarca(); }));
   el.querySelectorAll('[data-mc-sem]').forEach(b=>b.addEventListener('click', ()=>{ MC.semana = b.dataset.mcSem; renderMarca(); }));
   mcAulasBind(el);
@@ -23052,7 +23138,7 @@ const EQUIPE_ATALHOS = [
   {view:'reunioes',   desc:'Vídeo, transcrição e ata de cada reunião, com a concordância de quem participou, e as pautas da próxima.'},
   {view:'politicas',  desc:'Políticas internas da Ascentria, com os POPs de cada área, os links e a revisão dos sócios nos documentos em revisão.'},
   {view:'conteudo',   desc:'Aulas, materiais, agenda ao vivo e avisos da plataforma.'},
-  {view:'marca',      desc:'Funil de conteúdo da semana, com os arquivos brutos e editados, banco de ideias e avaliação dos conteúdos.'},
+  {view:'marca',      desc:'Funil de conteúdo da semana, com os arquivos brutos e editados e a avaliação dos conteúdos.'},
   {view:'vendas',     desc:'Sessões 1:1 de venda, indicadores e objeções dos leads.'},
   {view:'analise',    desc:'Vídeos das vendas e a análise de cada pessoa do time comercial.'},
   {view:'desempenho', desc:'Evolução das notas de cada consultora nas vendas analisadas, etapa por etapa do roteiro.'},
@@ -23063,6 +23149,7 @@ const EQUIPE_ATALHOS = [
   {view:'radarfin',   desc:'Metas, caixa, projeção de 6 meses, clientes em risco e o que fazer agora.'},
   {view:'treinamento',desc:'Aulas REC do time e o registro de aprendizados de cada pessoa.'},
   {view:'gestaotime', desc:'Funções de cada pessoa e a rotina diária, semanal e mensal, com a evolução de cada um.'},
+  {view:'ideias',     desc:'Seus bancos de ideias de conteúdo, de oportunidades e de melhorias para o ePLAT e o eSIS. Só você vê.'},
 ];
 /* Quem pode ver cada área da equipe (vale para o menu lateral e para o Início). */
 function equipeViewPode(v){
@@ -23072,6 +23159,7 @@ function equipeViewPode(v){
   if(staffBloqueios().has(v)) return false;
   if(v==='tarefas') return tarefasSouMembro();
   if(v==='gestaotime') return souMurilo() || fsSouLider() || reuSocio();
+  if(v==='ideias') return souMurilo();
   if(v==='radar' || v==='evento') return radarPode();
   if(v==='indicacoes') return indPodeGerir();
   if(v==='desempenho') return avPode();
