@@ -3505,6 +3505,9 @@
   .rc-tl-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;}
   .rc-tl-h small{color:var(--text-mute);font-size:12px;}
   .rc-tl-txt{font-size:13px;color:var(--text-dim);white-space:pre-wrap;line-height:1.45;margin-top:2px;}
+  .rc-tl-longo{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;}
+  .rc-tl-longo.aberto{display:block;-webkit-line-clamp:unset;overflow:visible;}
+  .rc-tl-mais{font-size:12.5px;margin-top:2px;}
   .rd-nome{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 160px;}
   .rd-nome .vg-nome-btn{white-space:normal;line-height:1.3;font-size:14px;}
   .rd-nome small{font-size:11.5px;color:var(--text-mute);}
@@ -28648,8 +28651,8 @@ function rcLinhaTempo(s){
   });
   (RC_ENV[s.id]||[]).forEach(e=>{ if(e.marcador==='ciclo') return; const m = (RD_MARC_MSGS[e.marcador]||[])[e.msg]; add(e.enviado_em, 'comment', 'Mensagem do Radar', m ? m.rot : e.marcador, rcPessoa(e.enviado_por)); });
   (s.contatos||[]).forEach(c=>{ const iso = rcDataIso(c.data); if(iso && !/pelo Radar/.test(c.resumo||'')) add(iso+'T12:00:00', c.tipo==='whatsapp' ? 'comment' : 'video', c.tipo==='whatsapp' ? 'Contato por WhatsApp' : 'Encontro', c.resumo||'', c.responsavel||''); });
-  (s.sessions||[]).forEach(x=>{ const iso = rcDataIso(x.date); if(iso) add(iso+'T12:00:00', 'video', x.title || 'Sessão 1:1', String(x.notes||'').slice(0,280), x.responsavel||''); });
-  (s.registrosInternos||[]).forEach(r=>{ if(/^Devolutiva do Desenvolvimento \(Radar\)/.test(r.texto||'')) return; const iso = r.criadoEm || (rcDataIso(r.data) ? rcDataIso(r.data)+'T12:00:00' : ''); add(iso, 'lock', 'Registro interno', String(r.texto||'').slice(0,280), r.autorNome||''); });
+  (s.sessions||[]).forEach(x=>{ const iso = rcDataIso(x.date); if(iso) add(iso+'T12:00:00', 'video', x.title || 'Sessão 1:1', String(x.notes||''), x.responsavel||''); });
+  (s.registrosInternos||[]).forEach(r=>{ if(/^Devolutiva do Desenvolvimento \(Radar\)/.test(r.texto||'')) return; const iso = r.criadoEm || (rcDataIso(r.data) ? rcDataIso(r.data)+'T12:00:00' : ''); add(iso, 'lock', 'Registro interno', String(r.texto||''), r.autorNome||''); });
   ((typeof NPS_UI!=='undefined' && NPS_UI.rows)||[]).filter(n=>n.aluno_id===s.id).forEach(n=>add(n.created_at, 'chart', `NPS: nota ${n.nota} aos ${n.marco} meses`, n.comentario||'', ''));
   return it.sort((a,b)=>b.iso.localeCompare(a.iso));
 }
@@ -28669,12 +28672,13 @@ function rcFichaHtml(s){
       <span class="rc-ficha-acoes">${rcBotoesHtml(s, sit)}</span>
     </div>
     ${rcFaixaHtml(s, sit)}
-    <div class="rc-tl">${linhas.slice(0, todas ? linhas.length : LIM).map(l=>`<div class="rc-tl-it"><span class="rc-tl-ic">${icon(l.ic,'tiny')}</span><div><div class="rc-tl-h"><strong>${escapeHtml(l.tit)}</strong><small>${escapeHtml(tzDataCurta(l.iso))}${l.quem ? ' · '+escapeHtml(l.quem) : ''}</small></div>${l.txt ? `<div class="rc-tl-txt">${escapeHtml(l.txt)}</div>` : ''}</div></div>`).join('') || '<div class="empty-state">Nada registrado ainda.</div>'}</div>
+    <div class="rc-tl">${linhas.slice(0, todas ? linhas.length : LIM).map(l=>`<div class="rc-tl-it"><span class="rc-tl-ic">${icon(l.ic,'tiny')}</span><div><div class="rc-tl-h"><strong>${escapeHtml(l.tit)}</strong><small>${escapeHtml(tzDataCurta(l.iso))}${l.quem ? ' · '+escapeHtml(l.quem) : ''}</small></div>${l.txt ? (l.txt.length>320 ? `<div class="rc-tl-txt rc-tl-longo">${escapeHtml(l.txt)}</div><button type="button" class="link-btn rc-tl-mais" data-rc-mais>Ver mais</button>` : `<div class="rc-tl-txt">${escapeHtml(l.txt)}</div>`) : ''}</div></div>`).join('') || '<div class="empty-state">Nada registrado ainda.</div>'}</div>
     ${linhas.length>LIM && !todas ? `<button type="button" class="link-btn" data-rc-tudo="${s.id}">Ver tudo (${linhas.length})</button>` : ''}
   </div>`;
 }
 function rcFichaBind(root, s){
   rcBind(root);
+  root.querySelectorAll('[data-rc-mais]').forEach(b=>b.addEventListener('click', ()=>{ const t = b.previousElementSibling; const aberto = t.classList.toggle('aberto'); b.textContent = aberto ? 'Ver menos' : 'Ver mais'; }));
   root.querySelectorAll('[data-rc-tudo]').forEach(b=>b.addEventListener('click', ()=>{ RADAR_UI.fichaTudo = b.dataset.rcTudo; renderInterno(); }));
 }
 function rdUltContatoDias(s){
