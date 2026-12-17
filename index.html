@@ -3464,6 +3464,47 @@
   .rd-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
   .rd-sinal{width:12px;height:12px;border-radius:50%;background:var(--success);flex:0 0 auto;}
   .rd-vermelho .rd-sinal{background:var(--danger);} .rd-amarelo .rd-sinal{background:var(--individual);}
+  /* Radar · casos (17/12/2026) */
+  .rd-card.rd-embarque{border-left-color:#5b8fd6;} .rd-embarque .rd-sinal{background:#5b8fd6;}
+  .rd-kpi-embarque .value{color:#5b8fd6;}
+  .rc-filas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;}
+  .rc-fila{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-dim);font:inherit;font-size:13px;cursor:pointer;}
+  .rc-fila b{font-weight:800;color:var(--text);}
+  .rc-fila.tem{border-color:var(--accent);} .rc-fila.on{background:var(--accent);border-color:var(--accent);color:#1b1d17;} .rc-fila.on b{color:#1b1d17;}
+  .rc-faixa{margin-top:8px;padding:7px 11px;border-radius:9px;font-size:12.5px;line-height:1.45;border:1px solid var(--border);background:rgba(140,140,140,.08);color:var(--text-dim);}
+  .rc-faixa strong{color:var(--text);}
+  .rc-f-sandra,.rc-f-decisao{border-color:var(--accent);background:rgba(190,150,70,.10);}
+  .rc-f-tratativa,.rc-f-acompanhar{border-color:rgba(79,125,74,.55);background:rgba(79,125,74,.08);}
+  .rc-f-viviane{border-color:rgba(214,90,90,.45);background:rgba(214,90,90,.07);}
+  .rc-f-embarque{border-color:rgba(91,143,214,.5);background:rgba(91,143,214,.08);}
+  .rc-btn{font-weight:700;}
+  .rd-resp-tog{margin-top:8px;background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--text-mute);cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+  .rd-resp{margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);}
+  .rc-equipe{border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:var(--bg-card);}
+  .rc-equipe-tit{font-size:12px;font-weight:800;letter-spacing:.5px;color:var(--text-dim);display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+  .rc-eq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;}
+  .rc-eq{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:9px;background:rgba(140,140,140,.07);font-size:12.5px;color:var(--text-dim);}
+  .rc-eq strong{font-size:20px;color:var(--text);} .rc-eq.alerta strong{color:var(--individual);}
+  .rc-modal .rc-opcoes{display:flex;flex-direction:column;gap:6px;}
+  .rc-op{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;cursor:pointer;}
+  .rc-op input{margin-top:3px;}
+  .rc-select{width:100%;}
+  .rc-dica{display:block;font-size:12.5px;color:var(--text-mute);line-height:1.45;margin:4px 0;}
+  .rc-opc{font-size:10.5px;font-weight:700;letter-spacing:.5px;color:var(--text-mute);text-transform:uppercase;margin-left:4px;}
+  .rc-dest{font-size:13px;color:var(--accent);margin:4px 0 0;min-height:1em;}
+  .rc-acoes{justify-content:flex-end;}
+  .rc-ficha{display:flex;flex-direction:column;gap:8px;}
+  .rc-ficha-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;}
+  .rc-ficha-acoes{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap;}
+  .rc-sinal{width:12px;height:12px;border-radius:50%;flex:0 0 auto;background:var(--success);}
+  .rc-s-vermelho{background:var(--danger);} .rc-s-amarelo{background:var(--individual);} .rc-s-embarque{background:#5b8fd6;}
+  .rc-tl{display:flex;flex-direction:column;border-left:2px solid var(--border);margin-left:8px;padding-left:4px;}
+  .rc-tl-it{display:flex;gap:10px;padding:7px 0 7px 6px;}
+  .rc-tl-ic{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--bg-card);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;margin-left:-19px;}
+  .rc-tl-ic .icon{width:12px;height:12px;}
+  .rc-tl-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;}
+  .rc-tl-h small{color:var(--text-mute);font-size:12px;}
+  .rc-tl-txt{font-size:13px;color:var(--text-dim);white-space:pre-wrap;line-height:1.45;margin-top:2px;}
   .rd-nome{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 160px;}
   .rd-nome .vg-nome-btn{white-space:normal;line-height:1.3;font-size:14px;}
   .rd-nome small{font-size:11.5px;color:var(--text-mute);}
@@ -6843,7 +6884,7 @@ let internoDiagTab = 'wispform';
    A escolha de cada pessoa é lembrada no próprio navegador dela. */
 /* Seções recolhíveis do Acompanhamento Interno (mesmo padrão da Visão Geral). O estado fica salvo
    no navegador, então cada pessoa da equipe mantém as seções do jeito que deixou. */
-const INTERNO_SECOES_PADRAO = { competencias:true,diag:false, checklist:true, checklistReg:true, encontros:true, contatos:true, cobrancas:true, futuros:true, internos:true, mentores:true};
+const INTERNO_SECOES_PADRAO = { radar:true, competencias:true,diag:false, checklist:true, checklistReg:true, encontros:true, contatos:true, cobrancas:true, futuros:true, internos:true, mentores:true};
 function getInternoAberto(){
   let salvo = {};
   try{ salvo = JSON.parse(localStorage.getItem('ascentria-interno-aberto')||'{}') || {}; }catch(e){ salvo = {}; }
@@ -17046,6 +17087,9 @@ function renderInterno(){
 
     ${intSituacaoHtml(s, d)}
 
+    ${radarPode() ? `${intHead('radar', 'target', 'Radar e caso', null)}
+    ${intBody('radar')}${rcFichaHtml(s)}</div>` : ''}
+
     ${intHead('diag', 'idcard', 'Diagnóstico de Abertura', null)}
     ${intBody('diag')}
       <p class="section-sub" style="margin-top:2px">Módulo a módulo: primeiro as respostas do Formulário de Abertura (respondido pelo mentorado) e logo depois as do Formulário Diagnóstico de Abertura (preenchido pela equipe).</p>
@@ -17284,6 +17328,7 @@ function renderInterno(){
   }
   /* Recolher/expandir sem re-renderizar a tela: só esconde o corpo e troca o botão, assim o que a
      pessoa estava digitando num formulário da seção não se perde. */
+  if(radarPode()) rcFichaBind(document.getElementById('view-interno'), s);
   document.querySelectorAll('#view-interno [data-int-toggle]').forEach(head=>head.addEventListener('click', ()=>{
     const k = head.dataset.intToggle;
     const corpo = document.getElementById('int-sec-'+k);
@@ -27725,10 +27770,11 @@ const RADAR_UI = { rows:null, carregando:false, erro:false, filtro:'todos', busc
 /* Não responsivo (cinza): mentorado em vermelho que, mesmo estimulado, não responde. A equipe marca e ele sai
    do vermelho por 7 dias (tabela radar_nao_responsivo). Passada a semana, volta sozinho ao vermelho para uma
    nova tentativa; dá para marcar de novo. Só vale enquanto ele estiver em vermelho. */
-function rdNaoRespAtivo(id){ const m = RADAR_UI.naoResp[id]; return !!(m && new Date(m.ate).getTime() > Date.now()); }
+/* 17/12/2026: o cinza deu lugar à escada de reengajamento (radar_casos). */
+function rdNaoRespAtivo(id){ return false; }
 /* 3 semanas seguidas no cinza (contadas no banco, gatilho tg_rnr_semanas): sinal para levar o caso ao
    Desenvolvimento e tentar outros canais. Vale enquanto ele está no cinza e na semana seguinte à volta. */
-function rdNaoRespSemanas(id){ const m = RADAR_UI.naoResp[id]; if(!m || m.respondeu) return 0; return new Date(m.ate).getTime() > Date.now() - 7*86400000 ? (m.semanas||1) : 0; }
+function rdNaoRespSemanas(id){ return 0; const m = RADAR_UI.naoResp[id]; if(!m || m.respondeu) return 0; return new Date(m.ate).getTime() > Date.now() - 7*86400000 ? (m.semanas||1) : 0; }
 function rdMsgDesenvolvimento(s){
   const m = RADAR_UI.naoResp[s.id] || {}; const n = m.semanas || 3;
   return `📍 *CASO PARA O DESENVOLVIMENTO: MENTORADO NÃO RESPONSIVO*
@@ -28031,13 +28077,47 @@ function rdAvaliar(s, r){
   const dPessoal = [dHumano, dContato].filter(x=>x!==null).reduce((a,b)=>a===null?b:Math.min(a,b), null);
   if(dPessoal===null){ if(dEntrada===null || dEntrada>=14) add(1, 'Sem contato pessoal da equipe registrado', 'contato'); }
   else if(dPessoal>=14) add(1, `Sem contato pessoal da equipe há ${dPessoal} dias`, 'contato');
-  const nivel = motivos.reduce((a,m)=>Math.max(a,m.nivel),0);
-  motivos.sort((a,b)=>RD_ORDEM.indexOf(a.chave)-RD_ORDEM.indexOf(b.chave));
-  return { nivel, motivos, dAcesso, dAvanco, hEspera, dHumano: dPessoal, esp, real, semAcao:!(r.proxima_acao||'').trim() };
+  /* Modelo de 17/12/2026: "sem contato pessoal" e "não responde a equipe" medem o trabalho da equipe, não a
+     situação do mentorado: saem da cor e vão para os Indicadores da equipe. */
+  const equipe = motivos.filter(m=>m.chave==='contato' || m.chave==='nao_responde');
+  for(let i=motivos.length-1;i>=0;i--) if(motivos[i].chave==='contato' || motivos[i].chave==='nao_responde') motivos.splice(i,1);
+  /* Ativo fora do ePLAT: sessão 1:1 nos últimos 14 dias ou retorno registrado pela Viviane nos últimos 7 dias
+     baixam "sem entrar no Plat" e "parado no Dashboard" de vermelho para laranja. "Já fez fora do ePLAT"
+     suspende o Dashboard parado por 7 dias. */
+  if(typeof rcSessaoRecente==='function'){
+    const fora = rcSessaoRecente(s, 14) || rcRetornoRecente(s.id, 7);
+    const c = rcCaso(s.id); const jaFez = c && c.motivo==='fora' && rcRetornoRecente(s.id, 7);
+    for(let i=motivos.length-1;i>=0;i--){
+      const m = motivos[i];
+      if(m.chave==='dashboard' && jaFez){ motivos.splice(i,1); continue; }
+      if(fora && (m.chave==='acesso' || m.chave==='dashboard') && m.nivel===2){ m.nivel = 1; m.txt += ' (ativo fora do ePLAT)'; }
+    }
+  }
+  const embarque = typeof rcEmEmbarque==='function' && rcEmEmbarque(s);
+  const nivel = embarque ? 0 : motivos.reduce((a,m)=>Math.max(a,m.nivel),0);
+  motivos.sort((a,b)=>(b.nivel-a.nivel) || RD_ORDEM.indexOf(a.chave)-RD_ORDEM.indexOf(b.chave));
+  return { nivel, motivos: embarque ? [] : motivos, embarque, equipe, dAcesso, dAvanco, hEspera, dHumano: dPessoal, esp, real, semAcao:!(r.proxima_acao||'').trim() };
 }
 /* Mensagens de WhatsApp de cada marcador. NOME, TAREFA, LINK, TEMA, MÓDULO, META e DATA são preenchidos
    com os dados do mentorado ao copiar; HORÁRIOS fica para quem envia. */
 const RD_MARC_MSGS = {
+  /* As duas mensagens do ciclo semanal (modelo de 17/12/2026): servem para qualquer marcador. As outras
+     ficam como respostas prontas para usar depois do retorno do mentorado. */
+  ciclo: [
+    { rot:'Check-in e travas', txt:`Oi, NOME! Tudo bem? Aqui é a Vivi 😊
+
+Você está conseguindo acessar o *Essência PLAT* e o *eSIS*?
+
+Tem alguma coisa te travando para avançar nas tarefas? Por exemplo: ainda não definiu o nicho, trava na hora de gravar vídeo, falta de tempo…
+
+Me conta por aqui, por texto ou áudio, que eu te ajudo 🤝` },
+    { rot:'Pendências e ajuste', txt:`Oi, NOME! Tudo bem? 😊
+
+Vi que você está com estas tarefas pendentes:
+
+TAREFAS
+
+Quer ajustar o prazo delas ou precisa de outra ajuda para avançar? Estou aqui para isso 💪` } ],
   acesso: [
     { rot:'Conseguiu acessar?', txt:`Oi, NOME! Tudo bem? Aqui é a Vivi 😊
 
@@ -28218,14 +28298,17 @@ function rdMarcMsgTexto(s, chave, i){
     .replace(/\*TEMA\*/g, `*${pt.modulo || mod || 'TEMA'}*`)
     .replace(/\*MÓDULO\*/g, `*${mod || pt.modulo || 'MÓDULO'}*`)
     .replace(/\*META\*/g, meta.meta ? `*${meta.meta}*` : '*META*')
-    .replace(/\*DATA\*/g, meta.data ? `*${meta.data}*` : '*DATA*');
+    .replace(/\*DATA\*/g, meta.data ? `*${meta.data}*` : '*DATA*')
+    .replace(/\bTAREFAS\b/g, ()=>{ const l = []; if(pt.tarefa) l.push(`• ${pt.tarefa}${pt.aula ? ` (aula: ${pt.aula})` : ''}`);
+      (s.checklist||[]).filter(t=>t.responsavel==='Mentorado' && t.status!=='Concluída' && metaVencida(t)).slice(0,3).forEach(t=>l.push(`• ${t.tarefa}${t.prazo && t.prazo!=='—' ? ` (prazo ${t.prazo})` : ''}`));
+      return l.length ? l.join('\n') : '• (tarefas pendentes)'; });
 }
 /* Em tratamento: a equipe já enviou, nos últimos 7 dias, alguma mensagem do marcador principal. A cor
    não muda (só a situação real tira do vermelho), mas o card avisa que alguém está cuidando. */
 function rdEmTratamento(s, a){
   const lst = a.naoResp ? [{chave:'nao_resp'}] : (a.motivos||[]); if(!lst.length) return null;
   const ch = lst[0].chave; let melhor = null;
-  Object.entries(RADAR_UI.envios||{}).forEach(([k,e])=>{ const [sid,c] = k.split('|'); if(sid===s.id && c===ch && Date.now()-new Date(e.enviado_em).getTime() < 7*86400000 && (!melhor || e.enviado_em > melhor.enviado_em)) melhor = e; });
+  Object.entries(RADAR_UI.envios||{}).forEach(([k,e])=>{ const [sid,c] = k.split('|'); if(sid===s.id && (c===ch || c==='ciclo') && Date.now()-new Date(e.enviado_em).getTime() < 7*86400000 && (!melhor || e.enviado_em > melhor.enviado_em)) melhor = e; });
   return melhor;
 }
 function rdEnvioUlt(sid, chave, i){ return (RADAR_UI.envios||{})[sid+'|'+chave+'|'+i] || null; }
@@ -28248,24 +28331,351 @@ async function rdRitmoLentoSalvar(sid, on, btn){
   st.ritmoLento = on; st.ritmoLentoEm = upd.ritmo_lento_em; st.ritmoLentoPor = upd.ritmo_lento_por;
   if(currentView==='radar') renderRadar(); else if(currentView==='metas') renderMetas();
 }
+function rdMsgLinhaHtml(s, chave, x, i, rotulo){
+  const e = rdEnvioUlt(s.id, chave, i);
+  const quem = e && PEOPLE[e.enviado_por] ? PEOPLE[e.enviado_por].name.split(' ')[0] : '';
+  return `<div class="rd-msg-linha"><span class="rd-msg-rot">${escapeHtml(rotulo)}</span>
+    <span class="rd-msg-acoes">${e ? `<small class="rd-msg-env">${icon('check','tiny')} Enviada${quem?' por '+escapeHtml(quem):''} em ${escapeHtml(tzDataCurta(e.enviado_em))}</small>` : ''}
+    <button type="button" class="rd-msg-btn" data-rd-cp="${s.id}|${chave}|${i}">${icon('copy','tiny')}<span>Copiar</span></button>
+    <button type="button" class="rd-msg-btn rd-msg-btn-env" data-rd-env="${s.id}|${chave}|${i}">${icon('check','tiny')}<span>Enviado</span></button></span></div>`;
+}
+/* Marcador principal: as duas mensagens do ciclo (modelo de 17/12/2026) e, recolhidas, as respostas
+   prontas do marcador para usar depois do retorno. Os outros marcadores aparecem só com o título. */
 function rdMarcadorHtml(s, m, principal){
-  const msgs = (RD_MARC_MSGS[m.chave]||[]).map((x,i)=>({x,i})).filter(({x})=>{
-    if(m.chave==='nao_resp') return rdNaoRespSemanas(s.id)>=3;
+  const extras = (RD_MARC_MSGS[m.chave]||[]).map((x,i)=>({x,i})).filter(({x})=>{
     if(x.so==='sem_eplanner') return !rdTemEplanner(s);
     if(x.so==='com_eplanner') return rdTemEplanner(s);
     return true; });
-  const cls = m.chave==='nao_resp' ? 'rd-mc' : 'rd-m'+m.nivel;
-  return `<div class="rd-marc ${cls} ${principal?'principal':''}">
+  const abertas = !!(RADAR_UI.respAbertas||{})[s.id+'|'+m.chave];
+  return `<div class="rd-marc rd-m${m.nivel} ${principal?'principal':''}">
     <div class="rd-marc-h">${m.chave==='metas' ? `<button type="button" class="rd-metas-link" data-open-meta-rd="${s.id}">${escapeHtml(m.txt)}</button>` : `<span>${escapeHtml(m.txt)}</span>`}</div>
     ${(m.chave==='metodo2' || m.chave==='metodo1') ? rdRitmoLentoHtml(s) : ''}
-    ${msgs.length ? `<div class="rd-marc-msgs">${msgs.map(({x,i},n)=>{ const e = rdEnvioUlt(s.id, m.chave, i);
-      const quem = e && PEOPLE[e.enviado_por] ? PEOPLE[e.enviado_por].name.split(' ')[0] : '';
-      return `<div class="rd-msg-linha"><span class="rd-msg-rot">${msgs.length>1 ? `Mensagem ${n+1} · ` : ''}${escapeHtml(x.rot)}</span>
-        <span class="rd-msg-acoes">${e ? `<small class="rd-msg-env">${icon('check','tiny')} Enviada${quem?' por '+escapeHtml(quem):''} em ${escapeHtml(tzDataCurta(e.enviado_em))}</small>` : ''}
-        ${m.chave==='contato' ? `<button type="button" class="rd-msg-btn rd-msg-btn-diario" data-rd-contato-ok="${s.id}" data-rd-diario="1" title="Registra hoje um contato pessoal, sem enviar mensagem">${icon('users','tiny')}<span>Em contato diário</span></button>` : ''}
-        <button type="button" class="rd-msg-btn" data-rd-cp="${s.id}|${m.chave}|${i}">${icon('copy','tiny')}<span>Copiar</span></button>
-        <button type="button" class="rd-msg-btn rd-msg-btn-env" data-rd-env="${s.id}|${m.chave}|${i}">${icon('check','tiny')}<span>Enviado</span></button></span></div>`; }).join('')}</div>` : ''}
+    ${principal ? `<div class="rd-marc-msgs">${RD_MARC_MSGS.ciclo.map((x,i)=>rdMsgLinhaHtml(s, 'ciclo', x, i, `Mensagem ${i+1} · ${x.rot}`)).join('')}</div>
+      ${extras.length ? `<button type="button" class="rd-resp-tog" data-rd-resp="${s.id}|${m.chave}">${icon(abertas?'up':'down','tiny')} Respostas prontas para depois do retorno (${extras.length})</button>
+      ${abertas ? `<div class="rd-marc-msgs rd-resp">${extras.map(({x,i})=>rdMsgLinhaHtml(s, m.chave, x, i, x.rot)).join('')}</div>` : ''}` : ''}` : ''}
   </div>`;
+}
+/* ================= RADAR · CASOS (modelo de trabalho de 17/12/2026) =================
+   Sinal (automático) → Caso (humano). Quando a Viviane age, o mentorado vira um caso com retorno, motivo,
+   fila (quem está com ele) e data de revisita. ACOMPANHAR (Viviane) → DESENVOLVER (Sandra) → ACOMPANHAR.
+   Filas: viviane · sandra · acompanhar (aplicação da orientação da Sandra) · decisao (Murilo, degraus 5 e 6
+   da escada) · tratativa (saiu da fila até a revisita) · inativo (contato uma vez por mês).
+   Tabelas: radar_casos (um por mentorado) e radar_caso_eventos (linha do tempo). */
+const RC_MOTIVOS = [['tempo','Tempo e rotina'],['acesso','Acesso ou técnica'],['nicho','Nicho, persona ou posicionamento'],['inseguranca','Insegurança ou bloqueio'],['conteudo','Conteúdo ou método'],['pessoal','Pessoal ou saúde'],['financeiro','Financeiro'],['fora','Já fez fora do ePLAT']];
+const RC_MOT_DEV = ['nicho','inseguranca','conteudo'];
+const RC_RETORNOS = [['respondeu','Respondeu, segue sozinho'],['nao','Não respondeu'],['pontual','Dificuldade pontual'],['recorrente','Dificuldade recorrente']];
+const RC_FILAS = { viviane:'Com a Viviane', sandra:'Com a Sandra', acompanhar:'Acompanhar aplicação', decisao:'Com o Murilo', tratativa:'Em tratativa', inativo:'Inativo' };
+const RC_FORMATOS = ['Contato','Encontro individual','Live','Mastermind'];
+const RC_ESCADA = [null,
+  { quem:'Viviane', acao:'Mensagem 1 (WhatsApp)' },
+  { quem:'Viviane', acao:'Mensagem 2 + áudio curto' },
+  { quem:'Viviane', acao:'Ligação' },
+  { quem:'Sandra',  acao:'Contato pessoal com convite para encontro de desenvolvimento' },
+  { quem:'Murilo',  acao:'Áudio pessoal do Murilo' },
+  { quem:'Murilo',  acao:'Decisão: ritmo lento formal (padrão), pausa combinada ou inativo' } ];
+const RC_SANDRA = 'a29026ae-d252-4456-bb26-eec09ba778c4', RC_VIVIANE = 'e5c2dc7b-bdcb-41a3-bebf-ee416d96fd28', RC_MURILO = '8b4539a4-4c0e-4be5-a9d3-0b13eba7c8c3', RC_MARI = 'b01a4425-1ba8-4703-9c40-3301a0de7249';
+const RC_EV = {};      // aluno_id -> eventos (linha do tempo), carregados ao abrir a ficha
+const RC_ENV = {};     // aluno_id -> mensagens do Radar enviadas (todas), para a linha do tempo
+function rcHoje(){ return new Date(Date.now()-3*3600000).toISOString().slice(0,10); }
+function rcMaisDias(n){ const d = new Date(Date.now()-3*3600000); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function rcCaso(id){ return (RADAR_UI.casos||{})[id] || null; }
+function rcMotivoNome(k){ const m = RC_MOTIVOS.find(x=>x[0]===k); return m ? m[1] : ''; }
+function rcRetornoNome(k){ const m = RC_RETORNOS.find(x=>x[0]===k); return m ? m[1] : ''; }
+function rcPessoa(id){ return id && PEOPLE[id] ? PEOPLE[id].name.split(' ')[0] : ''; }
+/* Datas das sessões vêm em vários formatos (31/08/2026, 24092026). */
+function rcDataIso(txt){
+  const t = String(txt||'').trim(); const iso = intDataIso(t); if(iso) return iso;
+  const m = /^(\d{2})(\d{2})(\d{4})$/.exec(t); if(m) return `${m[3]}-${m[2]}-${m[1]}`;
+  const m2 = /^(\d{4})-(\d{2})-(\d{2})/.exec(t); return m2 ? m2[0] : '';
+}
+/* Sessão 1:1 nos últimos N dias: encontros registrados ou contato por Meet/presencial. */
+function rcSessaoRecente(s, dias){
+  const lim = rcMaisDias(-dias), hoje = rcHoje();
+  const ok = iso=> iso && iso>=lim && iso<=hoje;
+  return (s.sessions||[]).some(x=>ok(rcDataIso(x.date))) || (s.contatos||[]).some(c=>c.tipo && c.tipo!=='whatsapp' && ok(rcDataIso(c.data)));
+}
+function rcRetornoRecente(id, dias){ const c = rcCaso(id); return !!(c && c.retorno_em && Date.now()-new Date(c.retorno_em).getTime() < dias*86400000 && c.retorno!=='nao'); }
+/* Em embarque: entrou há até 60 dias e o Embarque ainda não terminou. Não fica vermelho nem laranja. */
+function rcEmEmbarque(s){
+  try{ if(!embCarregado) return false; const d = embDia(s); return d!=null && d<=60 && !embResumo(s.id).concluido; }catch(e){ return false; }
+}
+/* Situação do caso para as filas. */
+function rcSituacao(x){
+  const c = rcCaso(x.s.id), hoje = rcHoje();
+  if(x.a.embarque) return 'embarque';
+  if(!c) return x.a.nivel>0 ? 'viviane' : 'ok';
+  const venceu = !c.revisita || c.revisita<=hoje;
+  if(c.fila==='sandra' || c.fila==='decisao') return c.fila;
+  if(c.fila==='inativo') return venceu ? 'viviane' : 'inativo';
+  if(c.fila==='acompanhar') return venceu ? 'viviane' : 'acompanhar';
+  if(c.fila==='tratativa') return venceu ? (x.a.nivel>0 ? 'viviane' : 'ok') : 'tratativa';
+  return x.a.nivel>0 || c.degrau>0 ? 'viviane' : 'ok';
+}
+async function rcSalvar(sid, patch, ev){
+  const agora = new Date().toISOString();
+  const row = Object.assign({ aluno_id:sid }, rcCaso(sid)||{}, patch, { atualizado_em:agora, atualizado_por:currentUser.id });
+  const { data, error } = await sb.from('radar_casos').upsert(row, { onConflict:'aluno_id' }).select().single();
+  if(error) throw error;
+  RADAR_UI.casos = RADAR_UI.casos || {}; RADAR_UI.casos[sid] = data;
+  if(ev){
+    const e = Object.assign({ aluno_id:sid, fila:data.fila, revisita:data.revisita, degrau:data.degrau, por:currentUser.id }, ev);
+    const r = await sb.from('radar_caso_eventos').insert(e).select().single();
+    if(r.error) throw r.error;
+    if(RC_EV[sid]) RC_EV[sid].unshift(r.data);
+  }
+  return data;
+}
+/* Ao marcar uma das duas mensagens do ciclo como enviada, o caso nasce (ou anda na escada). */
+async function rcAoEnviar(sid, i){
+  const c = rcCaso(sid);
+  try{
+    if(!c || c.fila==='tratativa' || c.fila==='acompanhar' || c.fila==='inativo') await rcSalvar(sid, { fila:'viviane', degrau:Math.max(1, (c&&c.degrau)||0), revisita:rcMaisDias(3) }, { tipo:'mensagem', texto:`Mensagem ${i+1} enviada (${RD_MARC_MSGS.ciclo[i].rot})` });
+    else await rcSalvar(sid, { revisita:rcMaisDias(3) }, { tipo:'mensagem', texto:`Mensagem ${i+1} enviada (${RD_MARC_MSGS.ciclo[i].rot})` });
+  }catch(e){ console.error('radar caso', e); }
+}
+function rcFaixaHtml(s, sit){
+  const c = rcCaso(s.id);
+  if(sit==='embarque') return `<div class="rc-faixa rc-f-embarque">${icon('home','tiny')} <strong>EM EMBARQUE</strong> · o Radar passa a contar depois do Embarque e do desenvolvimento inicial com a Sandra</div>`;
+  if(!c || sit==='ok') return '';
+  const partes = [];
+  if(c.retorno) partes.push(`último retorno: <strong>${escapeHtml(rcRetornoNome(c.retorno))}</strong>${c.retorno_em ? ' em '+escapeHtml(tzDataCurta(c.retorno_em)) : ''}`);
+  if(c.motivo) partes.push(`motivo: <strong>${escapeHtml(rcMotivoNome(c.motivo))}</strong>`);
+  if(c.revisita) partes.push(`revisita ${escapeHtml(tzDataCurta(c.revisita))}`);
+  if(c.degrau>0) partes.push(`escada ${c.degrau}/6 · ${escapeHtml(RC_ESCADA[c.degrau].quem)}: ${escapeHtml(RC_ESCADA[c.degrau].acao)}`);
+  if(c.decisao) partes.push(`decisão: <strong>${escapeHtml(c.decisao)}</strong>`);
+  const rot = sit==='viviane' && c.fila!=='viviane' ? 'REVISITA HOJE' : (RC_FILAS[c.fila]||'').toUpperCase();
+  return `<div class="rc-faixa rc-f-${sit}"><strong>${escapeHtml(rot)}</strong>${partes.length ? ' · '+partes.join(' · ') : ''}</div>`;
+}
+function rcBotoesHtml(s, sit){
+  const b = [];
+  if(sit==='embarque') return '';
+  const c = rcCaso(s.id);
+  if(sit==='sandra') b.push(`<button type="button" class="btn-mini rc-btn" data-rc-dev="${s.id}">${icon('target','tiny')}<span> Registrar devolutiva</span></button>`);
+  if(sit==='decisao') b.push(`<button type="button" class="btn-mini rc-btn" data-rc-dec="${s.id}">${icon('award','tiny')}<span> ${c && c.degrau>=6 ? 'Decidir' : 'Áudio do Murilo'}</span></button>`);
+  b.push(`<button type="button" class="btn-mini rc-btn" data-rc-ret="${s.id}">${icon('check','tiny')}<span> Registrar retorno</span></button>`);
+  return b.join('');
+}
+/* ---------- Registrar retorno (Viviane) ---------- */
+function rcRetornoModal(s){
+  const c = rcCaso(s.id) || {};
+  const prim = s.name.split(' ')[0];
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-body form-modal rc-modal">
+      <div class="cat">Radar dos Mentorados · ${escapeHtml(s.name)}</div>
+      <h3>Registrar retorno</h3>
+      <div class="field full"><label>Como ${escapeHtml(prim)} respondeu?</label>
+        <div class="rc-opcoes">${RC_RETORNOS.map(([k,l])=>`<label class="rc-op"><input type="radio" name="rc-ret" value="${k}"> ${escapeHtml(l)}</label>`).join('')}</div></div>
+      <div class="field full" id="rc-mot-box" hidden><label>Motivo</label>
+        <select class="ps-input rc-select" id="rc-mot"><option value="">Escolha…</option>${RC_MOTIVOS.map(([k,l])=>`<option value="${k}" ${c.motivo===k?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select></div>
+      <div class="field full" id="rc-rec-box" hidden><label>O que o histórico mostra?</label>
+        <div class="rc-opcoes"><label class="rc-op"><input type="radio" name="rc-rec" value="nova"> Nova dificuldade (vai para a Sandra)</label><label class="rc-op"><input type="radio" name="rc-rec" value="aplicacao"> Falta de aplicação (sobe um degrau na escada)</label></div></div>
+      <div class="field full" id="rc-tempo-box" hidden><label>Ações para tempo e rotina</label>
+        <label class="rc-op"><input type="checkbox" id="rc-rl" ${s.ritmoLento?'checked disabled':''}> Ativar o ritmo lento (aulas de 1 em 1 e uma meta por vez)</label>
+        <small class="rc-dica">Ajuste também o ePLANNER e dê novo prazo às metas vencidas em Minhas Metas.</small></div>
+      <div class="field full" id="rc-fora-box" hidden><small class="rc-dica">Marque com ${escapeHtml(prim)} as tarefas no Dashboard. O alerta de Dashboard parado fica suspenso por 7 dias.</small></div>
+      <div class="field full"><label>Observação <span class="rc-opc">(OPCIONAL)</span></label><textarea class="ps-input" id="rc-obs" rows="3" placeholder="O que ${escapeHtml(prim)} disse, o que foi combinado…"></textarea></div>
+      <div class="field full" id="rc-rev-box"><label>Revisitar em</label><input class="ps-input" type="date" id="rc-rev" value="${rcMaisDias(7)}"></div>
+      <p class="rc-dest" id="rc-dest"></p>
+      <div class="modal-actions rc-acoes"><button type="button" class="btn-outline" id="rc-cancelar">Cancelar</button><button type="button" class="btn-accent" id="rc-salvar">${icon('check','tiny')} Salvar</button></div>
+    </div>`;
+  modalReturnTo = null; modalCloseGuard = null;
+  document.getElementById('modal-backdrop').classList.add('open');
+  const q = sel=>document.querySelector('#modal '+sel);
+  const val = n=>{ const r = document.querySelector(`#modal input[name="${n}"]:checked`); return r ? r.value : ''; };
+  const destino = ()=>{
+    const ret = val('rc-ret'), mot = q('#rc-mot').value, rec = val('rc-rec'), deg = c.degrau||0;
+    if(!ret) return null;
+    if(ret==='nao' || (ret==='recorrente' && rec==='aplicacao')){ const d = Math.min(6, deg+1); return { fila: d<=3?'viviane': d===4?'sandra':'decisao', degrau:d, revisita:rcMaisDias(7), txt:`Sobe para o degrau ${d}/6 da escada: ${RC_ESCADA[d].quem} · ${RC_ESCADA[d].acao}.` }; }
+    if(ret==='recorrente' && rec==='nova') return { fila:'sandra', degrau:0, revisita:null, txt:'Vai para a fila da Sandra (nova dificuldade).' };
+    if(ret==='recorrente') return null;
+    if(ret==='pontual' && RC_MOT_DEV.includes(mot)) return { fila:'sandra', degrau:0, revisita:null, txt:'Dificuldade de desenvolvimento: vai para a fila da Sandra.' };
+    return { fila:'tratativa', degrau:0, revisita:q('#rc-rev').value || rcMaisDias(7), txt:'Sai da fila até a data de revisita. Nesse dia o Radar olha de novo.' };
+  };
+  const atualizar = ()=>{
+    const ret = val('rc-ret'), mot = q('#rc-mot').value;
+    q('#rc-mot-box').hidden = !ret || ret==='nao';
+    q('#rc-rec-box').hidden = ret!=='recorrente';
+    q('#rc-tempo-box').hidden = !(ret && ret!=='nao' && mot==='tempo');
+    q('#rc-fora-box').hidden = !(ret && ret!=='nao' && mot==='fora');
+    const d = destino();
+    q('#rc-rev-box').hidden = !d || d.fila!=='tratativa';
+    q('#rc-dest').textContent = d ? d.txt : '';
+  };
+  document.querySelectorAll('#modal input[type=radio]').forEach(r=>r.addEventListener('change', atualizar));
+  q('#rc-mot').addEventListener('change', atualizar);
+  q('#rc-cancelar').addEventListener('click', closeModal);
+  q('#rc-salvar').addEventListener('click', async (e)=>{
+    const ret = val('rc-ret'), mot = ret==='nao' ? null : (q('#rc-mot').value || null);
+    if(!ret){ showAppAviso('Escolha como o mentorado respondeu.'); return; }
+    if(ret!=='nao' && !mot){ showAppAviso('Escolha o motivo.'); q('#rc-mot').focus(); return; }
+    if(ret==='recorrente' && !val('rc-rec')){ showAppAviso('Diga se é uma nova dificuldade ou falta de aplicação.'); return; }
+    const d = destino(); const obs = q('#rc-obs').value.trim();
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Salvando…';
+    try{
+      const rl = q('#rc-rl');
+      if(rl && rl.checked && !rl.disabled && !q('#rc-tempo-box').hidden){
+        const upd = { ritmo_lento:true, ritmo_lento_em:new Date().toISOString(), ritmo_lento_por:currentUser.id };
+        const { error } = await sb.from('profiles').update(upd).eq('id', s.id); if(error) throw error;
+        s.ritmoLento = true; s.ritmoLentoEm = upd.ritmo_lento_em; s.ritmoLentoPor = upd.ritmo_lento_por;
+      }
+      await rcSalvar(s.id, { fila:d.fila, degrau:d.degrau, revisita:d.revisita, retorno:ret, retorno_em:new Date().toISOString(), motivo:mot, decisao:null },
+        { tipo:'retorno', retorno:ret, motivo:mot, texto:[obs, d.txt].filter(Boolean).join('\n') + (rl && rl.checked && !rl.disabled && !q('#rc-tempo-box').hidden ? '\nRitmo lento ativado.' : '') });
+      reallyCloseModal(); rcDepois();
+    }catch(err){ console.error(err); showAppAviso('Não foi possível salvar: '+((err&&err.message)||'')); btn.disabled = false; btn.innerHTML = `${icon('check','tiny')} Salvar`; }
+  });
+}
+/* ---------- Devolutiva (Sandra) ---------- */
+function rcDevolutivaModal(s){
+  const c = rcCaso(s.id) || {};
+  const prim = s.name.split(' ')[0];
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-body form-modal rc-modal">
+      <div class="cat">Radar dos Mentorados · ${escapeHtml(s.name)}</div>
+      <h3>Registrar devolutiva</h3>
+      ${c.motivo ? `<p class="rc-dica">Motivo trazido pela Viviane: <strong>${escapeHtml(rcMotivoNome(c.motivo))}</strong>${c.degrau===4 ? ' · degrau 4 da escada (sem resposta às mensagens da Viviane)' : ''}</p>` : ''}
+      <div class="field full"><label>Orientação dada</label><textarea class="ps-input" id="rcd-txt" rows="4" placeholder="O que foi orientado e o que ${escapeHtml(prim)} se comprometeu a fazer…"></textarea></div>
+      <div class="field full"><label>Formato</label><select class="ps-input rc-select" id="rcd-fmt">${RC_FORMATOS.map(f=>`<option>${f}</option>`).join('')}</select></div>
+      <label class="rc-op"><input type="checkbox" id="rcd-mari"> Sinalizar a Mari para agendar o encontro</label>
+      <div class="field full"><label>Viviane acompanha a aplicação em</label><input class="ps-input" type="date" id="rcd-rev" value="${rcMaisDias(7)}"></div>
+      <div class="modal-actions rc-acoes"><button type="button" class="btn-outline" id="rcd-cancelar">Cancelar</button><button type="button" class="btn-accent" id="rcd-salvar">${icon('check','tiny')} Salvar e devolver para a Viviane</button></div>
+    </div>`;
+  modalReturnTo = null; modalCloseGuard = null;
+  document.getElementById('modal-backdrop').classList.add('open');
+  const q = sel=>document.querySelector('#modal '+sel);
+  q('#rcd-cancelar').addEventListener('click', closeModal);
+  q('#rcd-salvar').addEventListener('click', async (e)=>{
+    const txt = q('#rcd-txt').value.trim(), fmt = q('#rcd-fmt').value, mari = q('#rcd-mari').checked, rev = q('#rcd-rev').value || rcMaisDias(7);
+    if(!txt){ showAppAviso('Escreva a orientação dada.'); q('#rcd-txt').focus(); return; }
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Salvando…';
+    try{
+      if(mari){
+        const { error } = await sb.from('tarefas').insert({ titulo:`Agendar encontro · ${s.name.split(/\s+/).slice(0,2).join(' ')} (pedido da Sandra)`.slice(0,200),
+          descricao:`Pedido da Sandra pelo Radar dos Mentorados.\nFormato: ${fmt}.\n\n${txt}`, responsavel_id:RC_MARI, criador_id:currentUser.id, prioridade:'alta', prazo_data:rcMaisDias(2), origem:'radar', origem_ref:'radar:'+s.id });
+        if(error) throw error;
+      }
+      const r = { data:intHojeTxt(), texto:`Devolutiva do Desenvolvimento (Radar) · ${fmt}\n\n${txt}`, autorNome:(currentUserProfile&&currentUserProfile.name)||'—', criadoEm:new Date().toISOString() };
+      try{ r.id = await syncInternalRecordInsert(s.id, r); (s.registrosInternos = s.registrosInternos || []).unshift(r); }catch(err){ console.warn('registro interno', err); }
+      await rcSalvar(s.id, { fila:'acompanhar', degrau:0, revisita:rev }, { tipo:'devolutiva', formato:fmt, texto:txt + (mari ? '\nMari sinalizada para agendar.' : '') });
+      reallyCloseModal(); rcDepois();
+    }catch(err){ console.error(err); showAppAviso('Não foi possível salvar: '+((err&&err.message)||'')); btn.disabled = false; btn.innerHTML = `${icon('check','tiny')} Salvar e devolver para a Viviane`; }
+  });
+}
+/* ---------- Escada: degraus 5 (áudio do Murilo) e 6 (decisão) ---------- */
+function rcDecisaoModal(s){
+  const c = rcCaso(s.id) || {};
+  const prim = s.name.split(' ')[0];
+  const ult = c.degrau>=6;
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-body form-modal rc-modal">
+      <div class="cat">Radar dos Mentorados · ${escapeHtml(s.name)}</div>
+      <h3>${ult ? 'Decisão do último degrau' : 'Áudio pessoal do Murilo'}</h3>
+      <p class="rc-dica">${ult ? `${escapeHtml(prim)} passou 5 semanas sem responder à Viviane, à Sandra e ao Murilo. Escolha como o contrato segue. Padrão: ritmo lento formal.` : `Degrau 5 da escada. Envie um áudio pessoal para ${escapeHtml(prim)} e registre aqui. Se responder, use "Registrar retorno".`}</p>
+      ${ult ? `<div class="rc-opcoes">
+        <label class="rc-op"><input type="radio" name="rc-dec" value="ritmo" checked> Ritmo lento formal (continua, com um passo por vez)</label>
+        <label class="rc-op"><input type="radio" name="rc-dec" value="pausa"> Pausa combinada (se responder em algum momento)</label>
+        <label class="rc-op"><input type="radio" name="rc-dec" value="inativo"> Inativo (sai da fila diária; contato uma vez por mês)</label></div>
+        <div class="field full" id="rcx-rev-box" hidden><label>Pausa até</label><input class="ps-input" type="date" id="rcx-rev" value="${rcMaisDias(30)}"></div>` : ''}
+      <div class="field full"><label>Observação <span class="rc-opc">(OPCIONAL)</span></label><textarea class="ps-input" id="rcx-obs" rows="3"></textarea></div>
+      <div class="modal-actions rc-acoes"><button type="button" class="btn-outline" id="rcx-cancelar">Cancelar</button><button type="button" class="btn-accent" id="rcx-salvar">${icon('check','tiny')} ${ult ? 'Salvar decisão' : 'Áudio enviado'}</button></div>
+    </div>`;
+  modalReturnTo = null; modalCloseGuard = null;
+  document.getElementById('modal-backdrop').classList.add('open');
+  const q = sel=>document.querySelector('#modal '+sel);
+  document.querySelectorAll('#modal input[name="rc-dec"]').forEach(r=>r.addEventListener('change', ()=>{ q('#rcx-rev-box').hidden = r.value!=='pausa' || !r.checked; }));
+  q('#rcx-cancelar').addEventListener('click', closeModal);
+  q('#rcx-salvar').addEventListener('click', async (e)=>{
+    const obs = q('#rcx-obs').value.trim(); const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Salvando…';
+    try{
+      if(!ult){
+        await rcSalvar(s.id, { fila:'decisao', degrau:6, revisita:rcMaisDias(7) }, { tipo:'escada', texto:['Áudio pessoal do Murilo enviado. Sobe para o degrau 6/6 (decisão) se não houver resposta.', obs].filter(Boolean).join('\n') });
+      } else {
+        const r = document.querySelector('#modal input[name="rc-dec"]:checked'); const v = r ? r.value : 'ritmo';
+        if(v==='ritmo' && !s.ritmoLento){
+          const upd = { ritmo_lento:true, ritmo_lento_em:new Date().toISOString(), ritmo_lento_por:currentUser.id };
+          const { error } = await sb.from('profiles').update(upd).eq('id', s.id); if(error) throw error;
+          s.ritmoLento = true; s.ritmoLentoEm = upd.ritmo_lento_em; s.ritmoLentoPor = upd.ritmo_lento_por;
+        }
+        const nome = v==='ritmo' ? 'Ritmo lento formal' : v==='pausa' ? 'Pausa combinada' : 'Inativo';
+        const patch = v==='inativo' ? { fila:'inativo', degrau:0, revisita:rcMaisDias(30), decisao:nome } : v==='pausa' ? { fila:'tratativa', degrau:0, revisita:q('#rcx-rev').value || rcMaisDias(30), decisao:nome } : { fila:'tratativa', degrau:0, revisita:rcMaisDias(14), decisao:nome };
+        await rcSalvar(s.id, patch, { tipo:'decisao', texto:[nome, obs].filter(Boolean).join('\n') });
+      }
+      reallyCloseModal(); rcDepois();
+    }catch(err){ console.error(err); showAppAviso('Não foi possível salvar: '+((err&&err.message)||'')); btn.disabled = false; btn.textContent = ult ? 'Salvar decisão' : 'Áudio enviado'; }
+  });
+}
+function rcDepois(){ if(currentView==='radar') renderRadar(); else if(currentView==='interno') renderInterno(); }
+function rcBind(root){
+  root.querySelectorAll('[data-rc-ret]').forEach(b=>b.addEventListener('click', ()=>{ const s = getStudent(b.dataset.rcRet); if(s) rcRetornoModal(s); }));
+  root.querySelectorAll('[data-rc-dev]').forEach(b=>b.addEventListener('click', ()=>{ const s = getStudent(b.dataset.rcDev); if(s) rcDevolutivaModal(s); }));
+  root.querySelectorAll('[data-rc-dec]').forEach(b=>b.addEventListener('click', ()=>{ const s = getStudent(b.dataset.rcDec); if(s) rcDecisaoModal(s); }));
+}
+/* ---------- Indicadores da equipe (saíram da cor do mentorado) ---------- */
+function rcEquipeHtml(lista){
+  const semContato = lista.filter(x=>!x.a.embarque && x.a.equipe.some(m=>m.chave==='contato')).length;
+  const naoResp = lista.filter(x=>!x.a.embarque && x.a.equipe.some(m=>m.chave==='nao_responde')).length;
+  const hoje = rcHoje();
+  const sandraAtras = lista.filter(x=>{ const c = rcCaso(x.s.id); return c && c.fila==='sandra' && Date.now()-new Date(c.atualizado_em).getTime() > 7*86400000; }).length;
+  const ret7 = Object.values(RADAR_UI.casos||{}).filter(c=>c.retorno_em && Date.now()-new Date(c.retorno_em).getTime() < 7*86400000).length;
+  const revAtras = lista.filter(x=>{ const c = rcCaso(x.s.id); return c && c.revisita && c.revisita < hoje && ['tratativa','acompanhar','inativo'].includes(c.fila) && x.a.nivel>0; }).length;
+  const t = (rot, v, alerta, dica)=>`<div class="rc-eq ${alerta?'alerta':''}" title="${escapeAttr(dica)}"><span>${rot}</span><strong>${v}</strong></div>`;
+  return `<div class="rc-equipe"><div class="rc-equipe-tit">${icon('users','tiny')} INDICADORES DA EQUIPE</div><div class="rc-eq-grid">
+    ${t('Retornos registrados (7 dias)', ret7, false, 'Casos com retorno registrado nos últimos 7 dias')}
+    ${t('Sem contato pessoal há 14 dias', semContato, semContato>0, 'Mentorados sem WhatsApp, encontro ou cobrança da equipe nos últimos 14 dias')}
+    ${t('Mensagens sem resposta há 14 dias', naoResp, false, 'A equipe escreveu no Acompanhamento e o mentorado não respondeu há 14 dias ou mais')}
+    ${t('Na fila da Sandra há mais de 7 dias', sandraAtras, sandraAtras>0, 'Casos encaminhados para a Sandra sem devolutiva há mais de 7 dias')}
+    ${t('Revisitas atrasadas', revAtras, revAtras>0, 'Casos cuja data de revisita já passou')}
+  </div></div>`;
+}
+/* ---------- Ficha única: seção "Radar e caso" no Acompanhamento Interno ---------- */
+async function rcCarregarFicha(sid){
+  if(RC_EV[sid] && RC_ENV[sid]) return;
+  try{
+    const [ev, en, cs] = await Promise.all([
+      sb.from('radar_caso_eventos').select('*').eq('aluno_id', sid).order('em', {ascending:false}),
+      sb.from('radar_envios').select('marcador,msg,enviado_por,enviado_em').eq('aluno_id', sid).order('enviado_em', {ascending:false}),
+      sb.from('radar_casos').select('*').eq('aluno_id', sid).maybeSingle() ]);
+    RC_EV[sid] = (ev && ev.data) || []; RC_ENV[sid] = (en && en.data) || [];
+    if(cs && cs.data){ RADAR_UI.casos = RADAR_UI.casos || {}; RADAR_UI.casos[sid] = cs.data; }
+  }catch(e){ console.warn('ficha radar', e); RC_EV[sid] = RC_EV[sid] || []; RC_ENV[sid] = RC_ENV[sid] || []; }
+  if(currentView==='interno' && currentStudentId===sid) renderInterno();
+}
+function rcLinhaTempo(s){
+  const it = [];
+  const add = (iso, ic, tit, txt, quem)=>{ if(iso) it.push({ iso:String(iso), ic, tit, txt, quem }); };
+  (RC_EV[s.id]||[]).forEach(e=>{
+    const tit = e.tipo==='retorno' ? `Retorno: ${rcRetornoNome(e.retorno)}${e.motivo ? ' · '+rcMotivoNome(e.motivo) : ''}` : e.tipo==='devolutiva' ? `Devolutiva da Sandra${e.formato ? ' · '+e.formato : ''}` : e.tipo==='decisao' ? 'Decisão do último degrau' : e.tipo==='escada' ? 'Escada de reengajamento' : 'Mensagem do Radar';
+    add(e.em, e.tipo==='devolutiva' ? 'target' : e.tipo==='retorno' ? 'check' : 'comment', tit, e.texto||'', rcPessoa(e.por));
+  });
+  (RC_ENV[s.id]||[]).forEach(e=>{ if(e.marcador==='ciclo') return; const m = (RD_MARC_MSGS[e.marcador]||[])[e.msg]; add(e.enviado_em, 'comment', 'Mensagem do Radar', m ? m.rot : e.marcador, rcPessoa(e.enviado_por)); });
+  (s.contatos||[]).forEach(c=>{ const iso = rcDataIso(c.data); if(iso && !/pelo Radar/.test(c.resumo||'')) add(iso+'T12:00:00', c.tipo==='whatsapp' ? 'comment' : 'video', c.tipo==='whatsapp' ? 'Contato por WhatsApp' : 'Encontro', c.resumo||'', c.responsavel||''); });
+  (s.sessions||[]).forEach(x=>{ const iso = rcDataIso(x.date); if(iso) add(iso+'T12:00:00', 'video', x.title || 'Sessão 1:1', String(x.notes||'').slice(0,280), x.responsavel||''); });
+  (s.registrosInternos||[]).forEach(r=>{ if(/^Devolutiva do Desenvolvimento \(Radar\)/.test(r.texto||'')) return; const iso = r.criadoEm || (rcDataIso(r.data) ? rcDataIso(r.data)+'T12:00:00' : ''); add(iso, 'lock', 'Registro interno', String(r.texto||'').slice(0,280), r.autorNome||''); });
+  ((typeof NPS_UI!=='undefined' && NPS_UI.rows)||[]).filter(n=>n.aluno_id===s.id).forEach(n=>add(n.created_at, 'chart', `NPS: nota ${n.nota} aos ${n.marco} meses`, n.comentario||'', ''));
+  return it.sort((a,b)=>b.iso.localeCompare(a.iso));
+}
+function rcFichaHtml(s){
+  if(!radarPode()) return '';
+  if(RADAR_UI.rows===null && !RADAR_UI.carregando && !RADAR_UI.erro) radarCarregar().then(()=>{ if(currentView==='interno') renderInterno(); });
+  if(!RC_EV[s.id] || !RC_ENV[s.id]){ rcCarregarFicha(s.id); return '<div class="empty-state">Carregando…</div>'; }
+  const r = (RADAR_UI.rows||[]).find(x=>x.aluno_id===s.id);
+  let a = null; try{ if(r){ a = rdAvaliar(s, r); } }catch(e){}
+  const sit = a ? rcSituacao({ s, a }) : (rcCaso(s.id) ? rcCaso(s.id).fila : 'ok');
+  const cor = !a ? '' : a.embarque ? 'embarque' : a.nivel===2 ? 'vermelho' : a.nivel===1 ? 'amarelo' : 'verde';
+  const linhas = rcLinhaTempo(s);
+  const LIM = 25; const todas = RADAR_UI.fichaTudo===s.id;
+  return `<div class="rc-ficha">
+    <div class="rc-ficha-topo">
+      ${a ? `<span class="rc-sinal rc-s-${cor}"></span><strong>${a.embarque ? 'Em embarque' : a.motivos.length ? escapeHtml(a.motivos[0].txt) : 'Tudo em dia'}</strong>` : '<strong>Fora do Radar</strong>'}
+      <span class="rc-ficha-acoes">${rcBotoesHtml(s, sit)}</span>
+    </div>
+    ${rcFaixaHtml(s, sit)}
+    <div class="rc-tl">${linhas.slice(0, todas ? linhas.length : LIM).map(l=>`<div class="rc-tl-it"><span class="rc-tl-ic">${icon(l.ic,'tiny')}</span><div><div class="rc-tl-h"><strong>${escapeHtml(l.tit)}</strong><small>${escapeHtml(tzDataCurta(l.iso))}${l.quem ? ' · '+escapeHtml(l.quem) : ''}</small></div>${l.txt ? `<div class="rc-tl-txt">${escapeHtml(l.txt)}</div>` : ''}</div></div>`).join('') || '<div class="empty-state">Nada registrado ainda.</div>'}</div>
+    ${linhas.length>LIM && !todas ? `<button type="button" class="link-btn" data-rc-tudo="${s.id}">Ver tudo (${linhas.length})</button>` : ''}
+  </div>`;
+}
+function rcFichaBind(root, s){
+  rcBind(root);
+  root.querySelectorAll('[data-rc-tudo]').forEach(b=>b.addEventListener('click', ()=>{ RADAR_UI.fichaTudo = b.dataset.rcTudo; renderInterno(); }));
 }
 function rdUltContatoDias(s){
   let melhor = null;
@@ -28429,9 +28839,11 @@ async function scPreencherCasos(){
       } else {
         const peso = x=>x.a.motivos.filter(m=>m.nivel===2).length*10 + x.a.motivos.length;
         const pick = nv=>{ const c = lista.filter(x=>x.a.nivel===nv && !(nv===2 && rdNaoRespAtivo(x.s.id))).sort((a,b)=>peso(b)-peso(a)); return c.find(x=>!recentes.has(x.s.id)) || c[0] || null; };
-        const v = pick(2), l = pick(1);
-        const partes = [v ? v.s.name+' (vermelho)' : null, l ? l.s.name+' (laranja)' : null].filter(Boolean);
-        tipo = 'radar'; ids = [v ? v.s.id : null, l ? l.s.id : null];
+        /* 17/12/2026: com os casos do Radar, o dia da Sandra começa pela fila dela (encaminhados pela Viviane). */
+        const filaS = lista.filter(x=>rcSituacao(x)==='sandra').slice(0, 4);
+        const v = filaS.length ? null : pick(2), l = filaS.length ? null : pick(1);
+        const partes = filaS.length ? filaS.map(x=>x.s.name+' (fila da Sandra)') : [v ? v.s.name+' (vermelho)' : null, l ? l.s.name+' (laranja)' : null].filter(Boolean);
+        tipo = 'radar'; ids = filaS.length ? filaS.map(x=>x.s.id) : [v ? v.s.id : null, l ? l.s.id : null];
         titulo = partes.length ? sub.titulo.replace(SC_MARCA, scNomes(partes)) : 'Radar dos Mentorados: nenhum caso em vermelho ou laranja hoje.';
       }
       const { error } = await sb.rpc('sandra_casos_registrar', { p_sub:sub.id, p_titulo:titulo, p_tipo:tipo, p_ids:ids });
@@ -28457,6 +28869,9 @@ async function radarCarregar(){
     RADAR_UI.naoResp = {}; ((nr && nr.data) || []).forEach(x=>{ RADAR_UI.naoResp[x.aluno_id] = x; });
     const en = await sb.from('radar_envios').select('aluno_id,marcador,msg,enviado_por,enviado_em').gte('enviado_em', new Date(Date.now()-30*86400000).toISOString()).order('enviado_em', {ascending:false});
     RADAR_UI.envios = {}; ((en && en.data) || []).forEach(x=>{ const k = x.aluno_id+'|'+x.marcador+'|'+x.msg; if(!RADAR_UI.envios[k]) RADAR_UI.envios[k] = x; });
+    const rc = await sb.from('radar_casos').select('*');
+    RADAR_UI.casos = {}; ((rc && rc.data) || []).forEach(x=>{ RADAR_UI.casos[x.aluno_id] = x; });
+    try{ await embCarregar(); }catch(e){ console.warn('embarque no radar', e); }
   }catch(e){ console.error('radar_mentorados', e); RADAR_UI.erro = true; RADAR_UI.rows = null; }
   RADAR_UI.carregando = false;
   if(currentView==='radar') renderRadar();
@@ -28634,14 +29049,18 @@ function renderRadarMentorados(el){
   const verFin = rdVerFinanceiro();
   const lista = (RADAR_UI.rows||[]).map(r=>{ const s = getStudent(r.aluno_id); if(!s) return null; const a = rdAvaliar(s, r); a.naoResp = a.nivel===2 && rdNaoRespAtivo(s.id); return { s, r, a }; }).filter(Boolean);
   const ord = a=> a.naoResp ? -1 : a.nivel;
-  lista.forEach(x=>{ x.trat = rdEmTratamento(x.s, x.a); });
-  lista.sort((x,y)=> ord(y.a)-ord(x.a) || (!!x.trat - !!y.trat) || y.a.motivos.filter(m=>m.nivel===2).length - x.a.motivos.filter(m=>m.nivel===2).length || y.a.motivos.length-x.a.motivos.length || x.s.name.localeCompare(y.s.name,'pt-BR'));
+  lista.forEach(x=>{ x.trat = rdEmTratamento(x.s, x.a); x.sit = rcSituacao(x); });
+  const pesoSit = x=> ({ viviane:0, sandra:0, decisao:0, acompanhar:1, tratativa:1, inativo:2, embarque:3, ok:3 })[x.sit] ?? 3;
+  lista.sort((x,y)=> pesoSit(x)-pesoSit(y) || ord(y.a)-ord(x.a) || (!!x.trat - !!y.trat) || y.a.motivos.filter(m=>m.nivel===2).length - x.a.motivos.filter(m=>m.nivel===2).length || y.a.motivos.length-x.a.motivos.length || x.s.name.localeCompare(y.s.name,'pt-BR'));
   const qtd = n=>lista.filter(x=>x.a.nivel===n && !x.a.naoResp).length;
   const qtdCinza = lista.filter(x=>x.a.naoResp).length;
   const semAcao = lista.filter(x=>x.a.semAcao).length;
   const nBusca = normTxt(RADAR_UI.busca).trim();
   const f = RADAR_UI.filtro;
-  const visiveis = lista.filter(x=>(f==='todos' || (f==='vermelho' && x.a.nivel===2 && !x.a.naoResp) || (f==='cinza' && x.a.naoResp) || (f==='amarelo' && x.a.nivel===1) || (f==='verde' && x.a.nivel===0) || (f==='semacao' && x.a.semAcao))
+  const fl = RADAR_UI.fila || 'todas';
+  const nFila = k=> lista.filter(x=>x.sit===k).length;
+  const visiveis = lista.filter(x=>(f==='todos' || (f==='vermelho' && x.a.nivel===2 && !x.a.naoResp) || (f==='embarque' && x.a.embarque) || (f==='amarelo' && x.a.nivel===1) || (f==='verde' && x.a.nivel===0 && !x.a.embarque) || (f==='semacao' && x.a.semAcao))
+    && (fl==='todas' || x.sit===fl)
     && (!nBusca || normTxt(x.s.name).includes(nBusca) || normTxt((x.s.cadastro||{}).nomeCompleto).includes(nBusca)));
   const momentos = lista.flatMap(x=>rdMomentos(x.s).map(m=>Object.assign({s:x.s}, m))).sort((a,b)=>a.em-b.em);
   const cor = n=> n===2 ? 'vermelho' : n===1 ? 'amarelo' : 'verde';
@@ -28653,15 +29072,18 @@ function renderRadarMentorados(el){
   const nivelDe = (d, am, ve)=> d===null ? 'vermelho' : d>=ve ? 'vermelho' : d>=am ? 'amarelo' : '';
   el.innerHTML = `
     ${mtDevHtml(lista, momentos)}
+    ${rcEquipeHtml(lista)}
     <p class="section-sub" style="margin-top:0">Vermelhos primeiro, com o motivo escrito ao lado. Os números se atualizam sozinhos ao abrir a tela e a cada 5 minutos com ela aberta.
       <button type="button" class="link-btn" id="rd-atualizar">Atualizar</button></p>
     <div class="kpi-row rd-kpis">
       ${tile('vermelho','Em risco', qtd(2) + (lista.filter(x=>x.a.nivel===2 && !x.a.naoResp && x.trat).length ? `<small class="rd-kpi-trat">${lista.filter(x=>x.a.nivel===2 && !x.a.naoResp && x.trat).length} em tratamento</small>` : ''), 'Mostrar só os mentorados em vermelho')}
       ${tile('amarelo','Atenção', qtd(1) + (lista.filter(x=>x.a.nivel===1 && x.trat).length ? `<small class="rd-kpi-trat">${lista.filter(x=>x.a.nivel===1 && x.trat).length} em tratamento</small>` : ''), 'Mostrar só os mentorados em amarelo')}
-      ${tile('verde','Em dia', qtd(0), 'Mostrar só os mentorados em verde')}
-      ${tile('cinza','Não responsivos', qtdCinza, 'Mentorados em vermelho que, mesmo estimulados, não respondem. Voltam sozinhos ao vermelho depois de 7 dias')}
+      ${tile('verde','Em dia', lista.filter(x=>x.a.nivel===0 && !x.a.embarque).length, 'Mostrar só os mentorados em verde')}
+      ${tile('embarque','Em embarque', lista.filter(x=>x.a.embarque).length, 'Mentorados no Embarque (até 60 dias): ainda sem cor no Radar')}
       ${tile('semacao','Sem próxima ação', semAcao, 'Mentorados sem próxima ação registrada no acompanhamento')}
     </div>
+    <div class="rc-filas">${[['todas','Todos', lista.length],['viviane','Fila da Viviane', nFila('viviane')],['sandra','Fila da Sandra', nFila('sandra')],['decisao','Com o Murilo', nFila('decisao')],['acompanhar','Acompanhar aplicação', nFila('acompanhar')],['tratativa','Em tratativa', nFila('tratativa')],['inativo','Inativos', nFila('inativo')]]
+      .map(([k,l,n])=>`<button type="button" class="rc-fila ${fl===k?'on':''} ${k!=='todas' && k!=='tratativa' && k!=='inativo' && n?'tem':''}" data-rc-fila="${k}">${l} <b>${n}</b></button>`).join('')}</div>
     ${momentos.length ? (()=>{ const todosRes = momentos.every(m=>RADAR_UI.resolvidos[m.s.id+'|'+m.chave]); const fechado = todosRes && !RADAR_UI.momAberto; return `
     <div class="rd-momentos ${todosRes?'rd-mom-tudo':''}">
       ${todosRes
@@ -28681,12 +29103,12 @@ function renderRadarMentorados(el){
       ${f!=='todos' || RADAR_UI.busca.trim() ? `<button type="button" class="btn-outline" id="rd-limpar">${icon('x','tiny')} Mostrar todos</button>` : ''}
     </div>
     <div class="rd-lista">
-      ${visiveis.map(({s,r,a,trat})=>{
+      ${visiveis.map(({s,r,a,trat,sit})=>{
         const aberto = !!RADAR_UI.abertos[s.id];
         const resp = r.proxima_acao_resp && PEOPLE[r.proxima_acao_resp] ? PEOPLE[r.proxima_acao_resp].name.split(' ')[0] : '';
         const hojeISO = new Date(Date.now()-3*3600000).toISOString().slice(0,10);
         return `
-        <div class="rd-card rd-${a.naoResp ? 'cinza' : cor(a.nivel)} ${trat?'rd-em-trat':''}">
+        <div class="rd-card rd-${a.embarque ? 'embarque' : cor(a.nivel)} ${trat || ['tratativa','acompanhar','inativo'].includes(sit)?'rd-em-trat':''}">
           <div class="rd-topo">
             <span class="rd-sinal" title="${a.naoResp ? 'Não responsivo' : a.nivel===2?'Em risco':a.nivel===1?'Atenção':'Em dia'}"></span>
             ${initialsAvatar(s.initials, s.color, 34, s.avatarUrl)}
@@ -28698,13 +29120,14 @@ function renderRadarMentorados(el){
             <div class="rd-acoes">
               ${msgAcompBloqueado(msgChaveAcomp(s.id)) ? '' : `<button type="button" class="btn-mini" data-rd-conversa="${s.id}">${icon('comment','tiny')}<span> Conversa</span></button>`}
               <button type="button" class="btn-mini" data-rd-acomp="${s.id}">${icon('chart','tiny')}<span> Acompanhamento</span></button>
-              ${a.naoResp ? `<button type="button" class="btn-mini rd-nr-btn on" data-rd-nr="${s.id}" data-rd-nr-v="0" title="Volta sozinho ao vermelho em ${escapeAttr(tzDataCurta(RADAR_UI.naoResp[s.id].ate))}">${icon('back','tiny')}<span> Voltar ao vermelho</span></button>`
-                : a.nivel===2 ? `<button type="button" class="btn-mini rd-nr-btn" data-rd-nr="${s.id}" data-rd-nr-v="1" title="Estimulado e sem resposta: tira do vermelho por 7 dias">${icon('xcircle','tiny')}<span> Não responsivo</span></button>` : ''}
+              ${rcBotoesHtml(s, sit)}
             </div>
           </div>
+          ${rcFaixaHtml(s, sit)}
           ${rdNaoRespSemanas(s.id)>=3 ? `<div class="rd-nr-alerta"><span>${icon('users','tiny')} <strong>${rdNaoRespSemanas(s.id)} SEMANAS SEGUIDAS NO CINZA</strong> · tentar outros canais e levar para o Desenvolvimento</span></div>` : ''}
           ${a.naoResp ? `<div class="rd-nr-aviso">NÃO RESPONSIVO · marcado em ${escapeHtml(tzDataCurta(RADAR_UI.naoResp[s.id].marcado_em))}${PEOPLE[RADAR_UI.naoResp[s.id].por] ? ' por '+escapeHtml(PEOPLE[RADAR_UI.naoResp[s.id].por].name.split(' ')[0]) : ''} · volta ao vermelho em ${escapeHtml(tzDataCurta(RADAR_UI.naoResp[s.id].ate))}</div>` : ''}
           ${(()=>{ const lst = a.naoResp ? [{nivel:2, chave:'nao_resp', txt:`Não responsivo${rdNaoRespSemanas(s.id)>1 ? ' · '+rdNaoRespSemanas(s.id)+' semanas seguidas' : ''}`}].concat(a.motivos) : a.motivos;
+            if(a.embarque) return '';
             if(!lst.length) return `<div class="rd-ok">${icon('check','tiny')} Tudo em dia</div>`;
             return rdMarcadorHtml(s, lst[0], true) + (lst.length>1 ? `<div class="rd-outros-tit">${lst.length-1} outro${lst.length>2?'s':''} marcador${lst.length>2?'es':''} menos grave${lst.length>2?'s':''}${aberto ? '' : ': '+lst.slice(1).map(m=>escapeHtml(m.txt.split(':')[0])).join(' · ')}</div>` + (aberto ? lst.slice(1).map(m=>rdMarcadorHtml(s, m, false)).join('') : '') : ''); })()}
           <button type="button" class="rd-mais" data-rd-abrir="${s.id}">${icon(aberto?'up':'down','tiny')} ${aberto?'Esconder detalhes':'Ver detalhes'}</button>
@@ -28725,8 +29148,11 @@ function renderRadarMentorados(el){
         </div>`; }).join('') || `<div class="empty-state">${lista.length ? 'Ninguém nesse filtro.' : 'Nenhum mentorado ainda.'}</div>`}
     </div>
     ${rdMsgsPadraoHtml()}
-    <p class="rd-legenda"><strong>Como o semáforo decide</strong> (do mais grave ao menos grave; o card mostra só o mais grave e os outros ficam em Ver detalhes). <strong>Vermelho:</strong> 1. sem entrar no Plat há 14 dias ou mais, ou nunca entrou; 2. parado no Dashboard há 30 dias ou mais; 3. duas etapas ou mais atrás no método; 4. NPS de 0 a 6. <strong>Laranja:</strong> 5. não responde a equipe há 14 dias; 6. uma etapa atrás no método; 7. meta vencida sem cobrança; 8. sem contato pessoal da equipe há 14 dias (WhatsApp ou encontro no Registro de Contatos); 9. NPS 7 ou 8. <strong>Cinza:</strong> não responsivo, marcado pela equipe, por 7 dias. Cada marcador traz as mensagens de WhatsApp: Copiar já vem com os dados do mentorado e Enviado registra o envio (e conta como contato pessoal).</p>`;
+    <p class="rd-legenda"><strong>Como o Radar funciona</strong> (modelo de trabalho de 17/12/2026). <strong>Sinal (cor, automático):</strong> <strong>vermelho</strong> = sem entrar no Plat há 14 dias ou mais (ou nunca entrou), parado no Dashboard há 30 dias ou mais, duas etapas ou mais atrás no método, NPS de 0 a 6; <strong>laranja</strong> = uma etapa atrás no método, meta vencida sem cobrança, NPS 7 ou 8. Sessão 1:1 nos últimos 14 dias ou retorno registrado nos últimos 7 dias baixam "sem entrar no Plat" e "Dashboard parado" para laranja. Quem está no Embarque (até 60 dias) não recebe cor. "Sem contato pessoal" e "mensagens sem resposta" ficam nos Indicadores da equipe. <strong>Caso (humano):</strong> Viviane envia a Mensagem 1 ou 2 e registra o retorno com o motivo. Respondeu → em tratativa até a revisita. Dificuldade de desenvolvimento → fila da Sandra, que registra a devolutiva e devolve para a Viviane acompanhar a aplicação. Sem resposta → escada de reengajamento: semanas 1 a 3 Viviane (mensagem, áudio, ligação), 4 Sandra, 5 áudio do Murilo, 6 decisão (ritmo lento formal, pausa combinada ou inativo).</p>`;
   el.querySelectorAll('[data-rd-filtro]').forEach(b=>b.addEventListener('click', ()=>{ RADAR_UI.filtro = RADAR_UI.filtro===b.dataset.rdFiltro ? 'todos' : b.dataset.rdFiltro; renderRadar(); }));
+  el.querySelectorAll('[data-rc-fila]').forEach(b=>b.addEventListener('click', ()=>{ RADAR_UI.fila = b.dataset.rcFila; renderRadar(); }));
+  el.querySelectorAll('[data-rd-resp]').forEach(b=>b.addEventListener('click', ()=>{ RADAR_UI.respAbertas = RADAR_UI.respAbertas || {}; const k = b.dataset.rdResp; RADAR_UI.respAbertas[k] = !RADAR_UI.respAbertas[k]; renderRadar(); }));
+  rcBind(el);
   const lim = document.getElementById('rd-limpar'); if(lim) lim.addEventListener('click', ()=>{ RADAR_UI.filtro = 'todos'; RADAR_UI.busca = ''; renderRadar(); });
   document.getElementById('rd-atualizar').addEventListener('click', ()=>{ RADAR_UI.rows = null; renderRadar(); });
   bindBuscaInput('rd-busca', v=>{ RADAR_UI.busca = v; }, renderRadar);
@@ -28760,6 +29186,8 @@ function renderRadarMentorados(el){
     const { data, error } = await sb.from('radar_envios').insert({ aluno_id:sid, marcador:chave, msg:Number(i), enviado_por:currentUser.id }).select('aluno_id,marcador,msg,enviado_por,enviado_em').single();
     if(error){ alert('Não foi possível registrar o envio: '+(error.message||'')); b.disabled = false; return; }
     RADAR_UI.envios = RADAR_UI.envios || {}; RADAR_UI.envios[sid+'|'+chave+'|'+i] = data;
+    if(RC_ENV[sid]) RC_ENV[sid].unshift(data);
+    if(chave==='ciclo') await rcAoEnviar(sid, Number(i));
     /* Mensagem ao mentorado conta como contato pessoal (Registro de Contatos); a de meta conta também como cobrança. */
     if(!m.interno){
       const nome = (currentUserProfile && currentUserProfile.name) || '';
