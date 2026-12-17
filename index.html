@@ -14954,6 +14954,7 @@ function renderSessoes(){
   const doAgenda = LIVE_SESSIONS.filter(l=>l.studentId===s.id && l.type==='past')
     .slice().sort((a,b)=> a._eventDate===b._eventDate ? 0 : (a._eventDate<b._eventDate?1:-1))
     .map(l=>({
+      _ts: Date.parse(l._eventDate)||0,
       title: l.title, date: l.date,
       notes: l.desc || 'Encontro agendado pela equipe interna — anotações da mentora ainda não adicionadas.',
       linkGravacao: l.linkGravacao||'', linkTranscricao:'', _fromAgenda:true,
@@ -14968,7 +14969,7 @@ function renderSessoes(){
       notes:'Simulamos a primeira consulta do começo ao fim e definimos o valor do seu acompanhamento.\n• Valor de entrada: R$ 450 por consulta.\n• Pacote de 3 meses com retorno quinzenal.\n• Próximo passo: montar o roteiro de acolhimento no Painel do Método.',
       linkGravacao:'https://drive.google.com/file/d/exemplo2/view', linkTranscricao:'' },
   ] : [];
-  const all = [...doAgenda, ...manuais, ...exemplo];
+  const all = [...doAgenda, ...manuais, ...exemplo].sort((a,b)=>(b._ts||crTs(b.date))-(a._ts||crTs(a.date)));
   document.getElementById('view-sessoes').innerHTML = `
     <p class="section-sub">Histórico de sessões individuais com a sua mentora — visível somente para você (e para a equipe interna).</p>
     ${all.length? all.map(sess=>`
@@ -17038,6 +17039,21 @@ function cobBind(s){
 /* Aluno com acesso cancelado não aparece no Acompanhamento Interno (nem no seletor). Só abre se a equipe
    escolher "Abrir acompanhamento" na linha dele, na Visão Geral, para consultar o histórico. */
 let INT_VER_CANCELADO = null;
+/* Ordem cronológica (mais recente primeiro) das listas do Acompanhamento Interno. As datas são digitadas
+   (31/08/2026, 24092026…), então a ordem vem da data do registro, e não da ordem em que foi salvo. */
+function crTs(v){
+  if(!v) return 0; const t = String(v).trim();
+  const iso = rcDataIso(t);
+  if(/^\d{4}-\d{2}-\d{2}[T ]\d/.test(t)){ const x = Date.parse(t.replace(' ','T').replace(/\+00$/,'+00:00')); if(!isNaN(x)) return x; }
+  return iso ? Date.parse(iso+'T12:00:00-03:00') : 0;
+}
+function intOrdenarCrono(s){
+  if(!s) return;
+  const desc = (getData, getDesempate)=>(a,b)=> (crTs(getData(b)) - crTs(getData(a))) || (crTs(getDesempate(b)) - crTs(getDesempate(a))) || (Number(b.id)||0) - (Number(a.id)||0);
+  if(Array.isArray(s.sessions)) s.sessions.sort(desc(x=>x.date, x=>x.criadoEm||x.created_at));
+  if(Array.isArray(s.contatos)) s.contatos.sort(desc(x=>x.data, x=>x.criadoEm||x.created_at));
+  if(Array.isArray(s.registrosInternos)) s.registrosInternos.sort(desc(x=>x.data, x=>x.criadoEm));
+}
 function renderInterno(){
   if(acessoCancelado(currentStudentId) && INT_VER_CANCELADO!==currentStudentId){
     const outro = STUDENTS.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).find(x=>!acessoCancelado(x.id));
@@ -17045,6 +17061,7 @@ function renderInterno(){
   }
   const s = getStudent(currentStudentId);
   if(s && AE_UI.sid!==s.id) intAeCarregar(s.id);
+  intOrdenarCrono(s);
   const d = s.diagnostico;
   const aberto = getInternoAberto();
   /* Seletor de mentorado (no lugar da lista que ficava no menu da foto): ordem alfabética, com foto,
@@ -18213,6 +18230,8 @@ function tarefasFiltradas(){
 }
 function tarefasOrdenar(lista){
   const o = tarefasUI.ordem;
+  /* Na aba Concluídas a ordem é a da conclusão (mais recente primeiro). */
+  if(tarefasUI.aba==='concluidas' && o==='prazo') return lista.slice().sort((a,b)=>(b.concluidaEm||b.updatedAt||'').localeCompare(a.concluidaEm||a.updatedAt||''));
   return lista.slice().sort((a,b)=>{
     if(o==='prazo'){ const pa = a.prazoData||'9999-99-99', pb = b.prazoData||'9999-99-99'; return pa.localeCompare(pb) || (a.prazoHora||'').localeCompare(b.prazoHora||'') || TAREFAS_PRIO_ORDEM[a.prioridade]-TAREFAS_PRIO_ORDEM[b.prioridade]; }
     if(o==='prioridade'){ return TAREFAS_PRIO_ORDEM[a.prioridade]-TAREFAS_PRIO_ORDEM[b.prioridade] || (a.prazoData||'9999').localeCompare(b.prazoData||'9999'); }
@@ -18411,7 +18430,7 @@ function tarefasTabelaHtml(lista){
 }
 function tarefasKanbanHtml(lista){
   const cols = [['pendente','Pendente'],['em_andamento','Em andamento'],['aguardando','Aguardando']];
-  const fechadas = lista.filter(t=>!tarefaAberta(t));
+  const fechadas = lista.filter(t=>!tarefaAberta(t)).sort((a,b)=>(b.concluidaEm||b.updatedAt||'').localeCompare(a.concluidaEm||a.updatedAt||''));
   return `
     <div class="tf-kanban">
       ${cols.map(([k,label])=>{ const its = lista.filter(t=>tarefaAberta(t) && tarefaColunaDe(t)===k); return `
@@ -28644,17 +28663,17 @@ async function rcCarregarFicha(sid){
 }
 function rcLinhaTempo(s){
   const it = [];
-  const add = (iso, ic, tit, txt, quem)=>{ if(iso) it.push({ iso:String(iso), ic, tit, txt, quem }); };
+  const add = (iso, ic, tit, txt, quem)=>{ if(iso) it.push({ iso:String(iso), ts:crTs(iso), ic, tit, txt, quem }); };
   (RC_EV[s.id]||[]).forEach(e=>{
     const tit = e.tipo==='retorno' ? `Retorno: ${rcRetornoNome(e.retorno)}${e.motivo ? ' · '+rcMotivoNome(e.motivo) : ''}` : e.tipo==='devolutiva' ? `Devolutiva da Sandra${e.formato ? ' · '+e.formato : ''}` : e.tipo==='decisao' ? 'Decisão do último degrau' : e.tipo==='escada' ? 'Escada de reengajamento' : 'Mensagem do Radar';
     add(e.em, e.tipo==='devolutiva' ? 'target' : e.tipo==='retorno' ? 'check' : 'comment', tit, e.texto||'', rcPessoa(e.por));
   });
   (RC_ENV[s.id]||[]).forEach(e=>{ if(e.marcador==='ciclo') return; const m = (RD_MARC_MSGS[e.marcador]||[])[e.msg]; add(e.enviado_em, 'comment', 'Mensagem do Radar', m ? m.rot : e.marcador, rcPessoa(e.enviado_por)); });
-  (s.contatos||[]).forEach(c=>{ const iso = rcDataIso(c.data); if(iso && !/pelo Radar/.test(c.resumo||'')) add(iso+'T12:00:00', c.tipo==='whatsapp' ? 'comment' : 'video', c.tipo==='whatsapp' ? 'Contato por WhatsApp' : 'Encontro', c.resumo||'', c.responsavel||''); });
-  (s.sessions||[]).forEach(x=>{ const iso = rcDataIso(x.date); if(iso) add(iso+'T12:00:00', 'video', x.title || 'Sessão 1:1', String(x.notes||''), x.responsavel||''); });
-  (s.registrosInternos||[]).forEach(r=>{ if(/^Devolutiva do Desenvolvimento \(Radar\)/.test(r.texto||'')) return; const iso = r.criadoEm || (rcDataIso(r.data) ? rcDataIso(r.data)+'T12:00:00' : ''); add(iso, 'lock', 'Registro interno', String(r.texto||''), r.autorNome||''); });
+  (s.contatos||[]).forEach(c=>{ const iso = rcDataIso(c.data); if(iso && !/pelo Radar/.test(c.resumo||'')) add(iso+'T12:00:00-03:00', c.tipo==='whatsapp' ? 'comment' : 'video', c.tipo==='whatsapp' ? 'Contato por WhatsApp' : 'Encontro', c.resumo||'', c.responsavel||''); });
+  (s.sessions||[]).forEach(x=>{ const iso = rcDataIso(x.date); if(iso) add(iso+'T12:00:00-03:00', 'video', x.title || 'Sessão 1:1', String(x.notes||''), x.responsavel||''); });
+  (s.registrosInternos||[]).forEach(r=>{ if(/^Devolutiva do Desenvolvimento \(Radar\)/.test(r.texto||'')) return; const iso = r.criadoEm || (rcDataIso(r.data) ? rcDataIso(r.data)+'T12:00:00-03:00' : ''); add(iso, 'lock', 'Registro interno', String(r.texto||''), r.autorNome||''); });
   ((typeof NPS_UI!=='undefined' && NPS_UI.rows)||[]).filter(n=>n.aluno_id===s.id).forEach(n=>add(n.created_at, 'chart', `NPS: nota ${n.nota} aos ${n.marco} meses`, n.comentario||'', ''));
-  return it.sort((a,b)=>b.iso.localeCompare(a.iso));
+  return it.sort((a,b)=>b.ts-a.ts);
 }
 function rcFichaHtml(s){
   if(!radarPode()) return '';
