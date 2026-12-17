@@ -29109,13 +29109,13 @@ function renderRadarMentorados(el){
         const resp = r.proxima_acao_resp && PEOPLE[r.proxima_acao_resp] ? PEOPLE[r.proxima_acao_resp].name.split(' ')[0] : '';
         const hojeISO = new Date(Date.now()-3*3600000).toISOString().slice(0,10);
         return `
-        <div class="rd-card rd-${a.embarque ? 'embarque' : cor(a.nivel)} ${trat || ['tratativa','acompanhar','inativo'].includes(sit)?'rd-em-trat':''}">
+        <div class="rd-card rd-${a.embarque ? 'embarque' : cor(a.nivel)} ${['tratativa','acompanhar','inativo'].includes(sit)?'rd-em-trat':''}">
           <div class="rd-topo">
             <span class="rd-sinal" title="${a.naoResp ? 'Não responsivo' : a.nivel===2?'Em risco':a.nivel===1?'Atenção':'Em dia'}"></span>
             ${initialsAvatar(s.initials, s.color, 34, s.avatarUrl)}
             <div class="rd-nome">
               <div class="rd-nome-linha"><button type="button" class="vg-nome-btn" data-open-staff="${s.id}" title="Ver a plataforma como ${escapeAttr(s.name)} vê">${escapeHtml(s.name)}</button>${rdTemEplanner(s) ? `<span class="rd-ep-tag ok" title="Já montou a rotina de estudos no ePLANNER">${icon('calendar','tiny')} usa o ePLANNER</span>` : `<span class="rd-ep-tag" title="Ainda não montou a rotina no ePLANNER">${icon('calendar','tiny')} sem ePLANNER</span>`}${s.ritmoLento ? `<span class="rd-rl-tag" title="Aulas de 1 em 1 e uma meta por vez">${icon('lock','tiny')} RITMO LENTO</span>` : ''}</div>
-              ${trat ? `<span class="rd-trat-tag" title="Mensagem do marcador principal enviada nos últimos 7 dias. A cor só muda quando a situação mudar.">${icon('check','tiny')} EM TRATAMENTO · enviada ${escapeHtml(tzDataCurta(trat.enviado_em))}${PEOPLE[trat.enviado_por] ? ' por '+escapeHtml(PEOPLE[trat.enviado_por].name.split(' ')[0]) : ''} · aguardando o mentorado</span>` : ''}
+              
               <small>${a.real ? `${RADAR_ESTAGIOS[a.real.idx]}${a.real.idx<5?` · ${a.real.pct}%`:''}` : ''} · ${overallProgress(s)}% do método</small>
             </div>
             <div class="rd-acoes">
