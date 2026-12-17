@@ -3388,7 +3388,6 @@
   .rd-msg-acoes{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
   .rd-trat-tag{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin:2px 0 3px;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.4px;background:rgba(79,125,74,.16);color:var(--success);border:1px solid var(--success);}
   .rd-trat-tag .icon{width:11px;height:11px;}
-  .rd-card.rd-em-trat{background-image:repeating-linear-gradient(135deg, transparent 0 14px, rgba(79,125,74,.05) 14px 28px);}
   .rd-kpi-trat{display:block;font-size:11px;font-weight:600;color:var(--success);margin-top:2px;}
   .rd-nome-linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .rl-aviso{display:flex;align-items:flex-start;gap:8px;border:1px solid rgba(190,150,70,.45);background:rgba(190,150,70,.10);border-radius:10px;padding:9px 12px;font-size:12.5px;margin:0 0 12px;line-height:1.45;}
@@ -29109,7 +29108,7 @@ function renderRadarMentorados(el){
         const resp = r.proxima_acao_resp && PEOPLE[r.proxima_acao_resp] ? PEOPLE[r.proxima_acao_resp].name.split(' ')[0] : '';
         const hojeISO = new Date(Date.now()-3*3600000).toISOString().slice(0,10);
         return `
-        <div class="rd-card rd-${a.embarque ? 'embarque' : cor(a.nivel)} ${['tratativa','acompanhar','inativo'].includes(sit)?'rd-em-trat':''}">
+        <div class="rd-card rd-${a.embarque ? 'embarque' : cor(a.nivel)}">
           <div class="rd-topo">
             <span class="rd-sinal" title="${a.naoResp ? 'Não responsivo' : a.nivel===2?'Em risco':a.nivel===1?'Atenção':'Em dia'}"></span>
             ${initialsAvatar(s.initials, s.color, 34, s.avatarUrl)}
