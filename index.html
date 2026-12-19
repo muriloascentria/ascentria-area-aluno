@@ -10859,7 +10859,7 @@ function aulasEspecialHtml(lista, cel){
       <div><div class="aulas-esp-eyebrow">${icon('target','tiny')} Módulo especial</div>
       <h2 class="aulas-esp-titulo">${escapeHtml(AULAS_ESPECIAL_CAT)}</h2>
       <p class="aulas-esp-sub">Os encontros ao vivo para planejar o seu 2027 (metas, prioridades e o passo a passo) e o manual com as tendências do ano para o enfermeiro clínico.</p></div>
-      <span class="aulas-esp-qtd">${lista.length} ${lista.length===1?'aula':'aulas'}</span>
+      <span class="aulas-esp-qtd">${(()=>{ const docs = lista.filter(c=>!youtubeId(c.videoLink) && typeof playerDriveId==='function' && playerDriveId(c.videoLink)).length; const n = lista.length - docs; return `${n} ${n===1?'aula':'aulas'}${docs ? ` + ${docs} ${docs===1?'manual':'manuais'}` : ''}`; })()}</span>
     </div>
     <div class="row-scroll-wrap">
       <button type="button" class="row-scroll-btn left is-hidden" aria-label="Rolar para a esquerda">${icon('back')}</button>
