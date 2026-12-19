@@ -806,6 +806,19 @@
   .course-thumb .done-badge{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.55);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;}
   .course-thumb .done-badge .icon{width:13px;height:13px;stroke:var(--success);}
   .course-info{padding:10px 12px 12px;}
+  /* Módulo especial da Biblioteca de Aulas (Planejamento Estratégico 2027) */
+  .aulas-especial{background:linear-gradient(135deg,#1e3a26 0%,#2c5235 55%,#3a6643 100%);border-radius:var(--radius);padding:20px 20px 14px;margin:8px 0 22px;color:#f1f4ec;box-shadow:0 10px 28px rgba(20,40,24,.28);border:1px solid rgba(255,255,255,.08);}
+  .aulas-esp-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px;}
+  .aulas-esp-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#cfe3b9;}
+  .aulas-esp-eyebrow .icon{width:13px;height:13px;stroke:#cfe3b9;}
+  .aulas-esp-titulo{font-size:21px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin:4px 0 4px;color:#fff;}
+  .aulas-esp-sub{font-size:14px;line-height:1.5;color:rgba(241,244,236,.82);margin:0;max-width:640px;}
+  .aulas-esp-qtd{flex:0 0 auto;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap;}
+  .aulas-especial .row-scroll-btn{background:rgba(255,255,255,.9);}
+  .aulas-especial .course-tile{border-color:rgba(255,255,255,.14);}
+  .aulas-especial .course-tile:hover{border-color:#cfe3b9;}
+  .esp-thumb-rot{position:absolute;left:12px;top:10px;font-size:12px;font-weight:800;letter-spacing:1.2px;color:rgba(255,255,255,.92);}
+  @media (max-width:700px){ .aulas-especial{padding:16px 14px 10px;} .aulas-esp-titulo{font-size:18px;} .aulas-esp-topo{flex-direction:column;gap:6px;} }
   .course-info .cat{font-size:10.5px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.4px;}
   .course-info .title{font-size:13.5px;font-weight:700;margin:3px 0 4px;line-height:1.3;}
   .course-info .meta{font-size:11.5px;color:var(--text-dim);}
@@ -10661,6 +10674,7 @@ function courseTileHtml(c){
   return `
     <button class="course-tile ${locked?'is-locked':''}" data-id="${c.id}" ${locked?'data-locked="1"':''}>
       <div class="course-thumb ${yt?'has-cover':''}" style="--tint1:${c.tint[0]};--tint2:${c.tint[1]};${coverStyle}">
+        ${c.cat===AULAS_ESPECIAL_CAT && !yt ? `<span class="esp-thumb-rot">${escapeHtml((String(c.title).match(/^Aula\s*\d+/i)||['2027'])[0].toUpperCase())}</span>` : ''}
         <div class="play-badge">${locked? icon('lock') : fillIcon('play','play-fill')}</div>
         ${!locked && pct===100? `<div class="done-badge">${icon('check')}</div>`:''}
         <div class="progress-mini"><div class="fill" style="width:${locked?0:pct}%"></div></div>
@@ -10797,6 +10811,7 @@ const LIB_TUDO_LIBERADO = true;
 function libBloqueadoAtivo(){ return !LIB_TUDO_LIBERADO && currentRole!=='staff'; }
 function isLessonLocked(courseId, student){
   if(!libBloqueadoAtivo()) return false; // equipe interna nunca é bloqueada
+  { const cc = getCourse(courseId); if(cc && cc.cat===AULAS_ESPECIAL_CAT) return false; } // módulo especial sempre aberto
   if(!student || student.aulasLiberadas) return false;
   if(libVinculadoEmTarefa(student, courseId)) return false;
   const L = libPassos(); const k = L.porCurso[courseId];
@@ -10829,18 +10844,39 @@ function aulaCombina(c, q){
   if(normTxt(c.title).includes(q)) return true;
   return (c.materiais||[]).some(m=>normTxt(m.title).includes(q));
 }
+/* Módulo especial (19/12/2026): Planejamento Estratégico 2027 aparece acima da Introdução, num bloco verde
+   escuro para destacar. As aulas ficam na tabela courses com cat = AULAS_ESPECIAL_CAT. */
+const AULAS_ESPECIAL_CAT = 'Planejamento Estratégico 2027';
+function aulasEspecialHtml(lista, cel){
+  if(!lista.length) return '';
+  return `<section class="aulas-especial">
+    <div class="aulas-esp-topo">
+      <div><div class="aulas-esp-eyebrow">${icon('target','tiny')} Módulo especial</div>
+      <h2 class="aulas-esp-titulo">${escapeHtml(AULAS_ESPECIAL_CAT)}</h2>
+      <p class="aulas-esp-sub">Os encontros ao vivo para planejar o seu 2027: metas, prioridades e o passo a passo para colocar o ano em prática.</p></div>
+      <span class="aulas-esp-qtd">${lista.length} ${lista.length===1?'aula':'aulas'}</span>
+    </div>
+    <div class="row-scroll-wrap">
+      <button type="button" class="row-scroll-btn left is-hidden" aria-label="Rolar para a esquerda">${icon('back')}</button>
+      <div class="row-scroll" id="row-scroll-esp">${lista.map(c=>courseTileHtml(c)).join('')}</div>
+      <button type="button" class="row-scroll-btn right is-hidden" aria-label="Rolar para a direita">${icon('back')}</button>
+    </div>
+  </section>`;
+}
 /* 22/11/2026: o layout novo desta tela vale só no celular; no computador fica a versão anterior. */
 function renderAulas(){ return ehCel() ? renderAulas_cel() : renderAulas_web(); }
 function renderAulas_cel(){
   const q = normTxt(aulasBusca).trim();
   const visiveis = COURSES.filter(c=>aulaCombina(c,q));
-  const cats = orderedCourseCats().filter(cat=>visiveis.some(c=>c.cat===cat));
+  const cats = orderedCourseCats().filter(cat=>cat!==AULAS_ESPECIAL_CAT && visiveis.some(c=>c.cat===cat));
+  const especial = visiveis.filter(c=>c.cat===AULAS_ESPECIAL_CAT);
   document.getElementById('view-aulas').innerHTML = `<div class="ini-al aulas-al">
     <div class="busca-bar">
       <label class="aulas-busca-campo"><svg class="aulas-lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input class="ps-input" type="text" id="aulas-busca" value="${escapeAttr(aulasBusca)}" placeholder="Buscar aula ou material (ex.: precificação, planilha…)"></label>
       ${q? `<button type="button" class="btn-outline" id="aulas-busca-limpar">${icon('x','tiny')} Limpar</button>` : ''}
     </div>
     ${q? `<div class="busca-info">${visiveis.length} aula(s) encontrada(s) para <strong>"${escapeHtml(aulasBusca.trim())}"</strong>${visiveis.some(c=>!normTxt(c.title).includes(q))? ' — algumas por causa do material anexado' : ''}</div>` : ''}
+    ${aulasEspecialHtml(especial)}
     ${cats.map((cat,i)=>`
       <div class="category-block">
         <h2 class="section-title ini-sec">${cat}</h2>
@@ -10850,7 +10886,7 @@ function renderAulas_cel(){
           <button type="button" class="row-scroll-btn right is-hidden" aria-label="Rolar para a direita">${icon('back')}</button>
         </div>
       </div>
-    `).join('') || (q? `<div class="empty-state">Nenhuma aula ou material com "${escapeHtml(aulasBusca.trim())}". Tente outra palavra.</div>` : '')}
+    `).join('') || (q && !especial.length ? `<div class="empty-state">Nenhuma aula ou material com "${escapeHtml(aulasBusca.trim())}". Tente outra palavra.</div>` : '')}
   </div>`;
   bindBuscaInput('aulas-busca', v=>{ aulasBusca = v; }, renderAulas);
   const limpar = document.getElementById('aulas-busca-limpar');
@@ -10861,7 +10897,8 @@ function renderAulas_cel(){
 function renderAulas_web(){
   const q = normTxt(aulasBusca).trim();
   const visiveis = COURSES.filter(c=>aulaCombina(c,q));
-  const cats = orderedCourseCats().filter(cat=>visiveis.some(c=>c.cat===cat));
+  const cats = orderedCourseCats().filter(cat=>cat!==AULAS_ESPECIAL_CAT && visiveis.some(c=>c.cat===cat));
+  const especial = visiveis.filter(c=>c.cat===AULAS_ESPECIAL_CAT);
   document.getElementById('view-aulas').innerHTML = `
     <p class="section-sub">Biblioteca de aulas do Método Essência, organizada pelos mesmos módulos do seu Dashboard — assista no seu ritmo.</p>
     <div class="busca-bar">
@@ -10869,6 +10906,7 @@ function renderAulas_web(){
       ${q? `<button type="button" class="btn-outline" id="aulas-busca-limpar">${icon('x','tiny')} Limpar</button>` : ''}
     </div>
     ${q? `<div class="busca-info">${visiveis.length} aula(s) encontrada(s) para <strong>"${escapeHtml(aulasBusca.trim())}"</strong>${visiveis.some(c=>!normTxt(c.title).includes(q))? ' — algumas por causa do material anexado' : ''}</div>` : ''}
+    ${aulasEspecialHtml(especial)}
     ${cats.map((cat,i)=>`
       <div class="category-block">
         <h2 class="section-title">${cat}</h2>
@@ -10878,7 +10916,7 @@ function renderAulas_web(){
           <button type="button" class="row-scroll-btn right is-hidden" aria-label="Rolar para a direita">${icon('back')}</button>
         </div>
       </div>
-    `).join('') || (q? `<div class="empty-state">Nenhuma aula ou material com "${escapeHtml(aulasBusca.trim())}". Tente outra palavra.</div>` : '')}
+    `).join('') || (q && !especial.length ? `<div class="empty-state">Nenhuma aula ou material com "${escapeHtml(aulasBusca.trim())}". Tente outra palavra.</div>` : '')}
   `;
   bindBuscaInput('aulas-busca', v=>{ aulasBusca = v; }, renderAulas);
   const limpar = document.getElementById('aulas-busca-limpar');
@@ -10965,6 +11003,7 @@ function openCourseModal(id){
   const pct = s ? (s.courseProgress[id]||0) : 0;
   const done = pct===100;
   const yt = youtubeId(c.videoLink);
+  const drv = !yt && typeof playerDriveId==='function' ? playerDriveId(c.videoLink) : null;
   /* Materiais marcados como "Só Método" aparecem apenas para alunos do curso gravado (não para mentorados). */
   const materiais = (c.materiais || []).filter(m=>!m.somenteCurso || getViewingTier()==='curso');
   /* Aluno do Curso Gravado só pode marcar a aula como concluída depois de assistir MIN_WATCH_PCT dela —
@@ -10977,6 +11016,7 @@ function openCourseModal(id){
   document.getElementById('modal').innerHTML = `
     ${yt
       ? `<div class="modal-yt"><button class="modal-close" id="modal-close">${icon('x')}</button><iframe id="course-yt-frame" src="https://www.youtube.com/embed/${yt}?enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="${c.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
+      : drv ? `<div class="modal-yt"><button class="modal-close" id="modal-close">${icon('x')}</button><iframe src="https://drive.google.com/file/d/${encodeURIComponent(drv)}/preview" title="${escapeAttr(c.title)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe></div>`
       : `<div class="modal-player" style="--tint1:${c.tint[0]};--tint2:${c.tint[1]}">
           <button class="modal-close" id="modal-close">${icon('x')}</button>
           ${fillIcon('play','play-fill')}
@@ -10987,7 +11027,7 @@ function openCourseModal(id){
       <p class="desc">${linkify(c.desc)} <br><br>${escapeHtml(c.duration)}.</p>
       <div class="modal-actions aula-acoes">
         ${s? `<button class="btn-accent ${done?'done':''}" id="modal-toggle-done">${done? icon('check')+' Concluída' : 'Marcar como assistida'}</button>` : ''}
-        ${(c.videoLink && !yt)? `<a class="btn-outline" href="${c.videoLink}" target="_blank" rel="noopener">${icon('video')} Assistir no link</a>` : ''}
+        ${(c.videoLink && !yt && !drv)? `<a class="btn-outline" href="${c.videoLink}" target="_blank" rel="noopener">${icon('video')} Assistir no link</a>` : ''}
         ${currentUserRole==='staff' ? `<button class="btn-outline" id="modal-copiar-link" title="Link direto desta aula, para usar em PDFs e mensagens">${icon('copy')} Copiar link da aula</button>` : ''}
         <button class="btn-outline" id="modal-close-2">Fechar</button>
       </div>
