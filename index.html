@@ -18095,7 +18095,11 @@ function tarefaPartesResumo(t){
   const rs = tarefaResps(t); const ok = rs.filter(u=>tarefaParteDe(t,u)).length;
   return `<span class="tf-partes ${ok===rs.length?'todas':''}" title="Partes concluídas pelos responsáveis">${icon('check','tiny')} ${ok}/${rs.length}</span>`;
 }
-function tarefaAberta(t){ return !t.excluida && t.status!=='concluida' && t.status!=='cancelada' && !(tarefaCompartilhada(t) && tarefaEhResp(t, tarefasEu()) && tarefaMinhaParteOk(t)); }
+/* 18/12/2026: tarefa devolvida que está comigo para avaliação continua aberta para mim mesmo que a minha parte
+   já esteja feita: quem avalia é quem fecha a tarefa inteira (antes ela sumia para quem avaliava e ficava
+   presa em "Em andamento" para o outro responsável, que não pode mudar a situação). */
+function tarefaEstaComigo(t){ return !!t && !!t.comQuem && t.comQuem===tarefasEu() && !t.excluida && t.status!=='concluida' && t.status!=='cancelada'; }
+function tarefaAberta(t){ return !t.excluida && t.status!=='concluida' && t.status!=='cancelada' && !(tarefaCompartilhada(t) && tarefaEhResp(t, tarefasEu()) && tarefaMinhaParteOk(t) && !tarefaEstaComigo(t)); }
 function tarefaAtrasada(t){ return tarefaAberta(t) && !!t.prazoData && t.prazoData < tzHojeISO(); }
 /* Aberta / atrasada do ponto de vista de UMA pessoa (quadro de cada membro): numa tarefa compartilhada,
    quem já fez a sua parte não fica com ela pendente nem atrasada, mesmo que o outro ainda não tenha feito. */
@@ -18793,7 +18797,7 @@ async function rotinaMarcarComProva(sub){
 async function tarefaMudarStatus(id, status){
   const t = TAREFAS.find(x=>x.id===id);
   if(!t) return;
-  if(tarefaCompartilhada(t) && tarefaEhResp(t, tarefasEu())){
+  if(tarefaCompartilhada(t) && tarefaEhResp(t, tarefasEu()) && !tarefaEstaComigo(t)){
     if(status==='concluida' && !tarefaMinhaParteOk(t)){ await tarefaConcluirParte(t); return; }
     if(status==='pendente' && tarefaMinhaParteOk(t)){ await tarefaReabrirParte(t); return; }
   }
@@ -18989,7 +18993,7 @@ async function openTarefaModal(id, defaults){
           ${tarefaPossoRevisar(t) ? `<button class="btn-accent" id="tf-m-aprovar">${icon('check','tiny')} Aprovar e concluir</button><button class="btn-outline" id="tf-m-ajuste">${icon('reply','tiny')} Pedir ajuste</button>` : ''}
           ${tarefaPossoDevolver(t) ? `<button class="btn-accent" id="tf-m-devolver">${icon('reply','tiny')} Devolver para ${escapeHtml(tarefaPrimeiroNome(tarefaDevolverDestino(t)))}</button>` : ''}
           ${(dono) ? `<button class="${tarefaPossoRevisar(t)?'btn-outline':'btn-accent'}" id="tf-m-salvar">Salvar</button>` : ''}
-          ${podeEditar && t.status!=='concluida' && !t.excluida && !tarefaPossoRevisar(t) && !(tarefaCompartilhada(t) && tarefaEhResp(t, eu) && tarefaMinhaParteOk(t)) ? `<button class="btn-outline" id="tf-m-concluir">${icon('check','tiny')} ${tarefaCompartilhada(t) && tarefaEhResp(t, eu) ? 'Concluir minha parte' : 'Concluir'}</button>` : ''}
+          ${podeEditar && t.status!=='concluida' && !t.excluida && !tarefaPossoRevisar(t) && (tarefaEstaComigo(t) || !(tarefaCompartilhada(t) && tarefaEhResp(t, eu) && tarefaMinhaParteOk(t))) ? `<button class="btn-outline" id="tf-m-concluir">${icon('check','tiny')} ${tarefaCompartilhada(t) && tarefaEhResp(t, eu) && !tarefaEstaComigo(t) ? 'Concluir minha parte' : 'Concluir'}</button>` : ''}
           ${podeEditar && !t.excluida && tarefaCompartilhada(t) && tarefaEhResp(t, eu) && tarefaMinhaParteOk(t) ? `<button class="btn-outline" id="tf-m-reabrir-parte">Reabrir minha parte</button>` : ''}
           ${podeEditar && t.status==='concluida' && !(tarefaCompartilhada(t) && tarefaEhResp(t, eu)) ? `<button class="btn-outline" id="tf-m-reabrir">Reabrir</button>` : ''}
           ${tarefasSouMembro() && !t.excluida ? `<button class="btn-outline" id="tf-m-duplicar">${icon('copy','tiny')} Duplicar</button>` : ''}
@@ -19162,7 +19166,7 @@ async function openTarefaModal(id, defaults){
   const bDev = $('#tf-m-devolver'); if(bDev) bDev.addEventListener('click', async ()=>{ if(await tarefaDevolver(t)){ openTarefaModal(t.id); renderTarefas(); } });
   const bApr = $('#tf-m-aprovar'); if(bApr) bApr.addEventListener('click', async ()=>{ if(await tarefaRevisar(t, true)){ openTarefaModal(t.id); renderTarefas(); } });
   const bAj = $('#tf-m-ajuste'); if(bAj) bAj.addEventListener('click', async ()=>{ if(await tarefaRevisar(t, false)){ openTarefaModal(t.id); renderTarefas(); } });
-  const b1 = $('#tf-m-concluir'); if(b1) b1.addEventListener('click', async ()=>{ if(tarefaCompartilhada(t) && tarefaEhResp(t, eu)){ if(await tarefaConcluirParte(t)){ closeModal(); renderTarefas(); } return; } if(!(await rotinaGarantirJustificativas(t))){ await recarregarTarefa(t.id); openTarefaModal(t.id); return; } if(await acao({status:'concluida'})){ closeModal(); renderTarefas(); } });
+  const b1 = $('#tf-m-concluir'); if(b1) b1.addEventListener('click', async ()=>{ if(tarefaCompartilhada(t) && tarefaEhResp(t, eu) && !tarefaEstaComigo(t)){ if(await tarefaConcluirParte(t)){ closeModal(); renderTarefas(); } return; } if(!(await rotinaGarantirJustificativas(t))){ await recarregarTarefa(t.id); openTarefaModal(t.id); return; } if(await acao({status:'concluida'})){ closeModal(); renderTarefas(); } });
   const b2p = $('#tf-m-reabrir-parte'); if(b2p) b2p.addEventListener('click', async ()=>{ if(await tarefaReabrirParte(t)){ closeModal(); renderTarefas(); } });
   const b2 = $('#tf-m-reabrir'); if(b2) b2.addEventListener('click', async ()=>{ if(await acao({status:'pendente'})){ closeModal(); renderTarefas(); } });
   const b3 = $('#tf-m-cancelar'); if(b3) b3.addEventListener('click', async ()=>{ if(!(await showAppConfirm('Cancelar esta tarefa? Ela sai das pendências e fica no histórico.', {title:'Cancelar tarefa', confirmLabel:'Cancelar tarefa', cancelLabel:'Voltar'}))) return; if(await acao({status:'cancelada'})){ closeModal(); renderTarefas(); } });
