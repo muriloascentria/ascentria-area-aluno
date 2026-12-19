@@ -10680,7 +10680,7 @@ function courseTileHtml(c){
     <button class="course-tile ${locked?'is-locked':''}" data-id="${c.id}" ${locked?'data-locked="1"':''}>
       <div class="course-thumb ${capa?'has-cover':''} ${c.capa?'capa-propria':''}" style="--tint1:${c.tint[0]};--tint2:${c.tint[1]};${coverStyle}">
         ${c.cat===AULAS_ESPECIAL_CAT && !capa ? `<span class="esp-thumb-rot">${escapeHtml((String(c.title).match(/^Aula\s*\d+/i)||['2027'])[0].toUpperCase())}</span>` : ''}
-        <div class="play-badge">${locked? icon('lock') : fillIcon('play','play-fill')}</div>
+        <div class="play-badge">${locked? icon('lock') : (!yt && typeof playerDriveId==='function' && playerDriveId(c.videoLink)) ? icon('file') : fillIcon('play','play-fill')}</div>
         ${!locked && pct===100? `<div class="done-badge">${icon('check')}</div>`:''}
         <div class="progress-mini"><div class="fill" style="width:${locked?0:pct}%"></div></div>
       </div>
@@ -10858,7 +10858,7 @@ function aulasEspecialHtml(lista, cel){
     <div class="aulas-esp-topo">
       <div><div class="aulas-esp-eyebrow">${icon('target','tiny')} Módulo especial</div>
       <h2 class="aulas-esp-titulo">${escapeHtml(AULAS_ESPECIAL_CAT)}</h2>
-      <p class="aulas-esp-sub">Os encontros ao vivo para planejar o seu 2027: metas, prioridades e o passo a passo para colocar o ano em prática.</p></div>
+      <p class="aulas-esp-sub">Os encontros ao vivo para planejar o seu 2027 (metas, prioridades e o passo a passo) e o manual com as tendências do ano para o enfermeiro clínico.</p></div>
       <span class="aulas-esp-qtd">${lista.length} ${lista.length===1?'aula':'aulas'}</span>
     </div>
     <div class="row-scroll-wrap">
