@@ -799,6 +799,8 @@
   }
   .course-thumb.has-cover{background-size:cover;background-position:center;}
   .course-thumb.has-cover::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,0.18);}
+  .course-thumb.capa-propria::before{background:rgba(0,0,0,0.06);}
+  .course-thumb.capa-propria .play-badge{opacity:.85;}
   .course-thumb .play-badge{position:relative;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;}
   .course-thumb .play-fill{width:20px;height:20px;opacity:.95;color:#fff;}
   .course-thumb .progress-mini{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,0.35);}
@@ -8136,7 +8138,7 @@ async function bootstrapData(){
       sb.from('live_sessions').select('*').order('event_date',{ascending:true}),
     ]);
     COURSES.length = 0;
-    (courseRows||[]).forEach(c=>COURSES.push({ id:c.id, modId:c.mod_id, cat:c.cat, title:c.title, duration:c.duration || '—', tint:[c.tint1 || '#8d916f', c.tint2 || '#bec6b1'], desc:c.description || '', videoLink:c.video_link || '', materiais:(c.course_materials||[]).map(m=>({title:m.title, link:m.link, somenteCurso:!!m.somente_curso, _id:m.id})) }));
+    (courseRows||[]).forEach(c=>COURSES.push({ id:c.id, modId:c.mod_id, cat:c.cat, title:c.title, duration:c.duration || '—', tint:[c.tint1 || '#8d916f', c.tint2 || '#bec6b1'], desc:c.description || '', videoLink:c.video_link || '', capa:c.capa_url || '', materiais:(c.course_materials||[]).map(m=>({title:m.title, link:m.link, somenteCurso:!!m.somente_curso, _id:m.id})) }));
     MATERIALS.length = 0; (materialRows||[]).forEach(m=>MATERIALS.push({id:m.id, title:m.title, type:m.type, link:m.link||'', size:m.size||''}));
     LIVE_SESSIONS.length = 0; (liveRows||[]).forEach(r=>LIVE_SESSIONS.push(mapLiveSessionRow(r)));
     await tarefasBootstrap();
@@ -8157,7 +8159,7 @@ async function bootstrapData(){
     /* Treinamento Time: a vendedora só enxerga (por política do banco) as aulas com "REC" e os registros do time. */
     COURSES.length = 0;
     const { data: recRows } = await sb.from('courses').select('*').ilike('title','%REC%').order('mod_id').order('order_index');
-    (recRows||[]).forEach(c=>COURSES.push({id:c.id, modId:c.mod_id, cat:c.cat, title:c.title, duration:c.duration||'—', tint:[c.tint1||'#8d916f', c.tint2||'#bec6b1'], desc:c.description||'', videoLink:c.video_link||'', materiais:[]}));
+    (recRows||[]).forEach(c=>COURSES.push({id:c.id, modId:c.mod_id, cat:c.cat, title:c.title, duration:c.duration||'—', tint:[c.tint1||'#8d916f', c.tint2||'#bec6b1'], desc:c.description||'', videoLink:c.video_link||'', capa:c.capa_url||'', materiais:[]}));
     await carregarTreinamentoRegistros();
     await tarefasBootstrap();
     tvCarregar();
@@ -8172,7 +8174,7 @@ async function bootstrapData(){
       const { data: todasAulas } = await sb.from('courses').select('*').order('mod_id').order('order_index');
       if(todasAulas && todasAulas.length){
         COURSES.length = 0;
-        todasAulas.forEach(c=>COURSES.push({id:c.id, modId:c.mod_id, cat:c.cat, title:c.title, duration:c.duration||'—', tint:[c.tint1||'#8d916f', c.tint2||'#bec6b1'], desc:c.description||'', videoLink:c.video_link||'', materiais:[]}));
+        todasAulas.forEach(c=>COURSES.push({id:c.id, modId:c.mod_id, cat:c.cat, title:c.title, duration:c.duration||'—', tint:[c.tint1||'#8d916f', c.tint2||'#bec6b1'], desc:c.description||'', videoLink:c.video_link||'', capa:c.capa_url||'', materiais:[]}));
       }
     }
     await msgBootstrap();
@@ -8242,7 +8244,7 @@ async function bootstrapData(){
     COURSES.push({
       id:c.id, modId:c.mod_id, cat:c.cat, title:c.title, duration:c.duration || '—',
       tint:[c.tint1 || '#8d916f', c.tint2 || '#bec6b1'],
-      desc:c.description || '', videoLink:c.video_link || '',
+      desc:c.description || '', videoLink:c.video_link || '', capa:c.capa_url || '',
       materiais:(c.course_materials||[]).map(m=>({title:m.title, link:m.link, somenteCurso:!!m.somente_curso, _id:m.id})),
     });
   });
@@ -8809,7 +8811,7 @@ function syncCourseInsert(course){
   syncNow(sb.from('courses').insert({id:course.id, mod_id:course.modId, cat:course.cat, title:course.title, duration:course.duration, tint1:course.tint[0], tint2:course.tint[1], description:course.desc, video_link:course.videoLink, order_index:course._orderIndex||0}));
 }
 async function syncCourseUpdate(course){
-  const { error } = await sb.from('courses').update({mod_id:course.modId, cat:course.cat, title:course.title, duration:course.duration, description:course.desc, video_link:course.videoLink}).eq('id', course.id);
+  const { error } = await sb.from('courses').update({mod_id:course.modId, cat:course.cat, title:course.title, duration:course.duration, description:course.desc, video_link:course.videoLink, capa_url:course.capa||null}).eq('id', course.id);
   if(error) throw error;
   await sb.from('course_materials').delete().eq('course_id', course.id);
   if(course.materiais.length){
@@ -10670,11 +10672,12 @@ function courseTileHtml(c){
   const pct = s ? (s.courseProgress[c.id] || 0) : 0;
   const locked = isLessonLocked(c.id, s);
   const yt = youtubeId(c.videoLink);
-  const coverStyle = yt ? `background-image:url('https://img.youtube.com/vi/${yt}/hqdefault.jpg');` : '';
+  const capa = c.capa || (yt ? `https://img.youtube.com/vi/${yt}/hqdefault.jpg` : '');
+  const coverStyle = capa ? `background-image:url('${String(capa).replace(/'/g,'%27')}');` : '';
   return `
     <button class="course-tile ${locked?'is-locked':''}" data-id="${c.id}" ${locked?'data-locked="1"':''}>
-      <div class="course-thumb ${yt?'has-cover':''}" style="--tint1:${c.tint[0]};--tint2:${c.tint[1]};${coverStyle}">
-        ${c.cat===AULAS_ESPECIAL_CAT && !yt ? `<span class="esp-thumb-rot">${escapeHtml((String(c.title).match(/^Aula\s*\d+/i)||['2027'])[0].toUpperCase())}</span>` : ''}
+      <div class="course-thumb ${capa?'has-cover':''} ${c.capa?'capa-propria':''}" style="--tint1:${c.tint[0]};--tint2:${c.tint[1]};${coverStyle}">
+        ${c.cat===AULAS_ESPECIAL_CAT && !capa ? `<span class="esp-thumb-rot">${escapeHtml((String(c.title).match(/^Aula\s*\d+/i)||['2027'])[0].toUpperCase())}</span>` : ''}
         <div class="play-badge">${locked? icon('lock') : fillIcon('play','play-fill')}</div>
         ${!locked && pct===100? `<div class="done-badge">${icon('check')}</div>`:''}
         <div class="progress-mini"><div class="fill" style="width:${locked?0:pct}%"></div></div>
@@ -17649,7 +17652,12 @@ function renderInterno(){
 }
 
 /* ================= VIEW: GERENCIAR CONTEÚDO (somente equipe interna) ================= */
+/* Gerenciar Conteúdo: módulos onde uma aula pode ficar. O módulo especial (Planejamento Estratégico 2027)
+   vem antes da Introdução, como na Biblioteca de Aulas. */
+function contModulos(){ return [{ id:'planejamento2027', name:AULAS_ESPECIAL_CAT }, ...MODULES]; }
+function contModulo(id){ return contModulos().find(m=>m.id===id); }
 const TINT_BY_MODULE = {
+  planejamento2027: ['#1e3a26','#3a6643'],
   introducao:['#9ba4ba','#c5c9d1'], ser:['#828966','#a6a88b'], conectar:['#7c89a5','#9ba4ba'],
   transformar:['#ab6f30','#c6aa83'], gerenciar:['#5c5d46','#89886d'],
 };
@@ -17736,7 +17744,7 @@ function openEditCourseModal(courseId){
           <label class="ps-label">Título da aula</label>
           <input class="ps-input" type="text" id="edit-course-title" value="${escapeAttr(c.title)}">
           <label class="ps-label">Módulo</label>
-          <select class="ps-input" id="edit-course-mod">${MODULES.map(m=>`<option value="${m.id}" ${m.id===c.modId?'selected':''}>${m.name}</option>`).join('')}</select>
+          <select class="ps-input" id="edit-course-mod">${contModulos().map(m=>`<option value="${m.id}" ${m.id===c.modId?'selected':''}>${m.name}</option>`).join('')}</select>
           <label class="ps-label">Duração</label>
           <input class="ps-input" type="text" id="edit-course-duration" value="${escapeAttr(c.duration)}">
           <label class="ps-label">Descrição</label>
@@ -17744,6 +17752,8 @@ function openEditCourseModal(courseId){
           <label class="ps-label">Link do vídeo (YouTube)</label>
           <input class="ps-input" type="text" id="edit-course-link" value="${escapeAttr(c.videoLink||'')}" placeholder="https://www.youtube.com/watch?v=...">
           <div class="field-error" id="edit-course-link-error" style="display:none">Informe um link válido de vídeo do YouTube.</div>
+          <label class="ps-label">Link da capa <span class="rc-opc">(OPCIONAL)</span></label>
+          <input class="ps-input" type="text" id="edit-course-capa" value="${escapeAttr(c.capa||'')}" placeholder="Endereço de uma imagem. Em branco, usa a capa do YouTube">
         </div>
         <div class="ps-section">
           <div class="ps-h">Materiais desta aula (links do Google Drive)</div>
@@ -17766,8 +17776,9 @@ function openEditCourseModal(courseId){
     // Campos principais: salvam em `c` a cada alteração, para que reabrir a lista de
     // materiais (que exige um re-render do modal) nunca perca o que já foi digitado.
     document.getElementById('edit-course-title').addEventListener('input', e=>{ c.title = e.target.value; });
-    document.getElementById('edit-course-mod').addEventListener('change', e=>{ c.modId = e.target.value; c.cat = getModule(c.modId).name; });
+    document.getElementById('edit-course-mod').addEventListener('change', e=>{ c.modId = e.target.value; c.cat = contModulo(c.modId).name; });
     document.getElementById('edit-course-duration').addEventListener('input', e=>{ c.duration = e.target.value; });
+    document.getElementById('edit-course-capa').addEventListener('input', e=>{ c.capa = e.target.value.trim(); });
     document.getElementById('edit-course-desc').addEventListener('input', e=>{ c.desc = e.target.value; });
     document.getElementById('edit-course-link').addEventListener('input', e=>{
       c.videoLink = e.target.value;
@@ -17830,7 +17841,7 @@ function renderConteudo(){
     ${cHead('aulas', 'film', 'Aulas', COURSES.length)}
     ${cBody('aulas')}
     <p class="section-sub" style="margin-top:0">Arraste pelo ícone ⠿ ou use as setas para reordenar as aulas dentro de cada módulo.</p>
-    ${MODULES.map(mod=>{
+    ${contModulos().map(mod=>{
       const modCourses = COURSES.filter(c=>c.modId===mod.id);
       if(!modCourses.length) return '';
       return `<div class="module-block">
@@ -17845,7 +17856,7 @@ function renderConteudo(){
     <div class="add-form form-aula">
       <div class="field"><label>Título da aula</label><input class="ps-input" type="text" id="new-course-title" placeholder="Ex.: Como precificar protocolos"></div>
       <div class="field"><label>Módulo</label>
-        <select class="ps-input" id="new-course-mod">${MODULES.map(m=>`<option value="${m.id}">${m.name}</option>`).join('')}</select>
+        <select class="ps-input" id="new-course-mod">${contModulos().map(m=>`<option value="${m.id}" ${m.id==='introducao'?'selected':''}>${m.name}</option>`).join('')}</select>
       </div>
       <div class="field"><label>Duração</label><input class="ps-input" type="text" id="new-course-duration" placeholder="Ex.: 40min · 3 aulas"></div>
       <div class="field full"><label>Descrição</label><textarea class="ps-input" id="new-course-desc" placeholder="Do que trata esta aula..."></textarea></div>
@@ -17972,7 +17983,7 @@ function renderConteudo(){
   document.getElementById('add-course-btn').addEventListener('click',()=>{
     const title = document.getElementById('new-course-title').value.trim();
     const modId = document.getElementById('new-course-mod').value;
-    const mod = getModule(modId);
+    const mod = contModulo(modId);
     const duration = document.getElementById('new-course-duration').value.trim() || '—';
     const desc = document.getElementById('new-course-desc').value.trim();
     const videoLink = document.getElementById('new-course-link').value.trim();
