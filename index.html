@@ -3508,7 +3508,28 @@
   .rc-select{width:100%;}
   .rc-dica{display:block;font-size:12.5px;color:var(--text-mute);line-height:1.45;margin:4px 0;}
   .rc-opc{font-size:10.5px;font-weight:700;letter-spacing:.5px;color:var(--text-mute);text-transform:uppercase;margin-left:4px;}
-  .rc-dest{font-size:13px;color:var(--accent);margin:4px 0 0;min-height:1em;}
+  .rc-dest{font-size:13px;color:var(--accent);margin:4px 0 0;}
+  .rc-modal{display:flex;flex-direction:column;gap:18px;}
+  .rc-modal h3{margin:2px 0 0;}
+  .rc-modal .field{margin:0;}
+  .rc-modal .field > label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;}
+  .rc-modal .field > label .rc-opc{font-size:10px;}
+  .rc-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  @media (max-width:560px){ .rc-cards{grid-template-columns:1fr;} }
+  .rc-card{position:relative;display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-card);cursor:pointer;transition:border-color .15s,background .15s;}
+  .rc-card:hover{border-color:var(--text-mute);}
+  .rc-card input{position:absolute;opacity:0;width:1px;height:1px;}
+  .rc-card-dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--success);box-shadow:0 0 0 3px var(--bg-card),0 0 0 4px transparent;}
+  .rc-card.alerta .rc-card-dot{background:var(--individual);} .rc-card.risco .rc-card-dot{background:var(--danger);}
+  .rc-card-txt{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .rc-card-txt strong{font-size:14px;font-weight:700;line-height:1.3;color:var(--text);}
+  .rc-modal textarea{display:block;width:100%;box-sizing:border-box;}
+  .rc-card-txt small{font-size:12.5px;color:var(--text-mute);line-height:1.35;}
+  .rc-card:has(input:checked){border-color:var(--accent);background:var(--accent-soft);}
+  .rc-card:has(input:checked) .rc-card-dot{box-shadow:0 0 0 3px var(--bg-card),0 0 0 4px var(--accent);}
+  .rc-card:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px;}
+  .rc-modal .rc-dest{padding:10px 12px;border-radius:var(--radius-sm);background:var(--accent-soft);color:var(--text);font-size:13px;}
+  .rc-modal .modal-actions{margin-top:2px;}
   .rc-acoes{justify-content:flex-end;}
   .rc-ficha{display:flex;flex-direction:column;gap:8px;}
   .rc-ficha-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;}
@@ -28443,7 +28464,8 @@ function rdMarcadorHtml(s, m, principal){
    Tabelas: radar_casos (um por mentorado) e radar_caso_eventos (linha do tempo). */
 const RC_MOTIVOS = [['tempo','Tempo e rotina'],['acesso','Acesso ou técnica'],['nicho','Nicho, persona ou posicionamento'],['inseguranca','Insegurança ou bloqueio'],['conteudo','Conteúdo ou método'],['pessoal','Pessoal ou saúde'],['financeiro','Financeiro'],['fora','Já fez fora do ePLAT']];
 const RC_MOT_DEV = ['nicho','inseguranca','conteudo'];
-const RC_RETORNOS = [['respondeu','Respondeu, segue sozinho'],['nao','Não respondeu'],['pontual','Dificuldade pontual'],['recorrente','Dificuldade recorrente']];
+const RC_RETORNOS = [['tudo_certo','Tudo certo','Conversamos e não há nada pendente.','ok'],['sem_envio','Não precisou enviar','Está avançando bem sozinho.','ok'],['respondeu','Respondeu, segue sozinho','Retomou depois da mensagem.','ok'],['pontual','Dificuldade pontual','Travou em algo específico.','alerta'],['recorrente','Dificuldade recorrente','A mesma trava voltou.','alerta'],['nao','Não respondeu','Sobe um degrau na escada.','risco']];
+const RC_RET_SEM_MOTIVO = ['tudo_certo','sem_envio'];
 const RC_FILAS = { viviane:'Com a Viviane', sandra:'Com a Sandra', acompanhar:'Acompanhar aplicação', decisao:'Com o Murilo', tratativa:'Em tratativa', inativo:'Inativo' };
 const RC_FORMATOS = ['Contato','Encontro individual','Live','Mastermind'];
 const RC_ESCADA = [null,
@@ -28543,19 +28565,19 @@ function rcRetornoModal(s){
     <div class="modal-body form-modal rc-modal">
       <div class="cat">Radar dos Mentorados · ${escapeHtml(s.name)}</div>
       <h3>Registrar retorno</h3>
-      <div class="field full"><label>Como ${escapeHtml(prim)} respondeu?</label>
-        <div class="rc-opcoes">${RC_RETORNOS.map(([k,l])=>`<label class="rc-op"><input type="radio" name="rc-ret" value="${k}"> ${escapeHtml(l)}</label>`).join('')}</div></div>
+      <div class="field full" role="radiogroup" aria-label="Como ${escapeHtml(prim)} está"><label>Como ${escapeHtml(prim)} está?</label>
+        <div class="rc-cards">${RC_RETORNOS.map(([k,l,h,t])=>`<label class="rc-card ${t}"><input type="radio" name="rc-ret" value="${k}"><span class="rc-card-dot" aria-hidden="true"></span><span class="rc-card-txt"><strong>${escapeHtml(l)}</strong><small>${escapeHtml(h)}</small></span></label>`).join('')}</div></div>
       <div class="field full" id="rc-mot-box" hidden><label>Motivo</label>
         <select class="ps-input rc-select" id="rc-mot"><option value="">Escolha…</option>${RC_MOTIVOS.map(([k,l])=>`<option value="${k}" ${c.motivo===k?'selected':''}>${escapeHtml(l)}</option>`).join('')}</select></div>
       <div class="field full" id="rc-rec-box" hidden><label>O que o histórico mostra?</label>
-        <div class="rc-opcoes"><label class="rc-op"><input type="radio" name="rc-rec" value="nova"> Nova dificuldade (vai para a Sandra)</label><label class="rc-op"><input type="radio" name="rc-rec" value="aplicacao"> Falta de aplicação (sobe um degrau na escada)</label></div></div>
+        <div class="rc-cards"><label class="rc-card alerta"><input type="radio" name="rc-rec" value="nova"><span class="rc-card-dot" aria-hidden="true"></span><span class="rc-card-txt"><strong>Nova dificuldade</strong><small>Vai para a Sandra.</small></span></label><label class="rc-card risco"><input type="radio" name="rc-rec" value="aplicacao"><span class="rc-card-dot" aria-hidden="true"></span><span class="rc-card-txt"><strong>Falta de aplicação</strong><small>Sobe um degrau na escada.</small></span></label></div></div>
       <div class="field full" id="rc-tempo-box" hidden><label>Ações para tempo e rotina</label>
         <label class="rc-op"><input type="checkbox" id="rc-rl" ${s.ritmoLento?'checked disabled':''}> Ativar o ritmo lento (aulas de 1 em 1 e uma meta por vez)</label>
         <small class="rc-dica">Ajuste também o ePLANNER e dê novo prazo às metas vencidas em Minhas Metas.</small></div>
       <div class="field full" id="rc-fora-box" hidden><small class="rc-dica">Marque com ${escapeHtml(prim)} as tarefas no Dashboard. O alerta de Dashboard parado fica suspenso por 7 dias.</small></div>
       <div class="field full"><label>Observação <span class="rc-opc">(OPCIONAL)</span></label><textarea class="ps-input" id="rc-obs" rows="3" placeholder="O que ${escapeHtml(prim)} disse, o que foi combinado…"></textarea></div>
       <div class="field full" id="rc-rev-box"><label>Revisitar em</label><input class="ps-input" type="date" id="rc-rev" value="${rcMaisDias(7)}"></div>
-      <p class="rc-dest" id="rc-dest"></p>
+      <p class="rc-dest" id="rc-dest" hidden></p>
       <div class="modal-actions rc-acoes"><button type="button" class="btn-outline" id="rc-cancelar">Cancelar</button><button type="button" class="btn-accent" id="rc-salvar">${icon('check','tiny')} Salvar</button></div>
     </div>`;
   modalReturnTo = null; modalCloseGuard = null;
@@ -28566,28 +28588,31 @@ function rcRetornoModal(s){
     const ret = val('rc-ret'), mot = q('#rc-mot').value, rec = val('rc-rec'), deg = c.degrau||0;
     if(!ret) return null;
     if(ret==='nao' || (ret==='recorrente' && rec==='aplicacao')){ const d = Math.min(6, deg+1); return { fila: d<=3?'viviane': d===4?'sandra':'decisao', degrau:d, revisita:rcMaisDias(7), txt:`Sobe para o degrau ${d}/6 da escada: ${RC_ESCADA[d].quem} · ${RC_ESCADA[d].acao}.` }; }
+    if(RC_RET_SEM_MOTIVO.includes(ret)) return { fila:'tratativa', degrau:0, revisita:q('#rc-rev').value || rcMaisDias(14), txt: ret==='sem_envio' ? 'Nada enviado: segue sozinho e sai da fila até a data de revisita.' : 'Tudo certo: sai da fila até a data de revisita.' };
     if(ret==='recorrente' && rec==='nova') return { fila:'sandra', degrau:0, revisita:null, txt:'Vai para a fila da Sandra (nova dificuldade).' };
     if(ret==='recorrente') return null;
     if(ret==='pontual' && RC_MOT_DEV.includes(mot)) return { fila:'sandra', degrau:0, revisita:null, txt:'Dificuldade de desenvolvimento: vai para a fila da Sandra.' };
     return { fila:'tratativa', degrau:0, revisita:q('#rc-rev').value || rcMaisDias(7), txt:'Sai da fila até a data de revisita. Nesse dia o Radar olha de novo.' };
   };
   const atualizar = ()=>{
-    const ret = val('rc-ret'), mot = q('#rc-mot').value;
-    q('#rc-mot-box').hidden = !ret || ret==='nao';
+    const ret = val('rc-ret'), mot = RC_RET_SEM_MOTIVO.includes(val('rc-ret')) ? '' : q('#rc-mot').value;
+    q('#rc-mot-box').hidden = !ret || ret==='nao' || RC_RET_SEM_MOTIVO.includes(ret);
+    if(!revMexida) q('#rc-rev').value = rcMaisDias(RC_RET_SEM_MOTIVO.includes(ret) ? 14 : 7);
     q('#rc-rec-box').hidden = ret!=='recorrente';
     q('#rc-tempo-box').hidden = !(ret && ret!=='nao' && mot==='tempo');
     q('#rc-fora-box').hidden = !(ret && ret!=='nao' && mot==='fora');
     const d = destino();
     q('#rc-rev-box').hidden = !d || d.fila!=='tratativa';
-    q('#rc-dest').textContent = d ? d.txt : '';
+    q('#rc-dest').textContent = d ? d.txt : ''; q('#rc-dest').hidden = !d;
   };
+  let revMexida = false; q('#rc-rev').addEventListener('change', ()=>{ revMexida = true; });
   document.querySelectorAll('#modal input[type=radio]').forEach(r=>r.addEventListener('change', atualizar));
   q('#rc-mot').addEventListener('change', atualizar);
   q('#rc-cancelar').addEventListener('click', closeModal);
   q('#rc-salvar').addEventListener('click', async (e)=>{
-    const ret = val('rc-ret'), mot = ret==='nao' ? null : (q('#rc-mot').value || null);
-    if(!ret){ showAppAviso('Escolha como o mentorado respondeu.'); return; }
-    if(ret!=='nao' && !mot){ showAppAviso('Escolha o motivo.'); q('#rc-mot').focus(); return; }
+    const ret = val('rc-ret'), mot = (ret==='nao' || RC_RET_SEM_MOTIVO.includes(ret)) ? null : (q('#rc-mot').value || null);
+    if(!ret){ showAppAviso('Escolha como o mentorado está.'); return; }
+    if(ret!=='nao' && !RC_RET_SEM_MOTIVO.includes(ret) && !mot){ showAppAviso('Escolha o motivo.'); q('#rc-mot').focus(); return; }
     if(ret==='recorrente' && !val('rc-rec')){ showAppAviso('Diga se é uma nova dificuldade ou falta de aplicação.'); return; }
     const d = destino(); const obs = q('#rc-obs').value.trim();
     const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Salvando…';
