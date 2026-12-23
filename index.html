@@ -15275,12 +15275,17 @@ const ME_JORNADA = [
     { n:'Automação' } ] },
   { t:'eCRM', itens:[ { n:'Funil' }, { n:'Cadência' }, { n:'Autentique' } ] },
   { t:'Agendamento', itens:[ { n:'Qualificação' }, { n:'Confirmação' } ] },
-  { t:'Vendas', itens:[
+  { t:'Vendas', aula:'drive:1T5ipvrd1GNmyaO8azZKijNSgEg0FrbiD', itens:[
     { n:'Roteiro de vendas', material:'roteiro de vendas' },
     { n:'Treinamento de vendas' }, { n:'Análise de vendas' }, { n:'Contrato' } ] },
   { t:'Gestão da Mentoria', itens:[ { n:'O Embarque do mentorado' }, { n:'ePLAT' }, { n:'eSIS' }, { n:'Acompanhamento e Renovação' } ] },
 ];
 const MEJ = { resp:{}, carregando:{}, editando:{} };
+/* A aula pode ser um vídeo do YouTube (id) ou um arquivo do Drive ('drive:<id>', com acesso por link). */
+function mejAulaCapaSrc(a){ const d = /^drive:(.+)$/.exec(a||''); return d ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(d[1])}&sz=w1280` : `https://img.youtube.com/vi/${encodeURIComponent(a)}/maxresdefault.jpg`; }
+function mejAulaCapaAlt(a){ const d = /^drive:/.test(a||''); return d ? '' : `https://img.youtube.com/vi/${encodeURIComponent(a)}/hqdefault.jpg`; }
+function mejAulaEmbed(a){ const d = /^drive:(.+)$/.exec(a||''); return d ? `https://drive.google.com/file/d/${encodeURIComponent(d[1])}/preview` : `https://www.youtube.com/embed/${encodeURIComponent(a)}?autoplay=1&rel=0&modestbranding=1`; }
+function mejAulaImg(a){ const alt = mejAulaCapaAlt(a); return `<img src="${escapeAttr(mejAulaCapaSrc(a))}" alt="" loading="lazy" onerror="this.onerror=null;${alt ? `this.src='${escapeAttr(alt)}'` : `this.style.display='none'`}">`; }
 /* Texto com formatação mínima (negrito, itálico, sublinhado e tópicos): guarda só essas marcações. */
 function mejLimpar(html){
   const ok = { B:'b', STRONG:'b', I:'i', EM:'i', U:'u', UL:'ul', OL:'ol', LI:'li', BR:'br', P:'p', DIV:'p' };
@@ -15387,7 +15392,7 @@ function renderMeJornada(){
     if(it.aula){   // aula própria do item (ex.: ePLAT em Gestão da Mentoria), no mesmo formato da aula da etapa
       return `<div class="mej-item mej-aberto"><div class="mej-item-h">${icon('film','tiny')}<b>${escapeHtml(it.n)}</b></div>
         <button type="button" class="mej-aula mej-aula-capa" data-mej-aula="${escapeAttr(it.aula)}" data-mej-aula-t="${escapeAttr(it.n)}" aria-label="Assistir à aula de ${escapeAttr(it.n)}">
-          <img src="https://img.youtube.com/vi/${escapeAttr(it.aula)}/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${escapeAttr(it.aula)}/hqdefault.jpg'">
+          ${mejAulaImg(it.aula)}
           <span class="mej-aula-play">${fillIcon('play','play-fill')}</span></button></div>`;
     }
     if(it.material){
@@ -15405,7 +15410,7 @@ function renderMeJornada(){
         <div class="mej-corpo">
           <div class="mej-etapa-h"><h3>${escapeHtml(e.t)}</h3>${e.aula ? '' : `<span class="mej-breve">${icon('calendar','tiny')} Aula disponível em breve</span>`}</div>
           ${e.aula ? `<button type="button" class="mej-aula mej-aula-capa" data-mej-aula="${escapeAttr(e.aula)}" data-mej-aula-t="${escapeAttr(e.t)}" aria-label="Assistir à aula de ${escapeAttr(e.t)}">
-            <img src="https://img.youtube.com/vi/${escapeAttr(e.aula)}/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/${escapeAttr(e.aula)}/hqdefault.jpg'">
+            ${mejAulaImg(e.aula)}
             <span class="mej-aula-play">${fillIcon('play','play-fill')}</span></button>` : ''}
           ${(e.materiais||[]).length ? `<div class="course-materials mej-mats"><div class="ps-h">Materiais desta aula</div>${e.materiais.map(m=>`
             <div class="material-link-row"><span class="title">${escapeHtml(m.t)}</span><a class="btn-mini" href="${escapeAttr(m.link)}" target="_blank" rel="noopener">${icon('download')} Baixar</a></div>`).join('')}</div>` : ''}
@@ -15439,7 +15444,7 @@ function renderMeJornada(){
   }));
   el.querySelectorAll('[data-mej-aula]').forEach(b=>b.addEventListener('click', ()=>{
     const box = document.createElement('div'); box.className = 'mej-aula';
-    box.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(b.dataset.mejAula)}?autoplay=1&rel=0&modestbranding=1" title="Aula: ${escapeAttr(b.dataset.mejAulaT)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    box.innerHTML = `<iframe src="${escapeAttr(mejAulaEmbed(b.dataset.mejAula))}" title="Aula: ${escapeAttr(b.dataset.mejAulaT)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
     b.replaceWith(box);
   }));
   el.querySelectorAll('[data-mej-material]').forEach(b=>b.addEventListener('click', async ()=>{
