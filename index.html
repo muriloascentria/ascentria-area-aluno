@@ -1311,6 +1311,7 @@
   /* Seções recolhíveis da Visão Geral */
   .vg-sec-head{display:flex;align-items:center;gap:10px;margin:28px 0 16px;cursor:pointer;user-select:none;}
   .vg-sec-head .section-title{margin:0;}
+  .vg-sec-head h2.section-title.com-titulo{margin:0;} /* a margem do título (8px em cima, 14px embaixo) desalinhava o contador */
   .vg-sec-head.tf-sec-head{margin-top:4px;}
   .vg-sec-head .qtd{display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:0 0 auto;box-sizing:border-box;height:24px;min-width:24px;padding:0 9px;line-height:1;font-size:12px;font-weight:700;border-radius:12px;background:color-mix(in srgb, var(--text) 16%, var(--bg-card));color:var(--text);}
   .vg-sec-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--text-mute);background:none;border:1px solid var(--border);border-radius:20px;padding:4px 10px;cursor:pointer;}
@@ -17885,7 +17886,7 @@ function cobSecaoHtml(s, intHead, intBody){
   const lista = c && c.lista ? c.lista : null;
   const hoje = (()=>{ const d = new Date(Date.now()-3*3600e3); return d.toISOString().slice(0,10); })();
   return `
-    ${intHead('cobrancas', 'plus', 'Registro de Cobranças Financeiras', lista ? lista.length : null)}
+    ${intHead('cobrancas', 'plus', 'Registro de Cobranças Financeiras', null)}
     ${intBody('cobrancas')}
     <p class="section-sub" style="margin-top:0">Registre aqui cada cobrança feita a este aluno com parcelas em atraso: o canal, o valor cobrado, o que ele respondeu e o próximo passo. A cobrança é tratada só com o próprio aluno, nunca com terceiros, e sem constrangimento.</p>
     <div class="table-wrap">
@@ -18021,7 +18022,7 @@ function renderInterno(){
       <div class="diag-panel" id="diag-panel">${diagPanelUnificadoHtml(s.id)}</div>
     </div>
 
-    ${intHead('checklist', 'check', 'Metas', s.checklist.length)}
+    ${intHead('checklist', 'check', 'Metas', s.checklist.filter(t=>t.status!=='Concluída').length)}
     ${intBody('checklist')}
     <div class="table-wrap">
       <table class="check-table">
@@ -18065,7 +18066,7 @@ function renderInterno(){
     </div>
     </div>
 
-    ${intHead('encontros', 'video', 'Contatos Registrados', s.sessions.length)}
+    ${intHead('encontros', 'video', 'Contatos', null)}
     ${intBody('encontros')}
     <div class="table-wrap">
       <table class="check-table">
@@ -18085,7 +18086,7 @@ function renderInterno(){
     <p class="kpi-note">Em produção, esta tela sincronizaria automaticamente com a planilha interna da equipe (Google Sheets).</p>
     </div>
 
-    ${intHead('contatos', 'plus', 'Registro de Contatos', s.contatos.length)}
+    ${intHead('contatos', 'plus', 'Registro de Contatos', null)}
     ${intBody('contatos')}
     <p class="section-sub" style="margin-top:0">Qualquer pessoa da equipe que teve contato com o mentorado — reunião no Google Meet, reunião presencial ou contato por WhatsApp — pode registrar aqui.</p>
     <div class="table-wrap">
@@ -18129,7 +18130,7 @@ function renderInterno(){
 
     ${cobSecaoHtml(s, intHead, intBody)}
 
-    ${intHead('futuros', 'calendar', 'Agendamento de Encontros', futuros.length)}
+    ${intHead('futuros', 'calendar', 'Agendamento de Encontros', null)}
     ${intBody('futuros')}
     <p class="section-sub" style="margin-top:0">Agende aqui o próximo encontro com este mentorado — ao salvar, ele aparece automaticamente na Agenda ao Vivo dele, em "Próximos encontros" (visível só pra ele, não pro resto da turma).</p>
     <div class="table-wrap">
@@ -18170,7 +18171,7 @@ function renderInterno(){
     </div>
     </div>
 
-    ${intHead('internos', 'plus', 'Registros Internos da Equipe', s.registrosInternos.length)}
+    ${intHead('internos', 'plus', 'Registros Internos da Equipe', null)}
     ${intBody('internos')}
     <div class="wf-warning" style="margin:2px 0 14px">
       ${icon('lock')} Estas anotações são 100% internas — o aluno NUNCA verá este conteúdo, em nenhuma tela da plataforma. Aqui ficam as observações sensíveis, avaliações e sinais de atenção da equipe sobre o mentorado, incluindo as antigas "Observações" do acompanhamento. Cada registro novo fica vinculado ao encontro em que surgiu.
