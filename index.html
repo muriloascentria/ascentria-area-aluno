@@ -17764,7 +17764,11 @@ function intSituacaoHtml(s, d){
     ${tile('Dias consumidos', sit.consumidos===null ? '—' : sit.consumidos+' dias', 'régua de 365 dias')}
     ${tile('Estágio esperado', sit.esperado ? `<span class="stage-tag ${aeEstagio(sit.esperado).cls}">${escapeHtml(sit.esperado)}</span>` : 'Verificar prazo')}
     ${tile('Alinhamento', `<span class="ae-pill ${alinCls}">${sit.alinhamento}</span>`)}
-    ${tile('Nicho'+((d.subnicho||'').trim()? ' / Subnicho' : ''), `<span style="font-size:13px">${escapeHtml(d.nicho||'—')}${(d.subnicho||'').trim()? ' — '+escapeHtml(d.subnicho) : ''}</span>`)}
+    ${(()=>{ /* traço só como separador quando há subnicho; "—" ou "-" salvos contam como vazio */
+      const limpo = v=>{ const t = String(v||'').trim(); return /^[-–—\s]*$/.test(t) ? '' : t; };
+      const nicho = limpo(d.nicho), sub = limpo(d.subnicho);
+      return tile('Nicho'+(sub? ' | Subnicho' : ''), `<span style="font-size:13px">${nicho ? escapeHtml(nicho) : (sub ? '' : '—')}${sub ? (nicho ? ' — ' : '')+escapeHtml(sub) : ''}</span>`);
+    })()}
   </div>`;
 }
 function intAnaliseHtml(s){
