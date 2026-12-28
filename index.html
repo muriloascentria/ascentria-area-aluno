@@ -2297,6 +2297,7 @@
   .session-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;}
   .session-card .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
   .session-card .top .title{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;} /* caixa alta (28/12/2026) */
+  .session-card .top .title .st-pre{font-weight:500;color:var(--text-dim);}
   .session-card .top .date{font-size:12px;color:var(--text-mute);}
   .session-card .notes{font-size:13px;color:var(--text-dim);line-height:1.6;background:var(--bg-elev);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:12px;}
   .session-card .foot{display:flex;gap:10px;flex-wrap:wrap;}
@@ -15159,7 +15160,7 @@ function renderSessoes(){
     ${all.length? all.map(sess=>`
       <div class="session-card">
         <div class="top">
-          <div class="title">${sess.title}${sess._fromAgenda? ' <span class="pill replay" style="margin-left:6px">Da Agenda ao Vivo</span>':''}</div>
+          <div class="title">${sessTituloHtml(sess.title)}${sess._fromAgenda? ' <span class="pill replay" style="margin-left:6px">Da Agenda ao Vivo</span>':''}</div>
           <div class="date">${sess.date}</div>
         </div>
         <div class="notes"><strong>Anotações ${mentorLabel(sess.responsavel)}:</strong><br>${linkify(sess.notes)}</div>
@@ -15485,6 +15486,8 @@ function mejEncontroHtml(){
     </div>
   </div>`;
 }
+/* 28/12/2026 (Murilo): em "Sessão 1:1 · Nome", o prefixo antes do " · " fica mais leve e o nome da sessão continua forte. */
+function sessTituloHtml(t){ const str = String(t||''); const i = str.indexOf(' · '); return i>0 ? `<span class="st-pre">${str.slice(0,i)} ·</span> ${str.slice(i+3)}` : str; }
 function renderMeJornada(){
   const el = document.getElementById('view-me_jornada'); if(!el) return;
   const sid = meArea(currentStudentId);
@@ -15655,7 +15658,7 @@ function renderMeSessoes(){
     <p class="section-sub" style="text-align:center">${currentUserRole==='me_convidado' ? 'Sessões individuais do Mentores Essência, com as gravações e os materiais.' : 'Suas sessões individuais do Mentores Essência, visíveis só para você e para a equipe.'}</p>
     ${lista.length ? lista.map(x=>`
       <div class="session-card">
-        <div class="top"><div class="title">${escapeHtml(x.titulo)}</div><div class="date">${escapeHtml(meDataTxt(x.data))}</div></div>
+        <div class="top"><div class="title">${sessTituloHtml(escapeHtml(x.titulo))}</div><div class="date">${escapeHtml(meDataTxt(x.data))}</div></div>
         ${x.notas ? `<div class="notes"><strong>Anotações:</strong><br>${linkify(x.notas)}</div>` : ''}
         <div class="foot">
           ${x.link_gravacao ? `<a class="btn-outline" href="${escapeAttr(x.link_gravacao)}" target="_blank" rel="noopener" data-player="Gravação da sessão">${icon('play','tiny')} Assistir</a>` : ''}
