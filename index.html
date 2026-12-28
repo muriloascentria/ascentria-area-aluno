@@ -776,7 +776,14 @@
   .fdq-sec p{margin:0;white-space:pre-wrap;line-height:1.5;font-size:14px;}
   .fdq-vazio{color:var(--text-muted);font-style:italic;}
   .pe-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;}
-  .pe-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  /* card recolhido: faixa (com a seta no fim da linha), nome e produto · data, um embaixo do outro; a seta abre o registro completo */
+  .pe-hd{display:flex;flex-direction:column;align-items:flex-start;gap:6px;list-style:none;cursor:pointer;}
+  .pe-hd::-webkit-details-marker{display:none;}
+  .pe-hd-linha{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;}
+  .pe-seta{flex:0 0 auto;width:20px;height:20px;color:var(--text-dim);transition:transform .2s;}
+  .pe-item[open] .pe-seta{transform:rotate(180deg);}
+  .pe-nome{font-size:16px;font-weight:700;text-align:left;}
+  .pe-corpo{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
   .pe-hd small{color:var(--text-mute);font-size:12px;}
   .pe-como{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
   .pe-como span{font-size:11.5px;border:1px solid var(--border);border-radius:999px;padding:2px 9px;color:var(--text-dim);}
@@ -28548,13 +28555,19 @@ function premioHtmlEquipe(){
     <div class="pe-tiles">${tile('todos','Participações', rows.length)}${tile('f30','Mais de R$ 30 mil/mês', conta('f30'))}${tile('f20','Mais de R$ 20 mil/mês', conta('f20'))}${tile('f10','Mais de R$ 10 mil/mês', conta('f10'))}${tile('f5','Mais de R$ 5 mil/mês', conta('f5'))}${tile('f0','Até R$ 5 mil/mês', conta('f0'))}</div>
     <div class="pe-lista">
       ${vis.map(r=>{ const s = getStudent(r.aluno_id); const fx = premioFaixa(r); return `
-        <div class="pe-item">
-          <div class="pe-hd"><span class="pe-faixa ${fx.c}">${fx.t}</span>${s ? `<button type="button" class="vg-nome-btn" data-rd-acomp="${s.id}">${escapeHtml(s.name)}</button>` : `<strong>${escapeHtml(r.nome||'—')}</strong>`}<small>${escapeHtml(r.produto || produtoAluno(s))} · ${tzDataCurta(String(r.created_at).slice(0,10))}</small></div>
+        <details class="pe-item">
+          <summary class="pe-hd">
+            <div class="pe-hd-linha"><span class="pe-faixa ${fx.c}">${fx.t}</span><svg class="pe-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+            ${s ? `<button type="button" class="vg-nome-btn pe-nome" data-rd-acomp="${s.id}">${escapeHtml(s.name)}</button>` : `<strong class="pe-nome">${escapeHtml(r.nome||'—')}</strong>`}
+            <small>${escapeHtml(r.produto || produtoAluno(s))} · ${tzDataCurta(String(r.created_at).slice(0,10))}</small>
+          </summary>
+          <div class="pe-corpo">
           ${s ? '' : `<div class="pe-contato">${whatsappCell(r.whatsapp)} · ${escapeHtml(r.email||'')}</div>`}
           <div class="pe-como">${premioComoTxt(r).map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</div>
           <p class="pe-exp">${escapeHtml(r.experiencia||'')}</p>
           ${r.declaracao ? `<span class="pe-decl">${icon('check')} Declarou que as informações são verídicas</span>` : ''}
-        </div>`; }).join('') || '<div class="empty-state">Nenhuma participação ainda.</div>'}
+          </div>
+        </details>`; }).join('') || '<div class="empty-state">Nenhuma participação ainda.</div>'}
     </div>`;
 }
 /* ================= FORMULÁRIO DE DOCUMENTOS DO SERVIÇO =================
