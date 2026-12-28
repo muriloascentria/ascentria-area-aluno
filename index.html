@@ -4230,17 +4230,20 @@
   .reu-tabela tbody tr:hover{background:var(--bg-hover, rgba(0,0,0,.03));}
   .reu-tabela td{vertical-align:middle;}
   @media (max-width:640px){ .so-desk{display:none;} } /* no celular: "Pautas da próxima" */
-  /* 28/12/2026 (Murilo): no celular a lista de reuniões fica só com a data e a reunião (com a tag da área);
-     tocar na linha abre a reunião, onde estão link, vídeo, transcrição, ata e concordância. */
+  /* 28/12/2026 (Murilo): no celular a lista de reuniões é uma tabela de duas colunas, Data e Tipo (a tag:
+     Estratégica, Vendas ou Desenvolvimento), sem o nome; tocar na linha abre a reunião inteira. */
+  .reu-th-cel{display:none;}
+  .reu-area-tag.reu-tag-estr{display:none;}
   @media (max-width:640px){
-    .reu-lista-wrap{border:none;background:none;overflow:visible;}
+    .reu-th-desk,.reu-tit{display:none;}
+    .reu-th-cel{display:inline;}
+    .reu-area-tag.reu-tag-estr{display:inline-block;}
     .reu-tabela.reu-lista{min-width:0;width:100%;}
     .reu-tabela.reu-lista th:nth-child(n+3), .reu-tabela.reu-lista td:nth-child(n+3){display:none;}
-    .reu-tabela.reu-lista thead{display:none;}
-    .reu-tabela.reu-lista tbody tr{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-card);}
-    .reu-tabela.reu-lista td{display:block;padding:0;border:0;}
-    .reu-tabela.reu-lista td.reu-td-data{font-size:12px;color:var(--text-mute);}
-    .reu-tabela.reu-lista td b{font-size:14px;}
+    .reu-tabela.reu-lista td{padding:12px 14px;}
+    .reu-tabela.reu-lista td.reu-td-data{font-size:13px;color:var(--text);width:1%;}
+    .reu-tabela.reu-lista .reu-area-tag{margin-left:0;}
+    .reu-tabela.reu-lista tbody tr{cursor:pointer;}
   }
   .reu-tabela .icon{width:16px;height:16px;stroke:var(--success);}
   .reu-td-data{white-space:nowrap;font-size:12.5px;}
@@ -26010,7 +26013,7 @@ function renderReunioes(){
     const minha = reuDevoAssinar(x);
     return `<tr data-reu-abrir="${x.id}" class="${minha?'reu-pend':''}">
       <td class="reu-td-data">${escapeHtml(reuDataTxt(x.data))}</td>
-      <td><b>${escapeHtml(x.titulo)}</b>${(x.area||'Estratégica')!=='Estratégica' ? ` <span class="reu-area-tag">${escapeHtml(x.area)}</span>` : ''}${minha?'<div class="reu-mini-alerta">Aguardando sua concordância</div>':''}</td>
+      <td><b class="reu-tit">${escapeHtml(x.titulo)}</b> <span class="reu-area-tag ${(x.area||'Estratégica')==='Estratégica' ? 'reu-tag-estr' : ''}">${escapeHtml(x.area||'Estratégica')}</span>${minha?'<div class="reu-mini-alerta">Aguardando sua concordância</div>':''}</td>
       <td>${reuUrlOk(x.meet_link||x.evento_link) ? `<a href="${escapeHtml(x.meet_link||x.evento_link)}" target="_blank" rel="noopener" data-stop>Abrir</a>` : '<span class="muted">—</span>'}</td>
       <td>${reuUrlOk(x.video_url) ? icon('video') : '<span class="muted">aguardando</span>'}</td>
       <td>${x.status==='transcricao_parcial' ? '<span class="muted">chegando</span>' : icon('file')}</td>
@@ -26022,7 +26025,7 @@ function renderReunioes(){
     ${reuAbas()}
     ${filtroArea}
     ${REU_UI.erro ? '<div class="empty-state">Não consegui carregar agora. <button type="button" class="btn-outline" id="reu-tentar">Tentar de novo</button></div>' : ''}
-    ${lista.length ? `<div class="table-wrap reu-tabela-wrap reu-lista-wrap"><table class="check-table reu-tabela reu-lista"><thead><tr><th>Data</th><th>Reunião</th><th>Link</th><th>Vídeo</th><th>Transcrição</th><th>Ata</th><th>Concordância</th></tr></thead><tbody>${linhas}</tbody></table></div>`
+    ${lista.length ? `<div class="table-wrap reu-tabela-wrap reu-lista-wrap"><table class="check-table reu-tabela reu-lista"><thead><tr><th>Data</th><th><span class="reu-th-desk">Reunião</span><span class="reu-th-cel">Tipo</span></th><th>Link</th><th>Vídeo</th><th>Transcrição</th><th>Ata</th><th>Concordância</th></tr></thead><tbody>${linhas}</tbody></table></div>`
       : (reuSocio() ? '<div class="empty-state">Nenhuma reunião ainda. A primeira aparece aqui assim que terminar e o Google Meet salvar as anotações.</div>' : '<div class="empty-state">Nenhuma reunião sua por aqui ainda. Aparecem nesta aba as reuniões gravadas em que você participou, com vídeo, transcrição e ata.</div>')}`;
   reuBindAbas(el);
   const t = el.querySelector('#reu-tentar'); if(t) t.addEventListener('click', ()=>{ REU_UI.lista = null; renderReunioes(); });
