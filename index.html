@@ -1957,7 +1957,25 @@
   .an-dest-novo .btn-outline{display:inline-flex;align-items:center;gap:5px;}
   .an-dest-form-acoes{margin-top:22px;padding-top:16px;border-top:1px solid var(--border);}
   .an-dest-form-acoes .btn-accent{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
-  @media (max-width:560px){ .an-dest-item{flex-wrap:wrap;} .an-dest-acoes{width:100%;justify-content:flex-end;} }
+  /* celular: todos os itens em destaque com o mesmo desenho: ícone na altura do título, texto, marcadores
+     e os botões numa linha própria, do mesmo tamanho (Ler/Assistir e Abrir), com editar e excluir no fim */
+  @media (max-width:640px){
+    .an-dest{padding:14px;}
+    .an-dest-hd h3{font-size:15px;margin:6px 0 12px;line-height:1.3;}
+    .an-dest-lista{gap:12px;}
+    .an-dest-item{display:grid;grid-template-columns:34px 1fr;gap:4px 12px;align-items:start;padding:14px;}
+    .an-dest-ic{width:34px;height:34px;grid-row:1;grid-column:1;margin-top:2px;}
+    .an-dest-txt{grid-row:1;grid-column:2;gap:4px;}
+    .an-dest-txt strong{font-size:15px;line-height:1.35;}
+    .an-dest-txt small{font-size:12px;}
+    .an-dest-txt p{font-size:13px;line-height:1.5;margin-top:4px;}
+    .an-dest-marks{margin-top:10px;gap:6px;}
+    .an-dest-mark{font-size:12px;padding:4px 10px;border-radius:12px;}
+    .an-dest-acoes{grid-row:2;grid-column:1 / -1;width:100%;display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+    .an-dest-acoes .an-dest-video,.an-dest-acoes .btn-abrir{flex:1 1 0;min-width:0;height:44px;justify-content:center;box-sizing:border-box;margin:0;padding:0 12px;}
+    .an-dest-acoes .icon-only{flex:0 0 40px;width:40px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0;}
+    .an-dest-add{width:100%;justify-content:center;height:44px;margin-top:14px;box-sizing:border-box;}
+  }
   /* Player de gravações (vídeo do Drive tocando dentro do ePLAT) */
   .player-ov{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;}
   .player-box{width:min(1100px,100%);background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;max-height:100%;}
