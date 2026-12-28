@@ -2068,10 +2068,35 @@
   .pricing-result strong em{font-size:12.5px;font-weight:500;font-style:normal;color:var(--text-mute);}
   .pricing-fields-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
   .pricing-fields-grid .ps-label{white-space:normal;}
+  /* 28/12/2026 (Murilo): mais respiro e hierarquia na Precificação. Títulos de bloco maiores e em caixa alta,
+     espaço entre um campo e o rótulo seguinte, e no celular todos os campos empilhados de ponta a ponta. */
+  .pricing-block-title{font-size:13px;font-weight:800;letter-spacing:.07em;color:var(--text);margin:28px 0 12px;padding-top:18px;border-top:1px solid var(--border);}
+  .pricing-col .pricing-block-title:first-child{margin-top:0;padding-top:0;border-top:none;}
+  .pricing-fields{display:flex;flex-direction:column;}
+  .pricing-fields .ps-label{margin:14px 0 6px;}
+  .pricing-fields .ps-label:first-child{margin-top:0;}
+  .pricing-fields .pricing-derived{margin:14px 0 0;}
+  .pricing-fields-grid{display:grid;gap:0 12px;}
+  .pricing-fields-grid > div{display:flex;flex-direction:column;}
+  .pricing-fields.pricing-fields-grid > div > .ps-label{margin:14px 0 6px;}
+  .pricing-fields.pricing-fields-grid > div:nth-child(-n+2) > .ps-label{margin-top:0;}
+  .pricing-fields .pricing-derived:first-child{margin-top:0;}
+  @media (max-width:720px){
+    .pricing-grid{gap:0;}
+    .pricing-grid > .pricing-col + .pricing-col{margin-top:28px;padding-top:18px;border-top:1px solid var(--border);}
+    .pricing-fields-grid{grid-template-columns:1fr;}
+    .pricing-fields.pricing-fields-grid > div:nth-child(2) > .ps-label{margin-top:14px;}
+  }
   /* Faturamento (Painel do Método → Gestão): descontos por forma de pagamento, tabela calculada
      automaticamente a partir do Fluxo Financeiro, e um gráfico de linha (SVG puro, sem lib externa)
      do faturamento total mês a mês do ano selecionado. */
-  .fat-desconto-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0 12px;margin-bottom:18px;}
+  .fat-desconto-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px 12px;margin-bottom:22px;}
+  /* 28/12/2026: respiro entre um campo e o rótulo de baixo (antes o rótulo encostava no campo de cima) */
+  .fat-desconto-grid > div{display:flex;flex-direction:column;}
+  .fat-desconto-grid > div > .ps-label{margin:0 0 6px;}
+  @media (max-width:720px){ .fat-desconto-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  /* título de bloco logo depois do título da seção: sem o fio e o espaço de separação */
+  .ps-h + .pricing-block-title{margin-top:10px;padding-top:0;border-top:none;}
   .fat-table .ps-cell{min-width:80px;}
   .fat-chart-block{margin-top:20px;}
   .fat-chart{width:100%;height:auto;display:block;margin-top:10px;}
