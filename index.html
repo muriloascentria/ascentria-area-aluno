@@ -3710,7 +3710,8 @@
   .rd-mom-nome{font-weight:600;font-size:13px !important;text-transform:uppercase;letter-spacing:0;line-height:1.3;}
   .rd-mom-lista{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;}
   .rd-mom-lista li{font-size:12px;line-height:1.3;color:var(--text-dim);}
-  .rd-mom-lista li > span:first-child{margin-right:10px;}
+  /* texto numa linha e o botão Resolver (ou o selo Resolvido) sempre na linha de baixo, no celular e no computador */
+  .rd-mom-lista li > span:first-child{display:block;margin:0 0 6px;}
   .rd-mom-lista li.ok > span:first-child{text-decoration:line-through;opacity:.7;}
   .rd-mom-pend{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--danger);background:var(--danger-soft);border-radius:6px;padding:1px 6px;margin-left:4px;}
   .rd-mom-btn{font-size:11px;font-weight:700;letter-spacing:.05em;vertical-align:middle;color:var(--danger) !important;border:1px solid var(--danger) !important;background:rgba(244,63,94,.12) !important;border-radius:12px !important;padding:3px 10px !important;display:inline-flex;align-items:center;gap:4px;}
@@ -30091,8 +30092,8 @@ function renderRadarMentorados(el){
     ${momentos.length ? (()=>{ const todosRes = momentos.every(m=>RADAR_UI.resolvidos[m.s.id+'|'+m.chave]); const fechado = todosRes && !RADAR_UI.momAberto; return `
     <div class="rd-momentos ${todosRes?'rd-mom-tudo':''}">
       ${todosRes
-        ? `<button type="button" class="rd-momentos-hd rd-mom-toggle" id="rd-mom-toggle" aria-expanded="${!fechado}">${icon('calendar')} <strong>MOMENTOS-CHAVE DOS PRÓXIMOS DIAS</strong><span class="rd-mom-ok">${icon('check','tiny')} Todos resolvidos</span><span class="rd-mom-seta">${icon(fechado?'down':'up','tiny')}</span></button>`
-        : `<div class="rd-momentos-hd">${icon('calendar')} <strong>MOMENTOS-CHAVE DOS PRÓXIMOS DIAS</strong></div>`}
+        ? `<button type="button" class="rd-momentos-hd rd-mom-toggle" id="rd-mom-toggle" aria-expanded="${!fechado}">${icon('calendar')} <strong>PRÓXIMOS DIAS</strong><span class="rd-mom-ok">${icon('check','tiny')} Todos resolvidos</span><span class="rd-mom-seta">${icon(fechado?'down':'up','tiny')}</span></button>`
+        : `<div class="rd-momentos-hd">${icon('calendar')} <strong>PRÓXIMOS DIAS</strong></div>`}
       ${fechado ? '' : rdMomentosAgrupados(momentos).map(g=>`<div class="rd-mom-aluno">
         <button type="button" class="vg-nome-btn rd-mom-nome" data-rd-acomp="${g.s.id}">${escapeHtml(g.s.name)}</button>
         <ul class="rd-mom-lista">${g.itens.map(m=>{ const res = RADAR_UI.resolvidos[g.s.id+'|'+m.chave];
