@@ -1521,21 +1521,26 @@
   .modal:has(.ps-table-larga){max-width:min(1320px,96vw);}
   .ps-table.ps-table-larga .ps-cell{min-width:92px;}
   @media (max-width:700px){
+    /* 28/12/2026: no celular TODAS as tabelas do Painel do Método viram cards (antes só as de 6+ colunas; as menores
+       ficavam com campos espremidos e cortados). */
     /* 28/12/2026: sem a moldura de fora no celular (box dentro de box); cada linha vira um card só. A regra geral de
        .table-wrap vem depois no arquivo, por isso a classe dupla. */
-    .table-wrap.ps-tw-larga{overflow-x:visible;border:none;border-radius:0;background:none;}
-    .ps-tw-larga .ps-table.ps-table-larga tr:last-child{margin-bottom:4px;}
-    .ps-tw-larga + .ps-add, .ps-tw-larga ~ .ps-add{margin-top:8px;}
-    .ps-table.ps-table-larga{min-width:0;}
-    .ps-table.ps-table-larga thead{display:none;}
-    .ps-table.ps-table-larga,.ps-table.ps-table-larga tbody{display:block;}
-    .ps-table.ps-table-larga tr{display:block;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px 6px;margin-bottom:12px;background:var(--bg-card);}
-    .ps-table.ps-table-larga td{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;padding:4px 0;}
-    .ps-table.ps-table-larga td::before{content:attr(data-label);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);}
-    .ps-table.ps-table-larga td.ps-td-acoes{display:flex;justify-content:flex-end;padding:2px 0 0;border-top:1px solid var(--border);margin-top:6px;}
-    .ps-table.ps-table-larga td.ps-td-acoes .ps-remove{padding:6px;}
-    .ps-table.ps-table-larga td.ps-td-acoes::before{content:none;}
-    .ps-table.ps-table-larga .ps-cell{min-width:0;width:100%;}
+    .table-wrap.ps-tw-cards{overflow-x:visible;border:none;border-radius:0;background:none;}
+    .ps-tw-cards .ps-table.ps-cards tr:last-child{margin-bottom:4px;}
+    .ps-tw-cards + .ps-add, .ps-tw-cards ~ .ps-add{margin-top:14px;}
+    .ps-table.ps-cards{min-width:0;}
+    .ps-table.ps-cards thead{display:none;}
+    .ps-table.ps-cards,.ps-table.ps-cards tbody{display:block;}
+    .ps-table.ps-cards tr{display:block;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px 6px;margin-bottom:12px;background:var(--bg-card);}
+    .ps-table.ps-cards td{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;padding:4px 0;}
+    .ps-table.ps-cards td::before{content:attr(data-label);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);}
+    .ps-table.ps-cards td.ps-td-acoes{display:flex;justify-content:flex-end;padding:2px 0 0;border-top:1px solid var(--border);margin-top:6px;}
+    .ps-table.ps-cards td.ps-td-acoes .ps-remove{padding:6px;}
+    .ps-table.ps-cards td.ps-td-acoes::before{content:none;}
+    .ps-table.ps-cards .ps-cell{min-width:0;width:100%;}
+    /* tabelas de linhas fixas (ex.: redes sociais): o nome da linha vira o título do card */
+    .ps-table.ps-cards td.ps-rowlabel{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:13.5px;padding:2px 0 8px;margin-bottom:4px;border-bottom:1px solid var(--border);}
+    .ps-table.ps-cards td.ps-rowlabel::before{content:none;}
   }
   /* Texto fixo de orientação dentro de um tópico do Painel do Método (roteiro/passo a passo escrito
      por nós, não preenchido pelo aluno) — "intro" aparece antes das seções, "footnote" depois. */
@@ -13978,7 +13983,7 @@ function renderSectionHTML(section, data){
     const dl = c=>` data-label="${escapeAttr(c.label)}"`;
     return `<div class="ps-section">
       <h4 class="ps-h">${section.label}</h4>
-      <div class="table-wrap${larga?' ps-tw-larga':''}"><table class="ps-table${larga?' ps-table-larga':''}">
+      <div class="table-wrap ps-tw-cards${larga?' ps-tw-larga':''}"><table class="ps-table ps-cards${larga?' ps-table-larga':''}">
         <thead><tr>${section.fixedRows?'<th></th>':''}${cols.map(c=>`<th>${c.label}</th>`).join('')}${section.fixedRows?'':'<th></th>'}</tr></thead>
         <tbody>
           ${rows.map((row,i)=>{
