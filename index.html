@@ -2274,6 +2274,11 @@
   .session-card .top .date{font-size:12px;color:var(--text-mute);}
   .session-card .notes{font-size:13px;color:var(--text-dim);line-height:1.6;background:var(--bg-elev);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:12px;}
   .session-card .foot{display:flex;gap:10px;flex-wrap:wrap;}
+  /* 28/12/2026: no celular, Assistir e Ler a transcrição lado a lado, de ponta a ponta */
+  @media (max-width:640px){
+    .session-card .foot{flex-wrap:nowrap;}
+    .session-card .foot > a{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:nowrap;padding-left:10px;padding-right:10px;}
+  }
 
   /* Individual: goals */
   .goal-card{
@@ -15133,8 +15138,8 @@ function renderSessoes(){
         </div>
         <div class="notes"><strong>Anotações ${mentorLabel(sess.responsavel)}:</strong><br>${linkify(sess.notes)}</div>
         <div class="foot">
-          ${sess.linkGravacao? `<a class="btn-outline" href="${escapeAttr(sess.linkGravacao)}" target="_blank" rel="noopener" data-player="Gravação da sessão">${icon('video')} Ver gravação</a>`:''}
-          ${sess.linkTranscricao? `<a class="btn-outline" href="${escapeAttr(sess.linkTranscricao)}" target="_blank" rel="noopener">${icon('download')} Baixar material da sessão</a>`:''}
+          ${sess.linkGravacao? `<a class="btn-outline" href="${escapeAttr(sess.linkGravacao)}" target="_blank" rel="noopener" data-player="Gravação da sessão">${icon('play','tiny')} Assistir</a>`:''}
+          ${sess.linkTranscricao? `<a class="btn-outline" href="${escapeAttr(sess.linkTranscricao)}" target="_blank" rel="noopener">${icon('file','tiny')} Ler a transcrição</a>`:''}
         </div>
       </div>
     `).join('') : `<div class="empty-state">Nenhuma sessão individual registrada ainda.</div>`}
@@ -15619,7 +15624,7 @@ function renderMeSessoes(){
         <div class="top"><div class="title">${escapeHtml(x.titulo)}</div><div class="date">${escapeHtml(meDataTxt(x.data))}</div></div>
         ${x.notas ? `<div class="notes"><strong>Anotações:</strong><br>${linkify(x.notas)}</div>` : ''}
         <div class="foot">
-          ${x.link_gravacao ? `<a class="btn-outline" href="${escapeAttr(x.link_gravacao)}" target="_blank" rel="noopener" data-player="Gravação da sessão">${icon('video')} Ver gravação</a>` : ''}
+          ${x.link_gravacao ? `<a class="btn-outline" href="${escapeAttr(x.link_gravacao)}" target="_blank" rel="noopener" data-player="Gravação da sessão">${icon('play','tiny')} Assistir</a>` : ''}
           ${x.link_material ? `<a class="btn-outline" href="${escapeAttr(x.link_material)}" target="_blank" rel="noopener">${icon('download')} Material da sessão</a>` : ''}
         </div>
       </div>`).join('') : '<div class="empty-state">Nenhuma sessão do Mentores Essência registrada ainda.</div>'}`;
