@@ -23163,7 +23163,7 @@ const MC_DIEGO = '8b5e35ad-0e4a-48ca-bca3-ad7fdcfae3cc';
 function mcSouDiego(){ return currentUserRole==='staff' && !!currentUser && idEfetivo()===MC_DIEGO; }
 /* Cor do card pelo status: pronto/publicado/postado = verde; em produção/edição/gravação = amarelo; não iniciado = vermelho */
 function mcCorSt(st){ const t = String(st||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); return /pront|public|postad/.test(t) ? 'verde' : /produz|edic|edit|grav|agend/.test(t) ? 'amarelo' : 'vermelho'; }
-document.addEventListener('change', e=>{ const sel = e.target; if(!sel.matches || !sel.matches('.mc-tab.mc-funil select[data-mc-k="status"]')) return; const tr = sel.closest('tr'); if(!tr) return; tr.classList.remove('mc-cor-verde','mc-cor-amarelo','mc-cor-vermelho'); tr.classList.add('mc-cor-'+mcCorSt(sel.value)); });
+document.addEventListener('change', e=>{ const sel = e.target; if(!sel.matches || !sel.matches('.mc-tab.mc-mat select[data-mc-k="status"]')) return; const tr = sel.closest('tr'); if(!tr) return; tr.classList.remove('mc-cor-verde','mc-cor-amarelo','mc-cor-vermelho'); tr.classList.add('mc-cor-'+mcCorSt(sel.value)); });
 function mcStCls(st){ return 'mc-st-'+String(st||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-'); }
 function mcPode(){ return mcSouDono() || mcSouMariane() || mcSouDiego() || currentUserRole==='editor' || (currentUserRole==='staff' && currentRole==='editor' && souMurilo()); }
 function mcEditaTudo(){ return souMurilo() && currentRole!=='editor'; }
@@ -23700,7 +23700,7 @@ function renderMarca(){
         const tiktok = mcSemEdicao(r);
         const esperando = !tiktok && String(r.bruto||'').trim() && !String(r.editado||'').trim();
         const semEd = `<span class="mc-sem-ed" title="${escapeAttr(r.rede==='TikTok' ? 'TikTok não passa pela edição' : 'Carrossel não passa pela edição')}">sem edição</span>`;
-        return `<tr class="${esperando?'mc-esperando':''} mc-cor-${mcCorSt(r.status)}">
+        return `<tr class="${esperando?'mc-esperando':''}">
           <td data-rot="Data" class="mc-c-data">${dono ? `<input type="date" class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="data" value="${escapeAttr(r.data || mcDataISO(sem, r.dia))}">` : `<span class="mc-data">${mcData(sem, r.dia, r.data)}</span>`}</td>
           <td data-rot="Dia" class="mc-c-dia">${dono ? `<select class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="dia">${MC_DIAS.map(d=>`<option ${d===r.dia?'selected':''}>${d}</option>`).join('')}</select>` : `<b>${escapeHtml(r.dia)}</b>`}</td>
           <td data-rot="Rede" class="mc-c-rede">${dono ? `<select class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="rede">${MC_REDES.map(x=>`<option ${x===(r.rede||'Instagram')?'selected':''}>${x}</option>`).join('')}</select>` : `<span class="mc-rede">${escapeHtml(r.rede||'Instagram')}</span>`}</td>
