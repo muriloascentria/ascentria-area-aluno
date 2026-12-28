@@ -4258,6 +4258,13 @@
     .fin-subtabs.seg-prim::-webkit-scrollbar{display:none;}
     .fin-subtabs.seg-prim > .cf-month-btn{flex:0 0 auto;padding:0 16px;height:38px;white-space:nowrap;scroll-snap-align:start;font-size:11.5px;}
   }
+  /* 28/12/2026 (Murilo): no celular, Ano e Mês lado a lado, os dois como seleção (padrão da plataforma) */
+  .fin-nav-cel{display:none;}
+  @media (max-width:760px){
+    .fin-filtros .fin-nav{display:none !important;}
+    .fin-nav-cel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;margin:0 0 10px;}
+    .fin-nav-cel select.ps-input{width:100%;margin:0;}
+  }
   .dre-barra{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 6px;}
   .dre-barra label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);min-width:0;flex:1 1 200px;}
   .dre-acoes{display:flex;gap:8px;flex-wrap:wrap;}
@@ -33491,6 +33498,10 @@ function renderFinLancamentos(container){
         ${MESES_LONGO.map((m,i)=>`<button type="button" class="cf-month-btn ${i===finView.month?'active':''}" data-finmonth="${i}">${m.slice(0,3)}</button>`).join('')}
       </div>
     </div>
+    <div class="fin-nav-cel">
+      <select class="ps-input" id="fin-year-sel" aria-label="Ano">${(()=>{ const a=new Date().getFullYear(); const ini=Math.min(2023,finView.year), fim=Math.max(a+1,finView.year); const o=[]; for(let y=fim;y>=ini;y--) o.push(`<option value="${y}" ${y===finView.year?'selected':''}>${y}</option>`); return o.join(''); })()}</select>
+      <select class="ps-input" id="fin-month-sel" aria-label="Mês">${MESES_LONGO.map((m,i)=>`<option value="${i}" ${i===finView.month?'selected':''}>${m}</option>`).join('')}</select>
+    </div>
     <div class="fin-busca">
       <input class="ps-input" type="text" id="fin-busca-texto" value="${escapeAttr(finBusca.texto)}" placeholder="Buscar por cliente, descrição ou categoria…">
       <select class="ps-input" id="fin-busca-periodo" title="Período da busca">
@@ -33563,6 +33574,9 @@ function renderFinLancamentos(container){
   document.querySelectorAll('[data-finmonth]').forEach(btn=>{
     btn.addEventListener('click',()=>{ finView.month = +btn.dataset.finmonth; renderFinanceiro(); });
   });
+  { const ys = document.getElementById('fin-year-sel'), ms = document.getElementById('fin-month-sel');
+    if(ys) ys.addEventListener('change', e=>{ finView.year = parseInt(e.target.value,10) || new Date().getFullYear(); renderFinanceiro(); });
+    if(ms) ms.addEventListener('change', e=>{ finView.month = parseInt(e.target.value,10) || 0; renderFinanceiro(); }); }
   document.querySelectorAll('[data-fintab]').forEach(btn=>{
     btn.addEventListener('click',()=>{ finTab = btn.dataset.fintab; renderFinanceiro(); });
   });
