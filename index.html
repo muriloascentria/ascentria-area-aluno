@@ -27392,7 +27392,7 @@ async function avSalvar(linha){
 }
 /* ---- Quadro "Desempenho das Consultoras" ---- */
 function avGraficoSvg(lista, cor){
-  const W = 640, H = 220, pl = 34, pr = 14, pt = 14, pb = 30;
+  const W = 640, H = 236, pl = 34, pr = 18, pt = 30, pb = 30; /* 28/12/2026: espaço em cima para o número do último ponto não cortar */
   const n = lista.length;
   const x = i => n<=1 ? pl + (W-pl-pr)/2 : pl + i*(W-pl-pr)/(n-1);
   const y = v => pt + (AV_ESCALA - v)*(H-pt-pb)/AV_ESCALA;
@@ -27403,7 +27403,7 @@ function avGraficoSvg(lista, cor){
   const rotulos = lista.map((r,i)=> (i%passo===0 || i===n-1) ? `<text x="${x(i)}" y="${H-8}" text-anchor="middle" class="av-eixo">${tzDataCurta(r.data_ref).slice(0,5)}</text>` : '').join('');
   const marcas = lista.map((r,i)=>`<g class="av-ponto"><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="11" fill="transparent"/><circle cx="${pts[i][0]}" cy="${pts[i][1]}" r="4.5" fill="${cor}" stroke="var(--bg-card)" stroke-width="2"/><title>${tzDataCurta(r.data_ref)}: ${r.total} de ${avMax(r)}${avMax(r)!==AV_ESCALA ? ' ('+avFmtNum(r.nota14)+' na escala de '+AV_ESCALA+')' : ''}${r.lead ? ' · '+r.lead : ''}</title></g>`).join('');
   const ult = n ? `<text x="${pts[n-1][0]}" y="${pts[n-1][1]-12}" text-anchor="middle" class="av-ult">${avFmtNum(lista[n-1].nota14)}</text>` : '';
-  return `<svg viewBox="0 0 ${W} ${H}" class="av-svg" role="img" aria-label="Evolução da nota total">${grade}${linha}${marcas}${ult}${rotulos}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="av-svg" style="overflow:visible" role="img" aria-label="Evolução da nota total">${grade}${linha}${marcas}${ult}${rotulos}</svg>`;
 }
 function renderDesempenho(){
   const el = document.getElementById('view-desempenho'); if(!el) return;
