@@ -2058,6 +2058,7 @@
   .pricing-fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;}
   .pricing-derived{font-size:12.5px;color:var(--text-dim);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 10px;margin:8px 0;}
   .pricing-derived strong{color:var(--text);}
+  .pricing-derived small{color:var(--text-mute);font-size:11.5px;}
   .pricing-total-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--text-dim);margin-top:10px;padding-top:8px;border-top:1px solid var(--border);}
   .pricing-total-row strong{color:var(--success);font-size:14px;}
   .pricing-total-row strong.neg{color:var(--danger);}
@@ -13777,15 +13778,17 @@ function computePricing(val){
   const custoHoraTotal = custoHoraConsultorio + num(val.custoExtras);
   const totalPercent = (num(val.percCartao)+num(val.percMateriais)+num(val.percExecutor)+num(val.percImposto)+num(val.percLucro))/100;
   const pos = v=>Math.max(0, num(v)); // horas e encontros negativos (digitados por engano) não geram preço negativo
-  const custoProtocoloBase = custoHoraTotal * pos(val.horasProtocolo);
-  const precoProtocolo = totalPercent<1? custoProtocoloBase/(1-totalPercent) : 0;
-  /* 28/12/2026 (Murilo): valor de cada encontro do protocolo e preço da consulta avulsa.
-     A consulta usa a mesma conta do protocolo, com as horas da consulta (1h se ficar em branco). */
+  /* 28/12/2026 (Murilo): cada encontro do protocolo dura o mesmo que uma consulta (regra da planilha).
+     Horas do protocolo = nº de encontros × horas da consulta (1h se ficar em branco), e o valor de cada
+     encontro é o próprio preço da consulta. Painéis antigos sem nº de encontros seguem com as horas digitadas. */
   const encontros = Math.round(pos(val.encontrosProtocolo));
-  const precoEncontro = encontros>0? precoProtocolo/encontros : 0;
   const horasConsulta = String(val.horasConsulta??'').trim()==='' ? 1 : pos(val.horasConsulta);
+  const horasProtocolo = encontros>0 ? encontros*horasConsulta : pos(val.horasProtocolo);
+  const custoProtocoloBase = custoHoraTotal * horasProtocolo;
+  const precoProtocolo = totalPercent<1? custoProtocoloBase/(1-totalPercent) : 0;
+  const precoEncontro = encontros>0? precoProtocolo/encontros : 0;
   const precoConsulta = totalPercent<1? (custoHoraTotal*horasConsulta)/(1-totalPercent) : 0;
-  return {totalCustosFixos, horasOcupadas, custoHoraConsultorio, custoHoraTotal, totalPercent, precoProtocolo, encontros, precoEncontro, horasConsulta, precoConsulta};
+  return {totalCustosFixos, horasOcupadas, custoHoraConsultorio, custoHoraTotal, totalPercent, precoProtocolo, encontros, precoEncontro, horasConsulta, horasProtocolo, precoConsulta};
 }
 const MESES_LONGO = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const MESES_ABREV_CAP = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -14233,12 +14236,11 @@ function renderSectionHTML(section, data){
             <div class="pricing-derived">Custo hora consultório: <strong>${fmtAluno(p.custoHoraConsultorio)}</strong></div>
             <label class="ps-label">Custo extras (${simboloAluno()})</label>
             <input type="number" step="0.01" class="ps-input pr-recalc" data-fkind="pr-field" data-skey="${section.key}" data-col="custoExtras" value="${escapeAttr(val.custoExtras)}">
-            <label class="ps-label">Horas do protocolo</label>
-            <input type="number" step="0.5" min="0" class="ps-input pr-recalc" data-fkind="pr-field" data-skey="${section.key}" data-col="horasProtocolo" value="${escapeAttr(val.horasProtocolo)}">
+            <label class="ps-label">Horas da consulta (duração de cada encontro)</label>
+            <input type="number" step="0.5" min="0" class="ps-input pr-recalc" data-fkind="pr-field" data-skey="${section.key}" data-col="horasConsulta" value="${escapeAttr(val.horasConsulta||'')}" placeholder="1">
             <label class="ps-label">Nº de encontros do protocolo</label>
             <input type="number" step="1" min="1" class="ps-input pr-recalc" data-fkind="pr-field" data-skey="${section.key}" data-col="encontrosProtocolo" value="${escapeAttr(val.encontrosProtocolo||'')}" placeholder="Ex.: 5">
-            <label class="ps-label">Horas da consulta</label>
-            <input type="number" step="0.5" min="0" class="ps-input pr-recalc" data-fkind="pr-field" data-skey="${section.key}" data-col="horasConsulta" value="${escapeAttr(val.horasConsulta||'')}" placeholder="1">
+            <div class="pricing-derived">Horas do protocolo: <strong>${String(Math.round(p.horasProtocolo*100)/100).replace('.',',')}h</strong>${p.encontros ? '' : ' <small>(informe o nº de encontros)</small>'}</div>
             <label class="ps-label">Custo extra/hora (${simboloAluno()})</label>
             <input type="number" step="0.01" class="ps-input pr-recalc" data-fkind="pr-field" data-skey="${section.key}" data-col="custoExtraHora" value="${escapeAttr(val.custoExtraHora)}">
             <div class="pricing-derived">Custo hora total: <strong>${fmtAluno(p.custoHoraTotal)}</strong></div>
@@ -14256,9 +14258,8 @@ function renderSectionHTML(section, data){
       </div>
       ${p.totalPercent>=1 ? `<div class="pricing-result"><span>Preço do Protocolo</span><strong>— revise os percentuais (o total não pode chegar a 100%)</strong></div>` : `
       <div class="pricing-results">
-        <div class="pricing-result"><span>Preço do Protocolo</span><strong>${fmtAluno(p.precoProtocolo)}</strong></div>
-        <div class="pricing-result pr-sec"><span>Valor por encontro${p.encontros? ` <small>(${p.encontros} encontro${p.encontros>1?'s':''})</small>` : ''}</span><strong>${p.encontros? fmtAluno(p.precoEncontro) : '<em>informe o nº de encontros</em>'}</strong></div>
-        <div class="pricing-result pr-sec"><span>Preço da Consulta <small>(${String(p.horasConsulta).replace('.',',')}h)</small></span><strong>${fmtAluno(p.precoConsulta)}</strong></div>
+        <div class="pricing-result"><span>Preço do Protocolo${p.encontros? ` <small>(${p.encontros} encontro${p.encontros>1?'s':''})</small>` : ''}</span><strong>${fmtAluno(p.precoProtocolo)}</strong></div>
+        <div class="pricing-result pr-sec"><span>Preço da Consulta <small>(${String(p.horasConsulta).replace('.',',')}h · valor de cada encontro)</small></span><strong>${fmtAluno(p.precoConsulta)}</strong></div>
       </div>`}
     </div>`;
   }
