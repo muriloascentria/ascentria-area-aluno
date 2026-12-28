@@ -743,8 +743,12 @@
   .fd-link-linha .fd-in{font-size:13px;min-width:0;}
   @media (max-width:520px){ .fd-link-linha{flex-direction:column;} .fd-ja .fd-btn{width:100%;} }
   /* Tela da equipe */
-  .fdq-filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 14px;}
-  .fdq-filtros input{flex:1 1 220px;min-width:0;margin:0 !important;}
+  /* busca e Baixar planilha sempre na mesma linha; lupa dentro do campo */
+  .fdq-filtros{display:flex;gap:10px;flex-wrap:nowrap;align-items:stretch;margin:4px 0 14px;}
+  .fdq-busca{position:relative;flex:1 1 auto;min-width:0;display:flex;}
+  .fdq-busca svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--text-mute);pointer-events:none;}
+  .fdq-busca input{flex:1;min-width:0;width:100%;margin:0 !important;padding-left:38px !important;}
+  .fdq-filtros .btn-outline{flex:0 0 auto;}
   .fdq-filtros .btn-outline{display:flex;align-items:center;gap:6px;white-space:nowrap;}
   .fdq-lista{display:flex;flex-direction:column;gap:12px;}
   .fd-abas .emb-seg-btn{height:auto;min-height:40px;padding:6px 10px;line-height:1.25;text-align:center;}
@@ -28804,7 +28808,7 @@ function renderFormDocs(){
     ${aba==='escalas' ? `<p class="section-sub" style="margin-top:0">Respostas dos alunos sobre as escalas de avaliação que usam na prática clínica e as que gostariam de usar. O aluno pode editar a resposta pelo mesmo aparelho ou pelo link de edição.</p>` : `<p class="section-sub" style="margin-top:0">Respostas dos alunos sobre os protocolos assistenciais de enfermagem, os POPs e as políticas internas que cada um precisa para o próprio serviço. O aluno pode editar a resposta pelo mesmo aparelho em que respondeu ou pelo link de edição (botão em cada resposta). Quando ele edita, a resposta volta para Não lidas. Só a equipe interna vê esta área.</p>`}`}
     <div class="pe-tiles fd-tiles">${tile('todas','Respostas', todas.length)}${tile('novas','Não lidas', nNovas)}${tile('lidas','Arquivadas', todas.length-nNovas)}</div>
     <div class="fdq-filtros">
-      <input type="search" class="reu-busca" id="fd-busca" placeholder="Buscar por nome ou palavra (ex.: curativo)" value="${escapeHtml(FD_UI.busca)}">
+      <label class="fdq-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" class="reu-busca" id="fd-busca" placeholder="Buscar" aria-label="Buscar por nome ou palavra" value="${escapeHtml(FD_UI.busca)}"></label>
       <button type="button" class="btn-outline" id="fd-csv" ${todas.length?'':'disabled'}>${icon('download','tiny')} Baixar planilha</button>
     </div>
     ${FD_UI.erro ? '<div class="empty-state">Não foi possível carregar as respostas. Recarregue a página.</div>' : ''}
