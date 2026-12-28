@@ -4275,6 +4275,14 @@
   /* 28/12/2026 (Murilo): tabelas do Financeiro com linhas em duas tonalidades alternadas, para ler cada linha */
   #view-financeiro table tbody tr:nth-child(even) > td{background:color-mix(in srgb, var(--text) 5%, transparent);}
   #view-financeiro table tbody tr > td{padding-top:10px;padding-bottom:10px;}
+  /* 28/12/2026 (Murilo): barras que deslizam para o lado com a mesma margem nas laterais que em cima e embaixo */
+  @media (max-width:760px){
+    .fin-subtabs.seg-prim, .ffs-painel .ffs-sem.ffs-per{padding:4px;gap:4px;scroll-padding:0 4px;}
+    .ffs-painel .ffs-sem.ffs-per{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+    .ffs-painel .ffs-sem.ffs-per::-webkit-scrollbar{display:none;}
+    .ffs-painel .ffs-sem.ffs-per > .cf-month-btn{flex:0 0 auto;padding:0 14px;white-space:nowrap;}
+    .fin-subtabs.seg-prim::after, .ffs-painel .ffs-sem.ffs-per::after{content:'';flex:0 0 1px;margin-left:-1px;}
+  }
   .dre-barra{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 6px;}
   .dre-barra label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);min-width:0;flex:1 1 200px;}
   .dre-acoes{display:flex;gap:8px;flex-wrap:wrap;}
@@ -23182,7 +23190,7 @@ function renderFinSemanal(el){
     <h2 class="section-title" style="margin-top:4px">FECHAMENTO FINANCEIRO</h2>
     <p class="section-sub">Apresentação do Financeiro para o time: semanal na Reunião Ascentria e mensal no fechamento do mês. Os números saem dos lançamentos do Financeiro e do Registro de Sessões 1:1, e cada período é comparado com o anterior${modo==='mes'?' e com a média dos 3 meses anteriores':''}.</p>
     <div class="seg ffs-sem"><button type="button" class="cf-month-btn ${modo==='semana'?'active':''}" data-ffs-modo="semana">Semanal</button><button type="button" class="cf-month-btn ${modo==='mes'?'active':''}" data-ffs-modo="mes">Mensal</button></div>
-    <div class="seg ffs-sem">${chaves.map(x=>`<button type="button" class="cf-month-btn ${x===FFS[k]?'active':''}" data-ffs-per="${x}">${escapeHtml(ffsPeriodo(modo, x).rot)}</button>`).join('')}</div>
+    <div class="seg ffs-sem ffs-per">${chaves.map(x=>`<button type="button" class="cf-month-btn ${x===FFS[k]?'active':''}" data-ffs-per="${x}">${escapeHtml(ffsPeriodo(modo, x).rot)}</button>`).join('')}</div>
     <div class="table-wrap"><table class="check-table ffs-tab"><thead><tr><th>Indicador</th><th>${escapeHtml(P.rot)}</th><th>${escapeHtml(PB.rot)}</th><th>Variação</th></tr></thead><tbody>
       ${lin(modo==='mes'?'Receitas recebidas':'Entradas recebidas', a.entradas, b.entradas, true)}
       ${lin(modo==='mes'?'Despesas pagas':'Saídas pagas', a.saidas, b.saidas, false)}
