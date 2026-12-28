@@ -27312,7 +27312,9 @@ let AVALIACOES = {}; // analise_id -> linha
 function avMax(r){ return r ? (r.max_pontos!=null ? r.max_pontos : AV_ETAPAS.filter(e=>r[e.k]!=null).length*2) : AV_ESCALA; }
 function avNota14(r){ const m = avMax(r); return m ? Math.round(r.total/m*AV_ESCALA*10)/10 : null; }
 function avFmtNum(v){ return v==null ? '—' : (Math.round(v*10)/10).toString().replace('.',','); }
-function avPillTxt(r){ return `${r.total}/${avMax(r)}`; }
+/* 28/12/2026 (Murilo): pontuação sempre com dois dígitos (02/02, 03/06, 22/24) */
+function av2(n){ return n==null ? '—' : String(n).padStart(2,'0'); }
+function avPillTxt(r){ return `${av2(r.total)}/${av2(avMax(r))}`; }
 function avPode(){ return currentUserRole==='staff' && !!currentUser && AV_UIDS.includes(idEfetivo()); }
 async function avCarregar(){
   if(!avPode()) return;
@@ -27418,7 +27420,7 @@ function renderDesempenho(){
         <div class="av-card-hd"><h3>${escapeHtml(c)}</h3><span>${l.length} venda${l.length===1?'':'s'} avaliada${l.length===1?'':'s'}</span></div>
         ${l.length ? `
           <div class="av-kpis">
-            <div><small>Última nota</small><b>${l[l.length-1].total}<i>/${avMax(l[l.length-1])}</i></b></div>
+            <div><small>Última nota</small><b>${av2(l[l.length-1].total)}<i>/${av2(avMax(l[l.length-1]))}</i></b></div>
             <div><small>Média das últimas 3</small><b>${fmt(mFim)}</b></div>
             <div><small>Evolução</small><b class="${delta==null?'':delta>0?'sobe':delta<0?'desce':''}">${delta==null ? '—' : (delta>0?'+':'')+fmt(delta)}</b><em>${delta==null ? 'a partir de 4 avaliações' : 'últimas 3 x primeiras 3'}</em></div>
           </div>
