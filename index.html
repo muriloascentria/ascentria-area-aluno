@@ -4222,6 +4222,7 @@
   .reu-tabela tbody tr{cursor:pointer;}
   .reu-tabela tbody tr:hover{background:var(--bg-hover, rgba(0,0,0,.03));}
   .reu-tabela td{vertical-align:middle;}
+  @media (max-width:640px){ .so-desk{display:none;} } /* no celular: "Pautas da próxima" */
   /* 28/12/2026 (Murilo): no celular a lista de reuniões fica só com a data e a reunião (com a tag da área);
      tocar na linha abre a reunião, onde estão link, vídeo, transcrição, ata e concordância. */
   @media (max-width:640px){
@@ -25980,7 +25981,7 @@ function reuUrlOk(u){ return /^https:\/\//i.test(String(u||'')) ? u : null; }
 function reuAbas(){
   if(!reuSocio()) return '';
   const np = (REU_UI.pautas||[]).filter(p=>!p.concluida).length;
-  return `<div class="ev-abas"><button type="button" class="ev-aba ${REU_UI.aba==='reunioes'?'on':''}" data-reu-aba="reunioes">${icon('video','tiny')} Reuniões e atas</button><button type="button" class="ev-aba ${REU_UI.aba==='pautas'?'on':''}" data-reu-aba="pautas">${icon('file','tiny')} Pautas da próxima reunião${np?` <span class="reu-cont">${np}</span>`:''}</button></div>`;
+  return `<div class="ev-abas"><button type="button" class="ev-aba ${REU_UI.aba==='reunioes'?'on':''}" data-reu-aba="reunioes">${icon('video','tiny')} Reuniões e atas</button><button type="button" class="ev-aba ${REU_UI.aba==='pautas'?'on':''}" data-reu-aba="pautas">${icon('file','tiny')} Pautas da próxima<span class="so-desk"> reunião</span>${np?` <span class="reu-cont">${np}</span>`:''}</button></div>`;
 }
 function renderReunioes(){
   const el = document.getElementById('view-reunioes'); if(!el) return;
