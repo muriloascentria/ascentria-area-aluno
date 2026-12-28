@@ -4706,6 +4706,38 @@
   .fs-tit{font-weight:600;font-size:15px;letter-spacing:.04em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .fs-conta{font-weight:500;font-size:12.5px;color:var(--text-dim);}
   .fs-semanas{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;}
+  /* celular: semanas e dias numa linha só, deslizando para o lado (a escolhida fica centralizada) */
+  @media (max-width:640px){
+    .fs-semanas{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-4px;margin-right:-4px;padding:2px 4px 6px;}
+    .fs-semanas::-webkit-scrollbar{display:none;}
+    .fs-semanas > .filter-tab{flex:0 0 auto;scroll-snap-align:center;white-space:nowrap;min-height:40px;}
+  }
+  /* celular: cada linha do Funil de Conteúdo vira um card com os campos rotulados */
+  @media (max-width:640px){
+    .mc-tab.mc-funil{border:0;table-layout:auto;}
+    .mc-tab.mc-funil colgroup,.mc-tab.mc-funil thead{display:none;}
+    .mc-tab.mc-funil tbody{display:flex;flex-direction:column;gap:12px;}
+    .mc-tab.mc-funil tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);}
+    .mc-tab.mc-funil tr.mc-esperando{border-color:var(--accent);}
+    .mc-tab.mc-funil td{display:flex;flex-direction:column;gap:4px;padding:0;border:0;overflow:visible;min-width:0;}
+    .mc-tab.mc-funil td::before{content:attr(data-rot);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute);}
+    .mc-tab.mc-funil td.mc-full{grid-column:1 / -1;}
+    .mc-tab.mc-funil td.mc-c-data{order:1;} .mc-tab.mc-funil td.mc-c-dia,.mc-tab.mc-funil td.mc-c-env{order:2;}
+    .mc-tab.mc-funil td.mc-c-rede{order:3;} .mc-tab.mc-funil td.mc-c-fmt{order:4;}
+    .mc-tab.mc-funil td.mc-full{order:5;} .mc-tab.mc-funil td.mc-c-bruto{order:6;} .mc-tab.mc-funil td.mc-c-edit{order:7;}
+    .mc-tab.mc-funil td.mc-full:last-child{order:8;}
+    .mc-tab.mc-funil td.mc-vazio{grid-column:1 / -1;}
+    .mc-tab.mc-funil td.mc-c-link{grid-column:1 / -1;order:0;}
+    .mc-tab.mc-funil .ps-input{font-size:14px;padding:9px 10px;min-height:40px;}
+    .mc-tab.mc-funil .mc-stcel{display:flex;gap:8px;align-items:center;}
+    .mc-tab.mc-funil .mc-stcel select{flex:1;}
+    .mc-tab.mc-funil .mc-lnk{display:flex;gap:6px;align-items:center;}
+  }
+  /* celular: Adicionar e Salvar lado a lado, de ponta a ponta */
+  @media (max-width:640px){
+    .mc-acoes{flex-wrap:nowrap;}
+    .mc-acoes .mc-btn{flex:1 1 0;width:auto;min-width:0;height:44px;}
+  }
   .fs-painel .fs-semanas{margin:0;}
   .fs-lista{display:flex;flex-direction:column;gap:8px;}
   .fs-item{border:1px solid var(--border);border-radius:10px;overflow:hidden;}
@@ -23343,19 +23375,19 @@ function mcMateriaisHtml(){
   /* Fila: bruto enviado e ainda sem o link do editado (o mesmo critério do aviso do funil). */
   const fila = lista.filter(a=>String(a.bruto||'').trim() && !String(a.editado||'').trim()).length;
   return `${fila ? `<div class="mc-aviso">${icon('film','tiny')} ${fila} ${fila===1?'material na fila':'materiais na fila'} para edição</div>` : ''}
-  <table class="mc-tab">
+  <table class="mc-tab mc-funil mc-mat">
     <colgroup><col style="width:11%"><col style="width:17%"><col style="width:18%"><col style="width:16%"><col style="width:16%"><col style="width:9%"><col style="width:13%"></colgroup>
     <thead><tr><th>Data</th><th>Material</th><th>Descrição</th><th>Bruto</th><th>Editado</th><th>Enviado por</th><th>Status</th></tr></thead>
     <tbody>${lista.map(a=>{
       const esperando = String(a.bruto||'').trim() && !String(a.editado||'').trim();
       return `<tr class="${esperando?'mc-esperando':''}">
-        <td>${envia ? `<input type="date" class="ps-input mc-mt" data-mc-mt="${a.id}" data-mc-k="data" value="${escapeAttr(a.data||'')}">` : `<span class="mc-data">${fmt(a.data)}</span>`}</td>
-        <td>${envia ? `<input class="ps-input mc-mt" data-mc-mt="${a.id}" data-mc-k="titulo" value="${escapeAttr(a.titulo||'')}" placeholder="Nome do vídeo">` : `<span class="mc-txt">${escapeHtml(a.titulo||'')}</span>`}</td>
-        <td>${envia ? `<input class="ps-input mc-mt" data-mc-mt="${a.id}" data-mc-k="descricao" value="${escapeAttr(a.descricao||'')}" placeholder="O que fazer na edição">` : `<span class="mc-txt">${escapeHtml(a.descricao||'')}</span>`}</td>
-        <td>${lnk(a,'bruto',envia)}</td>
-        <td>${lnk(a,'editado',true)}</td>
-        <td><span class="mc-txt">${escapeHtml(quem(a.enviado_por))}</span></td>
-        <td>${envia ? `<div class="mc-stcel"><select class="ps-input mc-mt" data-mc-mt="${a.id}" data-mc-k="status">${MC_MAT_ST.map(x=>`<option ${x===a.status?'selected':''}>${x}</option>`).join('')}</select><button type="button" class="mc-del" data-mc-del="mat:${a.id}" title="Excluir a linha">${icon('trash','tiny')}</button></div>`
+        <td data-rot="Data" class="mc-c-data">${envia ? `<input type="date" class="ps-input mc-mt" data-mc-mt="${a.id}" data-mc-k="data" value="${escapeAttr(a.data||'')}">` : `<span class="mc-data">${fmt(a.data)}</span>`}</td>
+        <td data-rot="Material" class="mc-full">${envia ? `<input class="ps-input mc-mt" data-mc-mt="${a.id}" data-mc-k="titulo" value="${escapeAttr(a.titulo||'')}" placeholder="Nome do vídeo">` : `<span class="mc-txt">${escapeHtml(a.titulo||'')}</span>`}</td>
+        <td data-rot="Descrição" class="mc-full">${envia ? `<input class="ps-input mc-mt" data-mc-mt="${a.id}" data-mc-k="descricao" value="${escapeAttr(a.descricao||'')}" placeholder="O que fazer na edição">` : `<span class="mc-txt">${escapeHtml(a.descricao||'')}</span>`}</td>
+        <td data-rot="Bruto" class="mc-c-bruto">${lnk(a,'bruto',envia)}</td>
+        <td data-rot="Editado" class="mc-c-edit">${lnk(a,'editado',true)}</td>
+        <td data-rot="Enviado por" class="mc-c-env"><span class="mc-txt">${escapeHtml(quem(a.enviado_por))}</span></td>
+        <td data-rot="Status" class="mc-full">${envia ? `<div class="mc-stcel"><select class="ps-input mc-mt" data-mc-mt="${a.id}" data-mc-k="status">${MC_MAT_ST.map(x=>`<option ${x===a.status?'selected':''}>${x}</option>`).join('')}</select><button type="button" class="mc-del" data-mc-del="mat:${a.id}" title="Excluir a linha">${icon('trash','tiny')}</button></div>`
               : `<span class="mc-st ${mcStCls(a.status)}">${escapeHtml(a.status||'')}</span>`}</td>
       </tr>`; }).join('') || `<tr><td colspan="7" class="mc-vazio">Nenhum material para edição.</td></tr>`}</tbody>
   </table>
@@ -23575,7 +23607,7 @@ function renderMarca(){
   const dono = mcEditaTudo();
   if(!dono && mcSouDiego()){
     el.innerHTML = `<p class="section-sub" style="margin-top:0">Suba aqui os vídeos para o editor: cole em BRUTO o link da pasta do Drive. Quando ele terminar, o link do vídeo pronto aparece em EDITADO.</p>
-      ${mcSecao('materiais', 'MATERIAIS EM VÍDEO PARA EDIÇÃO', mcMateriaisHtml(), mcMatQtd())}`;
+      ${mcSecao('materiais', 'MATERIAIS EM VÍDEO PARA EDIÇÃO', mcMateriaisHtml(), ehCel() ? null : mcMatQtd())}`;
     el.querySelectorAll('[data-mc-toggle]').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.mcToggle; MC.fechado[k] = !MC.fechado[k]; renderMarca(); }));
     mcMateriaisBind(el); mcSalvarBind(el); mcExcluirBind(el);
     return;
@@ -23601,7 +23633,7 @@ function renderMarca(){
   const funil = `
     <div class="fs-semanas">${semanas.map((x,n)=>`<button type="button" class="filter-tab ${x===sem?'active':''}" data-mc-sem="${x}">${x===fsSemana(0)?'ESTA SEMANA':x===fsSemana(1)?'SEMANA PASSADA':fsRotSemana(x)}</button>`).join('')}</div>
     ${paraEditar ? `<div class="mc-aviso">${icon('film','tiny')} ${paraEditar} ${paraEditar===1?'vídeo esperando':'vídeos esperando'} edição nesta semana</div>` : ''}
-    <table class="mc-tab">
+    <table class="mc-tab mc-funil">
       <colgroup><col style="width:9%"><col style="width:8%"><col style="width:9%"><col style="width:11%"><col style="width:10%"><col style="width:13%"><col style="width:7%"><col style="width:11%"><col style="width:11%"><col style="width:11%"></colgroup>
       <thead><tr><th>Data</th><th>Dia</th><th>Rede</th><th>Link do Conteúdo</th><th>Objetivo</th><th>Descrição</th><th>Formato</th><th>Bruto</th><th>Editado</th><th>Status</th></tr></thead>
       <tbody>${linhas.map(r=>{
@@ -23609,19 +23641,19 @@ function renderMarca(){
         const esperando = !tiktok && String(r.bruto||'').trim() && !String(r.editado||'').trim();
         const semEd = `<span class="mc-sem-ed" title="${escapeAttr(r.rede==='TikTok' ? 'TikTok não passa pela edição' : 'Carrossel não passa pela edição')}">sem edição</span>`;
         return `<tr class="${esperando?'mc-esperando':''}">
-          <td>${dono ? `<input type="date" class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="data" value="${escapeAttr(r.data || mcDataISO(sem, r.dia))}">` : `<span class="mc-data">${mcData(sem, r.dia, r.data)}</span>`}</td>
-          <td>${dono ? `<select class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="dia">${MC_DIAS.map(d=>`<option ${d===r.dia?'selected':''}>${d}</option>`).join('')}</select>` : `<b>${escapeHtml(r.dia)}</b>`}</td>
-          <td>${dono ? `<select class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="rede">${MC_REDES.map(x=>`<option ${x===(r.rede||'Instagram')?'selected':''}>${x}</option>`).join('')}</select>` : `<span class="mc-rede">${escapeHtml(r.rede||'Instagram')}</span>`}</td>
-          <td>${lnk(r,'link',dono)}</td>
-          <td>${txt(r,'objetivo','Consciência')}</td><td>${txt(r,'descricao')}</td><td>${txt(r,'formato','Reels…')}</td>
-          <td>${tiktok ? semEd : lnk(r,'bruto',dono)}</td>
-          <td>${tiktok ? semEd : lnk(r,'editado',true)}</td>
-          <td>${dono ? `<div class="mc-stcel"><select class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="status">${MC_STATUS.map(x=>`<option ${x===r.status?'selected':''}>${x}</option>`).join('')}</select><button type="button" class="mc-del" data-mc-del="funil:${r.id}" title="Excluir a linha">${icon('trash','tiny')}</button></div>` : `<span class="mc-st ${mcStCls(r.status)}">${escapeHtml(r.status||'')}</span>`}</td>
+          <td data-rot="Data" class="mc-c-data">${dono ? `<input type="date" class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="data" value="${escapeAttr(r.data || mcDataISO(sem, r.dia))}">` : `<span class="mc-data">${mcData(sem, r.dia, r.data)}</span>`}</td>
+          <td data-rot="Dia" class="mc-c-dia">${dono ? `<select class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="dia">${MC_DIAS.map(d=>`<option ${d===r.dia?'selected':''}>${d}</option>`).join('')}</select>` : `<b>${escapeHtml(r.dia)}</b>`}</td>
+          <td data-rot="Rede" class="mc-c-rede">${dono ? `<select class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="rede">${MC_REDES.map(x=>`<option ${x===(r.rede||'Instagram')?'selected':''}>${x}</option>`).join('')}</select>` : `<span class="mc-rede">${escapeHtml(r.rede||'Instagram')}</span>`}</td>
+          <td data-rot="Link do conteúdo" class="mc-full">${lnk(r,'link',dono)}</td>
+          <td data-rot="Objetivo" class="mc-full">${txt(r,'objetivo','Consciência')}</td><td data-rot="Descrição" class="mc-full">${txt(r,'descricao')}</td><td data-rot="Formato" class="mc-c-fmt">${txt(r,'formato','Reels…')}</td>
+          <td data-rot="Bruto" class="mc-c-bruto">${tiktok ? semEd : lnk(r,'bruto',dono)}</td>
+          <td data-rot="Editado" class="mc-c-edit">${tiktok ? semEd : lnk(r,'editado',true)}</td>
+          <td data-rot="Status" class="mc-full">${dono ? `<div class="mc-stcel"><select class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="status">${MC_STATUS.map(x=>`<option ${x===r.status?'selected':''}>${x}</option>`).join('')}</select><button type="button" class="mc-del" data-mc-del="funil:${r.id}" title="Excluir a linha">${icon('trash','tiny')}</button></div>` : `<span class="mc-st ${mcStCls(r.status)}">${escapeHtml(r.status||'')}</span>`}</td>
         </tr>`; }).join('')}</tbody>
     </table>
     ${dono ? `<div class="mc-acoes"><button type="button" class="btn-outline mc-btn" id="mc-add">${icon('plus','tiny')}<span>Adicionar conteúdo</span></button><button type="button" class="btn-accent mc-btn" data-mc-salvar>${icon('check','tiny')}<span>Salvar</span></button></div>` : `<div class="mc-acoes"><button type="button" class="btn-accent mc-btn" data-mc-salvar>${icon('check','tiny')}<span>Salvar</span></button></div>`}`;
-  const aval = `<table class="mc-tab"><thead><tr>${MC_AVAL.map(([,r])=>`<th>${r}</th>`).join('')}</tr></thead>
-      <tbody>${(MC.aval||[]).map(a=>`<tr>${MC_AVAL.map(([k])=> k==='link' ? `<td>${String(a.link||'').trim() ? `<a class="mc-abrir-txt" href="${escapeAttr(a.link)}" target="_blank" rel="noopener">${icon('externallink','tiny')} Ver post</a>` : ''}</td>` : `<td><input class="ps-input mc-av" data-mc-av="${a.id}" data-mc-k="${k}" value="${escapeAttr(a[k]||'')}"></td>`).join('')}</tr>`).join('') || `<tr><td colspan="9" class="mc-vazio">Os conteúdos marcados como "Postado" no funil aparecem aqui com o link.</td></tr>`}</tbody></table>
+  const aval = `<table class="mc-tab mc-funil mc-aval"><thead><tr>${MC_AVAL.map(([,r])=>`<th>${r}</th>`).join('')}</tr></thead>
+      <tbody>${(MC.aval||[]).map(a=>`<tr>${MC_AVAL.map(([k,rot])=> k==='link' ? `<td data-rot="${rot}" class="mc-c-link">${String(a.link||'').trim() ? `<a class="mc-abrir-txt" href="${escapeAttr(a.link)}" target="_blank" rel="noopener">${icon('externallink','tiny')} Ver post</a>` : ''}</td>` : `<td data-rot="${rot}" class="${k==='insights'?'mc-full':k==='data_funil'?'mc-c-dia':'mc-c-bruto'}"><input class="ps-input mc-av" data-mc-av="${a.id}" data-mc-k="${k}" value="${escapeAttr(a[k]||'')}"></td>`).join('')}</tr>`).join('') || `<tr><td colspan="9" class="mc-vazio">Os conteúdos marcados como "Postado" no funil aparecem aqui com o link.</td></tr>`}</tbody></table>
     ${(MC.aval||[]).length ? `<div class="mc-acoes"><button type="button" class="btn-accent mc-btn" data-mc-salvar>${icon('check','tiny')}<span>Salvar</span></button></div>` : ''}`;
   const listaLinks = (lista, ph) => `<div class="mc-ativos">${lista.map(([k,rot])=>{
       const v = (MC.ativos||{})[k]||'';
@@ -23643,10 +23675,10 @@ function renderMarca(){
   el.innerHTML = `
     <p class="section-sub" style="margin-top:0">${dono ? 'Cole em BRUTO o link da pasta do Drive com o que foi gravado: o editor vê na hora e, quando terminar, cola o link em EDITADO e o conteúdo vira "Pronto". Ao marcar "Postado" com o link do conteúdo, ele desce sozinho para a Avaliação de Conteúdo.' : 'Os vídeos para editar aparecem com a pasta BRUTO preenchida. Abra a pasta, baixe, edite e cole em EDITADO o link da pasta com o vídeo pronto.'}</p>
     ${mcPastaHtml(dono)}
-    ${mcSecao('funil', 'FUNIL DE CONTEÚDO', funil, `${linhas.length} conteúdo${linhas.length===1?'':'s'}`)}
-    ${mcSecao('stories', 'STORIES', mcStoriesHtml(sem, dono), mcStoriesQtd(sem))}
-    ${mcSecao('materiais', 'MATERIAIS EM VÍDEO PARA EDIÇÃO', mcMateriaisHtml(), mcMatQtd())}
-    ${dono ? mcSecao('aval', 'AVALIAÇÃO DE CONTEÚDO', aval, `${(MC.aval||[]).length} postado${(MC.aval||[]).length===1?'':'s'}`) : ''}
+    ${mcSecao('funil', 'FUNIL DE CONTEÚDO', funil, ehCel() ? null : `${linhas.length} conteúdo${linhas.length===1?'':'s'}`)}
+    ${mcSecao('stories', 'STORIES', mcStoriesHtml(sem, dono), ehCel() ? null : mcStoriesQtd(sem))}
+    ${mcSecao('materiais', 'MATERIAIS EM VÍDEO PARA EDIÇÃO', mcMateriaisHtml(), ehCel() ? null : mcMatQtd())}
+    ${dono ? mcSecao('aval', 'AVALIAÇÃO DE CONTEÚDO', aval, ehCel() ? null : `${(MC.aval||[]).length} postado${(MC.aval||[]).length===1?'':'s'}`) : ''}
     ${dono ? mcSecao('ativos', 'MATERIAIS DA MARCA', ativos) : ''}
     ${dono ? mcSecao('links', 'LINKS IMPORTANTES', links) : ''}
 `;
@@ -28027,6 +28059,19 @@ async function npsCarregarEquipe(){
     requestAnimationFrame(()=>{ pend = false; recolher(document.body); });
   });
   const ini = ()=>{ recolher(document.body); obs.observe(document.body, {childList:true, subtree:true}); };
+  if(document.body) ini(); else document.addEventListener('DOMContentLoaded', ini);
+})();
+/* celular: a semana ou o dia escolhido aparece centralizado na faixa que desliza */
+(function(){
+  let pend = false;
+  const centrar = ()=>{ pend = false; document.querySelectorAll('.fs-semanas').forEach(f=>{
+    const at = f.querySelector('.filter-tab.active'); if(!at || f.dataset.centrado===at.textContent) return;
+    f.dataset.centrado = at.textContent;
+    if(f.scrollWidth <= f.clientWidth) return;
+    f.scrollLeft = at.offsetLeft - (f.clientWidth - at.offsetWidth)/2;
+  }); };
+  const obs = new MutationObserver(()=>{ if(!pend){ pend = true; requestAnimationFrame(centrar); } });
+  const ini = ()=> obs.observe(document.body, {childList:true, subtree:true});
   if(document.body) ini(); else document.addEventListener('DOMContentLoaded', ini);
 })();
 function npsScore(lista){ if(!lista.length) return null; const p = lista.filter(r=>r.nota>=9).length, d = lista.filter(r=>r.nota<=6).length; return Math.round((p - d) / lista.length * 100); }
