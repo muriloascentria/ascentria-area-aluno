@@ -136,6 +136,9 @@
   /* 28/12/2026: o iPhone aumentava sozinho o texto de blocos largos (ex.: Precificação), e a mesma janela ficava com
      tamanhos de letra diferentes. Com isso o tamanho é sempre o definido no CSS. */
   html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  #app-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:2000;display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#f2f1ea;color:#0b0b0a;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;white-space:nowrap;}
+  #app-toast.show{opacity:1;transform:translate(-50%,0);}
+  #app-toast .icon{width:15px;height:15px;stroke:#2f7a3a;}
   /* Pinça para ampliar: num site faz sentido, num app instalado só bagunça a tela. Aqui o
      dedo continua rolando para cima, para baixo e para os lados; o que sai é a ampliação.
      Quem precisar de letra maior tem o ajuste de tamanho nas configurações das mensagens. */
@@ -11798,6 +11801,14 @@ async function confirmarDuvidaRepetida(tipo, seletorTags){
   return ok;
 }
 /* Aviso dentro do aplicativo (no lugar do alert do navegador). */
+/* 28/12/2026: aviso rápido no pé da tela (como o "Alteração salva" do YouTube). Some sozinho em 2,5 s. */
+function appToast(msg){
+  let t = document.getElementById('app-toast');
+  if(!t){ t = document.createElement('div'); t.id = 'app-toast'; t.setAttribute('role','status'); t.setAttribute('aria-live','polite'); document.body.appendChild(t); }
+  t.innerHTML = `${icon('check','tiny')}<span>${escapeHtml(msg)}</span>`;
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2500);
+}
 function showAppAviso(message, title){
   const wrap = document.createElement('div');
   wrap.className = 'app-confirm-backdrop';
@@ -15504,7 +15515,6 @@ function renderMeJornada(){
       const editando = MEJ.editando[it.campo] || !r;   // nunca salvo: abre editando; salvo (mesmo vazio): fica fixo
       return `<div class="mej-item mej-aberto mej-campo">
         <div class="mej-item-h">${icon('edit','tiny')}<b>${escapeHtml(it.n)}</b>
-          <small class="mej-salvo" data-mej-salvo="${it.campo}">${!editando ? 'Salvo' : ''}</small>
           ${editando ? `<button type="button" class="btn-accent mej-btn" data-mej-salvar="${it.campo}"><span>Salvar</span></button>`
                      : `<button type="button" class="btn-outline mej-btn" data-mej-editar="${it.campo}"><span>Editar</span></button>`}
         </div>
@@ -15569,7 +15579,7 @@ function renderMeJornada(){
     b.disabled = true; b.querySelector('span').textContent = 'Salvando…';
     const { data, error } = await sb.from('me_jornada_respostas').upsert({ aluno_id:sid, chave:k, texto:v, atualizado_em:new Date().toISOString(), atualizado_por:currentUser.id }, { onConflict:'aluno_id,chave' }).select('chave,texto,atualizado_em').single();
     if(error){ console.error('me_jornada salvar', error); b.disabled = false; b.querySelector('span').textContent = 'Salvar'; showAppAviso('Não foi possível salvar. Tente de novo em instantes.'); return; }
-    resp[k] = data; MEJ.editando[k] = false; renderMeJornada();
+    resp[k] = data; MEJ.editando[k] = false; renderMeJornada(); appToast('Alteração salva');
   }));
   el.querySelectorAll('[data-mej-aula]').forEach(b=>b.addEventListener('click', ()=>{
     const box = document.createElement('div'); box.className = 'mej-aula';
