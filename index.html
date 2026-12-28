@@ -1337,6 +1337,13 @@
   .busca-info{font-size:12px;color:var(--text-mute);margin:-6px 0 12px;}
   /* Seções recolhíveis da Visão Geral */
   .vg-sec-head{display:flex;align-items:center;gap:10px;margin:28px 0 16px;cursor:pointer;user-select:none;}
+  /* Gerenciar Conteúdo: seções agrupadas por produto (Mentoria Essência e Mentores Essência) */
+  .cont-box{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:6px 16px 10px;margin:22px 0;}
+  .cont-box-tit{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding:14px 0 4px;}
+  .cont-box > .vg-sec-head:first-of-type{margin-top:10px;}
+  .cont-box .vg-sec-head{margin:18px 0 12px;}
+  .cont-box > .int-sec-corpo{margin-bottom:6px;}
+  @media (max-width:640px){ .cont-box{padding:4px 12px 8px;} }
   /* Gerenciar Conteúdo, no celular: sem os marcadores de quantidade ao lado dos títulos */
   @media (max-width:640px){ #view-conteudo .vg-sec-head > .qtd{display:none;} }
   .vg-sec-head .section-title{margin:0;}
@@ -18816,6 +18823,7 @@ function renderConteudo(){
   const cBody = (chave)=> `<div class="int-sec-corpo" id="cont-sec-${chave}" ${aberto[chave]? '' : 'hidden'}>`;
   document.getElementById('view-conteudo').innerHTML = `
     <div id="cont-gravar"></div>
+    <section class="cont-box"><div class="cont-box-tit">Mentoria Essência</div>
     ${cHead('aulas', 'film', 'Aulas', COURSES.length)}
     ${cBody('aulas')}
     <p class="section-sub" style="margin-top:0">Arraste pelo ícone ⠿ ou use as setas para reordenar as aulas dentro de cada módulo.</p>
@@ -18942,7 +18950,10 @@ function renderConteudo(){
       <div class="actions"><button class="btn-accent" id="add-live-btn">${icon('upload')} Publicar evento</button></div>
     </div>
     </div>
+    </section>
+    <section class="cont-box"><div class="cont-box-tit">Mentores Essência</div>
     ${meConteudoHtml(cHead, cBody)}
+    </section>
   `;
   document.querySelectorAll('#view-conteudo [data-cont-toggle]').forEach(head=>head.addEventListener('click', ()=>{
     const k = head.dataset.contToggle;
