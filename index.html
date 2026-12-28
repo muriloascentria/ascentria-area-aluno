@@ -1109,7 +1109,7 @@
   .modal-body > h3{text-transform:uppercase;letter-spacing:.05em;font-size:17px;font-weight:800;}
   .app-confirm-card > h4{text-transform:uppercase;letter-spacing:.05em;font-weight:800;}
   .modal-body p.desc{font-size:13.5px;color:var(--text-dim);line-height:1.55;margin-bottom:16px;}
-  .modal-actions{display:flex;gap:10px;flex-wrap:wrap;}
+  .modal-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
   .aula-acoes > .btn-accent,.aula-acoes > .btn-outline{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;line-height:1.2;}
   .aula-acoes .icon{width:15px;height:15px;flex:0 0 auto;}
   #ep-salvar{display:inline-flex;align-items:center;justify-content:center;gap:6px;}
@@ -1621,6 +1621,14 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9a9ba' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:right 8px center;background-size:14px;padding-right:26px;
   }
+  /* Campos sempre dentro da caixa, em toda a plataforma. No iPhone, data e hora têm largura mínima
+     própria e centralizam o texto: sem a aparência nativa, cabem na largura e alinham à esquerda. */
+  input,select,textarea{box-sizing:border-box;max-width:100%;}
+  .ps-input{box-sizing:border-box;max-width:100%;min-width:0;}
+  input[type="date"],input[type="time"],input[type="datetime-local"],input[type="month"]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:left;}
+  input[type="date"].ps-input,input[type="time"].ps-input,input[type="datetime-local"].ps-input,input[type="month"].ps-input{min-height:38px;}
+  input::-webkit-date-and-time-value{text-align:left;min-height:1.3em;}
+  .add-form > *,.field,.envio-campo{min-width:0;}
   .ps-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
   .ps-row .goal-check{margin-top:0;}
   .ps-remove{width:28px;height:28px;flex-shrink:0;border-radius:var(--radius-sm);color:var(--text-mute);display:flex;align-items:center;justify-content:center;}
@@ -2792,7 +2800,7 @@
   @media (max-width:760px){ .add-form.form-tarefa,.add-form.form-contato,.add-form.form-contato.sem-links,.add-form.form-agenda{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));} }
   .add-form label{font-size:10.5px;color:var(--text-mute);text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px;}
   .add-form textarea.ps-input{min-height:38px;}
-  .add-form .actions{display:flex;}
+  .add-form .actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;}
   .add-form .actions .btn-accent{display:flex;align-items:center;gap:6px;white-space:nowrap;}
   .table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border);}
   .check-table{width:100%;border-collapse:collapse;background:var(--bg-card);font-size:12.5px;min-width:640px;}
