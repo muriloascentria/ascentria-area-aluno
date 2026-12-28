@@ -1053,6 +1053,24 @@
     .post-conq.pc-prot .pc-desc{margin-top:10px;padding-top:9px;border-top:1px solid var(--success-soft);font-size:13.5px;line-height:1.5;color:var(--text);}
   }
   .app-confirm-backdrop{position:fixed;inset:0;background:rgba(5,5,10,0.75);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px;}
+  /* Visão Geral no celular: só o nome na lista; o resto abre na ficha */
+  .vg-ficha{max-width:440px;max-height:88vh;overflow:auto;}
+  .vg-ficha-topo{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .vg-ficha-topo h4{flex:1;min-width:0;margin:0;font-size:17px;}
+  .vg-ficha-lista{display:flex;flex-direction:column;}
+  .vg-ficha-linha{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--border);}
+  .vg-ficha-rot{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute);}
+  .vg-ficha-val{font-size:14px;color:var(--text);}
+  .vg-ficha-val .ps-input{width:100%;}
+  .vg-ficha-mute{font-size:12.5px;color:var(--text-mute);}
+  .vg-ficha-acoes{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+  .vg-ficha-acoes button{width:100%;justify-content:center;min-height:44px;}
+  @media (max-width:640px){
+    .vg-table.vg-so-nome thead{display:none;}
+    .vg-table.vg-so-nome td:not(:first-child){display:none;}
+    .vg-table.vg-so-nome td:first-child{white-space:normal;width:100%;}
+    .vg-table.vg-so-nome .vg-nome-btn{min-height:40px;text-align:left;}
+  }
   .app-confirm-card{width:100%;max-width:400px;background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:0 12px 32px rgba(0,0,0,0.4);}
   .app-confirm-card h4{font-size:15.5px;margin:0 0 8px;}
   .app-confirm-card p{font-size:13px;color:var(--text-dim);line-height:1.5;margin:0 0 18px;white-space:pre-line;overflow-wrap:anywhere;}
@@ -31320,6 +31338,60 @@ function embCelulaVG(s){
     <span>${r.concluido ? 'Concluído' : escapeHtml(r.atual.titulo)}</span><small>${r.feitas}/${r.total}</small></button>`;
 }
 
+/* Visão Geral no celular: a lista mostra só o nome; tocar no nome abre esta ficha com as
+   informações da linha da tabela e o botão para o Acompanhamento Interno. */
+function vgFichaAbrir(sid){
+  const s = getStudent(sid); if(!s) return;
+  const mentorado = s.tier!=='curso';
+  const linha = (rot, val)=>`<div class="vg-ficha-linha"><span class="vg-ficha-rot">${rot}</span><div class="vg-ficha-val">${val}</div></div>`;
+  let corpo = '';
+  if(mentorado){
+    const pct = overallProgress(s);
+    const nextTask = s.checklist.find(metaVencida);
+    const dias = diasRestantes(s);
+    const estagio = estagioMentoria(mesPrograma(s));
+    const c = metasCobrRecente(s.id);
+    corpo = linha('Progresso', `<div class="module-bar" style="margin-bottom:4px"><div class="fill" style="width:${pct}%"></div></div><span class="vg-ficha-mute">${pct}%</span>`)
+      + linha('Meta', nextTask ? `<button type="button" class="link-btn" data-open-meta="${s.id}">Pendentes</button>${c ? `<div class="vg-cobr">${icon('check','tiny')} cobrado ${tzDataCurta(c.enviado_em)}${c.canal==='whatsapp'?' · WhatsApp':' · ePLAT'}</div>` : ''}` : '<span class="vg-ficha-mute">Em dia</span>')
+      + linha('Dias restantes', dias<0 ? '<span style="color:var(--danger)">encerrada</span>' : dias+' dias')
+      + linha('Estágio', `<span class="stage-tag ${estagio.cls}">${estagio.label}</span>`)
+      + linha('Rota de Embarque', embCelulaVG(s))
+      + linha('Acesso', tierSelectHtml(s));
+  } else {
+    const pct = courseCompletionPct(s);
+    const next = nextCourseLessonFor(s);
+    corpo = linha('Progresso nas aulas', `<div class="module-bar" style="margin-bottom:4px"><div class="fill" style="width:${pct}%"></div></div><span class="vg-ficha-mute">${pct}%</span>`)
+      + linha('Próxima aula', next ? escapeHtml(next.title) : '<span class="vg-ficha-mute">Curso concluído</span>')
+      + linha('Acesso', tierSelectHtml(s))
+      + linha('Todas as aulas', `<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-aulas-liberadas="${s.id}" ${s.aulasLiberadas?'checked':''}> ${s.aulasLiberadas? 'Liberadas' : 'Sequencial'}</label>`);
+  }
+  const wrap = document.createElement('div');
+  wrap.className = 'app-confirm-backdrop';
+  wrap.innerHTML = `
+    <div class="app-confirm-card vg-ficha">
+      <div class="vg-ficha-topo">${initialsAvatar(s.initials,s.color,44,s.avatarUrl)}<h4>${escapeHtml(s.name)}</h4><button type="button" class="icon-btn" data-vg-ficha-fechar aria-label="Fechar">${icon('x','tiny')}</button></div>
+      <div class="vg-ficha-lista">${corpo}</div>
+      <div class="vg-ficha-acoes">
+        ${mentorado ? `<button type="button" class="btn-accent" data-vg-ficha-acomp>${icon('chart','tiny')} Acompanhamento interno</button>` : ''}
+        <button type="button" class="btn-outline" data-vg-ficha-ver>Ver a plataforma como ${escapeHtml(String(s.name).split(' ')[0])} vê</button>
+      </div>
+    </div>`;
+  document.body.appendChild(wrap);
+  const fechar = ()=>wrap.remove();
+  wrap.addEventListener('click', e=>{ if(e.target===wrap) fechar(); });
+  wrap.querySelector('[data-vg-ficha-fechar]').addEventListener('click', fechar);
+  const acomp = wrap.querySelector('[data-vg-ficha-acomp]');
+  if(acomp) acomp.addEventListener('click', ()=>{ fechar(); abrirAcompanhamento(s.id); });
+  wrap.querySelector('[data-vg-ficha-ver]').addEventListener('click', ()=>{ fechar(); currentStudentId = s.id; panelQuadrantId = null; setRole('aluno'); });
+  wrap.querySelectorAll('[data-open-meta]').forEach(b=>b.addEventListener('click', ()=>{ fechar(); currentStudentId = s.id; renderProfile(); goTo('metas'); }));
+  wrap.querySelectorAll('[data-emb-abrir]').forEach(b=>b.addEventListener('click', ()=>{ fechar(); embAbrir(b.dataset.embAbrir); }));
+  bindTierSelects(wrap, ()=>{ fechar(); renderVisaoGeral(); });
+  wrap.querySelectorAll('[data-aulas-liberadas]').forEach(chk=>chk.addEventListener('change', ()=>{
+    s.aulasLiberadas = chk.checked;
+    syncNow(sb.from('profiles').update({aulas_liberadas: s.aulasLiberadas}).eq('id', s.id));
+    fechar(); renderVisaoGeral();
+  }));
+}
 function renderVisaoGeral(){
   if(METAS_COBR===null && currentRole==='staff'){ metasCobrCarregar().then(()=>{ if(currentView==='visaogeral') renderVisaoGeral(); }); }
   const mentoradosTodos = STUDENTS.filter(s=>s.tier!=='curso');
@@ -31344,7 +31416,7 @@ function renderVisaoGeral(){
     <p class="section-sub" style="margin-top:4px">${sub}</p>
     <div class="busca-bar larga"><input class="ps-input" type="text" id="vg-busca-${chave}" value="${escapeAttr(vgBusca[chave])}" placeholder="${placeholder}">${vgBusca[chave].trim()? `<button type="button" class="btn-outline" data-vg-limpar="${chave}">${icon('x','tiny')} Limpar</button>` : ''}</div>
     <div class="table-wrap">
-      <table class="check-table vg-table">
+      <table class="check-table vg-table vg-so-nome">
         <thead><tr><th>Aluno</th><th>Progresso nas aulas</th><th>Próxima aula</th><th>Acesso</th><th title="Ligado: todas as aulas abertas de uma vez, sem a liberação sequencial">Todas as aulas</th></tr></thead>
         <tbody>
           ${lista.map(s=>{
@@ -31396,7 +31468,7 @@ function renderVisaoGeral(){
     <p class="section-sub" style="margin-top:4px">Clique no nome para ver a plataforma como esse mentorado vê, e em "Abrir acompanhamento" para ver e registrar a evolução dele no Método. O campo "Acesso" muda o aluno para o Curso Gravado (sem mentoria individual, só Aulas e uma comunidade própria).</p>
     <div class="busca-bar larga"><input class="ps-input" type="text" id="vg-busca-mentorados" value="${escapeAttr(vgBusca.mentorados)}" placeholder="Buscar mentorado pelo nome…">${vgBusca.mentorados.trim()? `<button type="button" class="btn-outline" data-vg-limpar="mentorados">${icon('x','tiny')} Limpar</button>` : ''}</div>
     <div class="table-wrap">
-      <table class="check-table vg-table">
+      <table class="check-table vg-table vg-so-nome">
         <thead><tr><th>Aluno</th><th>Progresso</th><th>Meta</th><th>Dias restantes</th><th>Estágio</th><th>Rota de Embarque</th><th>Acesso</th><th></th></tr></thead>
         <tbody>
           ${mentorados.map(s=>{
@@ -31432,7 +31504,7 @@ function renderVisaoGeral(){
 
     ${cursoSec('curso','film','Alunos do Método', cursoTodos, cursoAlunos, 'Buscar aluno do Método pelo nome…', 'Sem mentoria individual: Aulas, Dashboard e Painel do Método (aulas liberadas de 3 em 3, como para todos os alunos) e uma comunidade própria, separada da dos mentorados.', 'Nenhum aluno do Método ainda.')}
 
-    ${cursoSec('pos','award','Alunos da Pós-graduação', posTodos, posAlunos, 'Buscar aluno da Pós-graduação pelo nome…', 'Todos os alunos da Pós-graduação: só a Pós e Pós + Mentoria (estes também aparecem em Mentorados). O campo "Acesso" muda o perfil da pessoa.', 'Nenhum aluno da Pós-graduação ainda.')}
+    ${cursoSec('pos','award','Alunos da Pós', posTodos, posAlunos, 'Buscar aluno da Pós-graduação pelo nome…', 'Todos os alunos da Pós-graduação: só a Pós e Pós + Mentoria (estes também aparecem em Mentorados). O campo "Acesso" muda o perfil da pessoa.', 'Nenhum aluno da Pós-graduação ainda.')}
 
     ${secHead('codigos','idcard','Códigos de Acesso', ACCESS_CODES.filter(c=>!c.usedBy).length, ACCESS_CODES.filter(c=>!c.usedBy).length)}
     <div id="vg-sec-codigos" style="${vgAberto.codigos?'':'display:none'}">
@@ -31529,6 +31601,7 @@ function renderVisaoGeral(){
          próprio setRole já decide se manda pro Início (mentorado) ou pras Aulas (aluno do curso), pelo
          tier de quem acabou de ser selecionado. Pra ver o registro interno de um mentorado, a equipe usa
          o seletor "Ver dados de" no menu de perfil enquanto estiver no modo Equipe Interna. */
+      if(ehCel() && btn.closest('.vg-so-nome')){ vgFichaAbrir(btn.dataset.openStaff); return; }
       currentStudentId = btn.dataset.openStaff;
       panelQuadrantId = null;
       setRole('aluno');
