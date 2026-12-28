@@ -2933,6 +2933,20 @@
   @media (max-width:700px){ .vendas-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;} .vendas-table{min-width:640px;} }
   .vendas-table td{white-space:normal;word-break:break-word;overflow-wrap:anywhere;padding:8px 7px;font-size:11.3px;}
   .vendas-table th{white-space:nowrap;padding:8px 5px;font-size:9px;letter-spacing:0.1px;}
+  /* celular: a planilha de sessões desliza para o lado com colunas largas, texto sem quebrar no meio da palavra
+     e o nome do lead fixo à esquerda para não se perder ao arrastar */
+  @media (max-width:700px){
+    .vendas-table{min-width:1560px;}
+    .vendas-table td{font-size:13px;padding:12px 10px;word-break:normal;overflow-wrap:normal;line-height:1.4;vertical-align:top;}
+    .vendas-table th{font-size:10.5px;padding:10px;letter-spacing:.06em;}
+    .vendas-table td:nth-child(1),.vendas-table td:nth-child(2),.vendas-table td:nth-child(4),.vendas-table td:nth-child(5),.vendas-table td:nth-child(7),.vendas-table td:nth-child(8),.vendas-table td:nth-child(9){white-space:nowrap;}
+    .vendas-table th:nth-child(3),.vendas-table td:nth-child(3){position:sticky;left:0;z-index:2;background:var(--bg-card);box-shadow:6px 0 8px -6px rgba(0,0,0,.6);}
+    .vendas-table th:nth-child(3){background:var(--bg-elev);z-index:3;}
+    .vendas-table td:nth-child(3) .vd-links{gap:6px !important;margin-top:8px !important;}
+    .vendas-table td:nth-child(3) a{display:inline-block;margin:0;padding:2px 8px;border:1px solid var(--border);border-radius:10px;font-size:11.5px;text-decoration:none;white-space:nowrap;}
+    .vendas-table td:nth-child(3) > b,.vendas-table td:nth-child(3) > strong{display:block;}
+    .vendas-table td:nth-child(4) a{white-space:nowrap;}
+  }
   .vendas-actions-cell{text-align:center;}
   .vendas-actions-cell .btn-mini{margin:2px;}
   .vendas-num-cell{white-space:nowrap;text-align:center;}
@@ -5094,7 +5108,8 @@
   #view-planner .ep-dia-campos .ps-input{height:42px;box-sizing:border-box;padding:0 10px!important;}
   .ep-nota-det{margin-top:14px;}
   /* explicações (p.section-sub) recolhidas automaticamente (celular e computador) em "Ver a explicação" */
-  .ep-nota-det.auto-expl{margin:0 0 18px;}
+  /* respiro de 18px acima e abaixo; colado só quando vem logo depois de um título (regra logo abaixo) */
+  .ep-nota-det.auto-expl{margin:18px 0 18px;}
   /* respiro igual em toda a plataforma: colado ao título acima (o título já dá o espaço) e 18px até o conteúdo de baixo */
   .ep-nota-det:first-child,:is(h1,h2,h3,.vg-sec-head,.section-title,.ep-sec-hd) + .ep-nota-det{margin-top:0;}
   .ep-nota-det:not(:last-child){margin-bottom:18px;}
