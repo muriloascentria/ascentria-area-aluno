@@ -2933,6 +2933,7 @@
   @media (max-width:700px){ .vendas-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;} .vendas-table{min-width:640px;} }
   .vendas-table td{white-space:normal;word-break:break-word;overflow-wrap:anywhere;padding:8px 7px;font-size:11.3px;}
   .vendas-table th{white-space:nowrap;padding:8px 5px;font-size:9px;letter-spacing:0.1px;}
+  .tel-quebrado{display:inline-flex;flex-direction:column;line-height:1.35;white-space:nowrap;}
   /* celular: a planilha de sessões desliza para o lado com colunas largas, texto sem quebrar no meio da palavra
      e o nome do lead fixo à esquerda para não se perder ao arrastar */
   @media (max-width:700px){
@@ -2942,6 +2943,7 @@
     .vendas-table td:nth-child(1),.vendas-table td:nth-child(2),.vendas-table td:nth-child(4),.vendas-table td:nth-child(5),.vendas-table td:nth-child(7),.vendas-table td:nth-child(8),.vendas-table td:nth-child(9){white-space:nowrap;}
     .vendas-table th:nth-child(3),.vendas-table td:nth-child(3){position:sticky;left:0;z-index:2;background:var(--bg-card);box-shadow:6px 0 8px -6px rgba(0,0,0,.6);}
     .vendas-table th:nth-child(3){background:var(--bg-elev);z-index:3;}
+    .check-table.vendas-table tr.venda-vendido td:nth-child(3){background:linear-gradient(var(--success-soft),var(--success-soft)),var(--bg-card);}
     .vendas-table td:nth-child(3) .vd-links{gap:6px !important;margin-top:8px !important;}
     .vendas-table td:nth-child(3) a{display:inline-block;margin:0;padding:2px 8px;border:1px solid var(--border);border-radius:10px;font-size:11.5px;text-decoration:none;white-space:nowrap;}
     .vendas-table td:nth-child(3) > b,.vendas-table td:nth-child(3) > strong{display:block;}
@@ -24930,6 +24932,17 @@ function whatsappHref(num){
   if(d.length < 10) return '';
   return 'https://wa.me/' + (d.length<=11 ? '55'+d : d);
 }
+/* Telefone em duas linhas (DDD e começo em cima, final embaixo), para caber numa coluna estreita */
+function whatsappCellQuebrado(num){
+  const txt = String(num||'').trim(); if(!txt) return '';
+  const i = txt.lastIndexOf('-'); const d = String(txt).replace(/\D/g,'');
+  let a, b;
+  if(i>0){ a = txt.slice(0,i); b = txt.slice(i); }
+  else if(d.length>=10){ a = txt.slice(0, txt.length-4); b = '-'+txt.slice(-4); }
+  else return whatsappCell(num);
+  const href = whatsappHref(txt), html = `<span class="tel-a">${escapeHtml(a.trim())}</span><span class="tel-b">${escapeHtml(b)}</span>`;
+  return href ? `<a class="link-btn tel-quebrado" href="${escapeAttr(href)}" target="_blank" rel="noopener">${html}</a>` : `<span class="tel-quebrado">${html}</span>`;
+}
 function whatsappCell(num){
   const txt = String(num||'').trim();
   if(!txt) return '';
@@ -25116,7 +25129,7 @@ function renderVendas(){
               <td class="vendas-num-cell">${v.numero ?? ''}</td>
               <td>${escapeHtml(shortDateBR(v.dataTexto))}</td>
               <td style="font-weight:600">${escapeHtml(v.lead)}${v.studentId && nomeAlunoTag(v.studentId)? `<br><span class="aluno-tag" title="Aluno vinculado">${icon('check','tiny')} ${escapeHtml(nomeAlunoTag(v.studentId))}</span>` : ''}${vendaLinksReuniao(v)}</td>
-              <td>${whatsappCell(v.whatsapp)}</td>
+              <td>${whatsappCellQuebrado(v.whatsapp)}</td>
               <td>${escapeHtml(v.vendedor)}</td>
               <td class="vendas-upsell-check">${v.upsell? icon('check','tiny') : icon('xcircle','tiny x-danger')}</td>
               <td>${escapeHtml(v.formato)}</td>
