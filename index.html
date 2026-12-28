@@ -13935,6 +13935,9 @@ async function pfCarregar(sid){
       st.lanc = (r[3].data||[]).map(x=>{ x.__paciente = pac[x.id]||''; return pfRowLanc(x); }); st.pacientes = [];
     }
     st.loaded = true;
+    /* 28/12/2026 (Murilo): sem tela de "comece seu financeiro". Na primeira vez já entra com o modelo de consultório
+       (categorias, formas de pagamento e uma conta) e cai direto nos lançamentos. No eSIS conectado vale o que já existe lá. */
+    if(!st.esis && !st.cats.length && !st.contas.length && !st.formas.length){ st.loading = false; await pfAplicarModelo(sid, true); return; }
   }catch(e){ console.error('pfin', e); st.erro = e.message||String(e); }
   st.loading = false; pfRender(sid);
   try{ if(currentView==='painel') renderPainel(); }catch(_){ }
@@ -13978,7 +13981,7 @@ async function pfCadExcluir(sid, kind, id){
   if(st.esis){ await pfPonte(sid, { acao:'fin_cad_excluir', kind, id }); return; }
   const { error } = await sb.from(PF_TAB[kind]).delete().eq('id', id); if(error) throw error;
 }
-async function pfAplicarModelo(sid){
+async function pfAplicarModelo(sid, silencioso){
   const st = pfSt(sid), nrm = t=>normTxt(t||'');
   const cats = PF_MODELO_CATEGORIAS.filter(m=>!st.cats.some(c=>nrm(c.nome)===nrm(m[0]))).map(m=>({ nome:m[0], tipo:m[1], grupo_dre:m[2] }));
   const formas = PF_MODELO_FORMAS.filter(n=>!st.formas.some(f=>nrm(f.nome)===nrm(n))).map(n=>({ nome:n }));
@@ -13986,7 +13989,7 @@ async function pfAplicarModelo(sid){
     if(cats.length) (await pfCadSalvar(sid, 'categorias', cats)).forEach(x=>st.cats.push(pfRowCat(x)));
     if(formas.length) (await pfCadSalvar(sid, 'formas', formas)).forEach(x=>st.formas.push({ id:x.id, nome:x.nome }));
     if(!st.contas.length) (await pfCadSalvar(sid, 'contas', [{ nome:'Conta principal' }])).forEach(x=>st.contas.push({ id:x.id, nome:x.nome }));
-    pfSortCad(st); st.sub = 'lancamentos'; pfRender(sid); appToast('Modelo de consultório aplicado');
+    pfSortCad(st); st.sub = 'lancamentos'; pfRender(sid); if(!silencioso) appToast('Modelo de consultório aplicado');
   }catch(e){ console.error(e); showAppAviso('Não foi possível aplicar o modelo: '+(e.message||'')); pfRender(sid); }
 }
 
@@ -14009,7 +14012,7 @@ function pfRender(sid){
   }
   const subs = [['lancamentos','Lançamentos'],['categorias','Categorias'],['contas','Contas'],['formas','Formas de pagamento']];
   let corpo;
-  if(!st.cats.length && !st.lanc.length && st.sub==='lancamentos'){
+  if(false){
     corpo = `<div class="pf-inicio"><h4>COMECE SEU FINANCEIRO</h4><p>Use o modelo pronto para consultório: ${PF_MODELO_CATEGORIAS.length} categorias já ligadas às linhas do DRE, as formas de pagamento mais usadas e uma conta bancária. Depois você renomeia, apaga ou cria as suas em Categorias, Contas e Formas de pagamento.</p>
       <div class="pf-acoes-dir"><button type="button" class="btn-outline" data-pf-zero>Começar do zero</button><button type="button" class="btn-accent" data-pf-modelo>${icon('check','tiny')} Usar o modelo de consultório</button></div></div>`;
   } else if(st.sub==='lancamentos') corpo = pfLancHtml(st);
