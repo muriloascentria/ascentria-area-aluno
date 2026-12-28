@@ -1521,14 +1521,17 @@
   .modal:has(.ps-table-larga){max-width:min(1320px,96vw);}
   .ps-table.ps-table-larga .ps-cell{min-width:92px;}
   @media (max-width:700px){
-    .ps-tw-larga{overflow-x:visible;border:none;}
+    /* 28/12/2026: sem a moldura de fora no celular (box dentro de box); cada linha vira um card só. A regra geral de
+       .table-wrap vem depois no arquivo, por isso a classe dupla. */
+    .table-wrap.ps-tw-larga{overflow-x:visible;border:none;border-radius:0;background:none;}
     .ps-table.ps-table-larga{min-width:0;}
     .ps-table.ps-table-larga thead{display:none;}
     .ps-table.ps-table-larga,.ps-table.ps-table-larga tbody{display:block;}
-    .ps-table.ps-table-larga tr{display:block;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;margin-bottom:10px;background:var(--bg-card);}
+    .ps-table.ps-table-larga tr{display:block;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px 6px;margin-bottom:12px;background:var(--bg-card);}
     .ps-table.ps-table-larga td{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;padding:4px 0;}
     .ps-table.ps-table-larga td::before{content:attr(data-label);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);}
-    .ps-table.ps-table-larga td.ps-td-acoes{display:flex;justify-content:flex-end;}
+    .ps-table.ps-table-larga td.ps-td-acoes{display:flex;justify-content:flex-end;padding:2px 0 0;border-top:1px solid var(--border);margin-top:6px;}
+    .ps-table.ps-table-larga td.ps-td-acoes .ps-remove{padding:6px;}
     .ps-table.ps-table-larga td.ps-td-acoes::before{content:none;}
     .ps-table.ps-table-larga .ps-cell{min-width:0;width:100%;}
   }
