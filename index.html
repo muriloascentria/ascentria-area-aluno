@@ -5098,6 +5098,7 @@
   /* respiro igual em toda a plataforma: colado ao título acima (o título já dá o espaço) e 18px até o conteúdo de baixo */
   .ep-nota-det:first-child,:is(h1,h2,h3,.vg-sec-head,.section-title,.ep-sec-hd) + .ep-nota-det{margin-top:0;}
   .ep-nota-det:not(:last-child){margin-bottom:18px;}
+  .ep-nota-det.auto-expl > p.kpi-note{margin:10px 0 0 !important;font-size:11.5px !important;line-height:1.5 !important;}
   .ep-nota-det.auto-expl > p.section-sub{font-size:11.5px !important;color:var(--text-mute) !important;line-height:1.5 !important;margin:10px 0 0 !important;}
 
   .ep-nota-det summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);}
@@ -25056,7 +25057,7 @@ function renderVendas(){
     </div>
     <p class="kpi-note" style="margin:12px 0 22px">${filtroAtivo ? `Indicadores do recorte: <strong>${escapeHtml(recorte)}</strong>.` : 'Indicadores de todas as sessões — mudam conforme os filtros abaixo.'} ${base.length} registrada${base.length===1?'':'s'} no total, sendo ${noShowSessoes.length} no-show${noShowSessoes.length===1?'':'s'}. Sessões realizadas e taxa de fechamento não contam no-shows; eles só entram na taxa de no-show.</p>
 
-    ${secRecHead('vendas', 'lista', 'idcard', 'Registro de Sessões 1:1', base.length)}
+    ${secRecHead('vendas', 'lista', 'idcard', 'Registro de Sessões 1:1', ehCel() ? null : base.length)}
     ${secRecBody('vendas', 'lista')}
     <p class="section-sub" style="margin-top:0">Cada linha é uma sessão de venda 1:1 registrada pela equipe. Use os filtros para localizar rapidamente.</p>
     <div class="add-form vendas-filtros" style="margin-bottom:14px">
@@ -28120,7 +28121,8 @@ async function npsCarregarEquipe(){
   const cel = ()=> true; /* 28/12/2026: vale também no computador */
   function recolher(raiz){
     if(!cel() || !raiz || !raiz.querySelectorAll) return;
-    const ps = raiz.matches && raiz.matches('p.section-sub') ? [raiz] : raiz.querySelectorAll('p.section-sub');
+    const SEL = 'p.section-sub, p.kpi-note';
+    const ps = raiz.matches && raiz.matches(SEL) ? [raiz] : raiz.querySelectorAll(SEL);
     ps.forEach(p=>{
       if(p.dataset.semRecolher!=null || p.closest('details.ep-nota-det, summary, .modal-hd') ) return;
       if((p.textContent||'').trim().length < 40 || p.offsetParent===null && !p.isConnected) return;
