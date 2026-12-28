@@ -358,7 +358,7 @@
   .mej-etapa:last-child::before{display:none;}
   .mej-ponto{flex-shrink:0;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 0 0 4px var(--bg);z-index:1;}
   .mej-corpo{flex:1;min-width:0;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card);padding:12px 14px;}
-  .mej-etapa-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .mej-etapa-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;} .mej-etapa-h h3{min-width:0;}
   .mej-etapa-h h3{margin:0;font-size:15px;letter-spacing:.4px;text-transform:uppercase;}
   .mej-breve{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--accent);background:color-mix(in srgb, var(--accent) 14%, transparent);border-radius:20px;padding:3px 10px;}
   .mej-breve .icon{width:12px;height:12px;}
@@ -379,7 +379,8 @@
   /* 28/12/2026: "Tarefas desta aula" com o mesmo fio e título de "Materiais desta aula" */
   .mej-tarefas{margin-top:18px;padding-top:12px;}
   .mej-tarefas .mej-itens{margin-top:10px;gap:12px;}
-  .mej-etapa-h + .mej-tarefas{border-top:none;padding-top:0;margin-top:10px;}
+  .mej-etapa-h + .mej-tarefas{margin-top:14px;} /* mesmo sem aula postada: fio + Tarefas desta aula */
+  .mej-breve{white-space:nowrap;flex:0 0 auto;}
   .mej-item{border-radius:var(--radius-sm);padding:8px 10px;background:var(--bg);}
   .mej-item-h{display:flex;align-items:center;gap:8px;font-size:13.5px;}
   .mej-item-h .icon{width:14px;height:14px;flex-shrink:0;}
@@ -15551,7 +15552,7 @@ function renderMeJornada(){
       <section class="mej-etapa">
         <div class="mej-ponto">${i+1}</div>
         <div class="mej-corpo">
-          <div class="mej-etapa-h"><h3>${escapeHtml(e.t)}</h3>${e.aula ? '' : `<span class="mej-breve">${icon('calendar','tiny')} Aula disponível em breve</span>`}</div>
+          <div class="mej-etapa-h"><h3>${escapeHtml(e.t)}</h3>${e.aula ? '' : `<span class="mej-breve" title="Aula disponível em breve">${icon('calendar','tiny')} Em breve</span>`}</div>
           ${e.aula ? `<button type="button" class="mej-aula mej-aula-capa" data-mej-aula="${escapeAttr(e.aula)}" data-mej-aula-t="${escapeAttr(e.t)}" aria-label="Assistir à aula de ${escapeAttr(e.t)}">
             ${mejAulaImg(e.aula)}
             <span class="mej-aula-play">${fillIcon('play','play-fill')}</span></button>` : ''}
