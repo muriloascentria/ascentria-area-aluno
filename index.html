@@ -27924,7 +27924,9 @@ function npsHtmlEquipe(){
   const pendentes = STUDENTS.filter(st=>!st.contaTeste).map(st=>({ st, m: npsMarcoDevido(st, rows.filter(r=>r.aluno_id===st.id)) })).filter(x=>x.m);
   const cor = n=> n>=9 ? 'pro' : n>=7 ? 'neu' : 'det';
   return `
-    <p class="section-sub" style="margin-top:0">A pesquisa aparece sozinha para mentorados e alunos do Método aos 4, 8 e 12 meses. NPS = % de promotores (9 e 10) menos % de detratores (0 a 6), de −100 a 100.</p>
+    ${(()=>{ const t = 'A pesquisa aparece sozinha para mentorados e alunos do Método aos 4, 8 e 12 meses. NPS = % de promotores (9 e 10) menos % de detratores (0 a 6), de −100 a 100.';
+      /* no celular, a explicação fica recolhida no mesmo componente do ePLANNER ("Ver a explicação") */
+      return ehCel() ? `<details class="ep-nota-det"><summary><span>Ver a explicação</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="ep-nota">${t}</p></details>` : `<p class="section-sub" style="margin-top:0">${t}</p>`; })()}
     <div class="kpi-row">${tile('NPS geral', rows)}${tile('4 meses', rows.filter(r=>r.marco===4))}${tile('8 meses', rows.filter(r=>r.marco===8))}${tile('12 meses', rows.filter(r=>r.marco===12))}</div>
     ${(()=>{ /* filtro em menu suspenso, no estilo do seletor de aluno do Acompanhamento Interno */
       const ops = [
