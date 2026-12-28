@@ -4252,6 +4252,12 @@
     .cli-busca-form .actions.cli-acoes-2{display:grid !important;grid-template-columns:1fr 1fr;gap:10px;width:100%;justify-content:stretch;}
     .cli-busca-form .actions.cli-acoes-2 button{width:100%;min-width:0;justify-content:center;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:13.5px;margin:0;}
   }
+  /* 28/12/2026 (Murilo): abas do Financeiro no celular numa linha só, deslizando para o lado (em vez da grade quebrada) */
+  @media (max-width:760px){
+    .fin-subtabs.seg-prim{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;gap:4px;}
+    .fin-subtabs.seg-prim::-webkit-scrollbar{display:none;}
+    .fin-subtabs.seg-prim > .cf-month-btn{flex:0 0 auto;padding:0 16px;height:38px;white-space:nowrap;scroll-snap-align:start;font-size:11.5px;}
+  }
   .dre-barra{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 6px;}
   .dre-barra label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);min-width:0;flex:1 1 200px;}
   .dre-acoes{display:flex;gap:8px;flex-wrap:wrap;}
@@ -32758,6 +32764,7 @@ function renderFinanceiro(){
     </div>
     <div id="fin-subview-body"></div>
   `;
+  { const at = document.querySelector('.fin-subtabs .cf-month-btn.active'); const bar = at && at.parentElement; if(at && bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, at.offsetLeft - 8); }
   document.querySelectorAll('[data-finsub]').forEach(btn=>{
     btn.addEventListener('click',()=>{ finSubView = btn.dataset.finsub; renderFinanceiro(); });
   });
