@@ -25809,17 +25809,17 @@ function renderPoliticas(){
         <td>${reuUrlOk(x.link) ? `<a class="pol-link-btn" href="${escapeAttr(x.link)}" target="_blank" rel="noopener" data-stop>${icon('externallink','tiny')} Abrir</a>` : '<span class="muted">—</span>'}</td>
         ${comRev ? `<td>${polSociosHtml(x)}</td>` : ''}
       </tr>`; }).join('')}</tbody></table></div>`;
-  el.innerHTML = `${polSecHead('vigentes', icon('file')+' Políticas Internas Vigentes')}
+  el.innerHTML = `${polSecHead('vigentes', icon('file')+(ehCel()?' Políticas internas':' Políticas Internas Vigentes'))}
     <div ${POL_RECOLHIDOS.vigentes?'hidden':''}>
     ${pend.length ? `<div class="pol-alerta">${icon('bell','tiny')} <span><b>${pend.length} ${pend.length===1?'documento aguarda':'documentos aguardam'} a sua revisão:</b> ${pend.map(x=>`<button type="button" class="link-btn" data-pol-abrir="${x.id}">${escapeHtml(x.titulo)}</button>`).join(', ')}</span></div>` : ''}
     ${POL_UI.erro ? '<div class="empty-state">Não consegui carregar agora. <button type="button" class="btn-outline" id="pol-tentar">Tentar de novo</button></div>' : ''}
     ${lista.length ? polTabela(lista, temRevisao) : `<div class="empty-state">Nenhuma política cadastrada ainda.</div>`}
     </div>
-    ${listaMan.length ? `<div class="pol-sec-dev">${polSecHead('manuais', icon('file')+' Manuais Vigentes')}
+    ${listaMan.length ? `<div class="pol-sec-dev">${polSecHead('manuais', icon('file')+(ehCel()?' Manuais':' Manuais Vigentes'))}
     <div ${POL_RECOLHIDOS.manuais?'hidden':''}>${polTabela(listaMan, temRevisaoMan)}</div></div>` : ''}
-    ${listaRot.length ? `<div class="pol-sec-dev">${polSecHead('rotinas', icon('calendar')+' Rotinas dos Membros da Ascentria')}
+    ${listaRot.length ? `<div class="pol-sec-dev">${polSecHead('rotinas', icon('calendar')+(ehCel()?' Rotinas':' Rotinas dos Membros da Ascentria'))}
     <div ${POL_RECOLHIDOS.rotinas?'hidden':''}>${polTabela(listaRot, listaRot.some(x=>x.status==='revisao'))}</div></div>` : ''}
-    ${listaDev.length ? `<div class="pol-sec-dev">${polSecHead('dev', icon('edit')+' Materiais em Desenvolvimento')}
+    ${listaDev.length ? `<div class="pol-sec-dev">${polSecHead('dev', icon('edit')+(ehCel()?' Em desenvolvimento':' Materiais em Desenvolvimento'))}
     <div ${POL_RECOLHIDOS.dev?'hidden':''}><div class="table-wrap reu-tabela-wrap"><table class="check-table reu-tabela pol-tabela"><thead><tr><th>Documento</th><th>Responsável</th><th>Link</th></tr></thead><tbody>${listaDev.map(x=>`<tr data-pol-abrir="${x.id}">
         <td><b>${escapeHtml(x.titulo)}</b></td>
         <td>${x.responsavel ? escapeHtml(x.responsavel) : '<span class="muted">—</span>'}</td>
