@@ -4646,6 +4646,7 @@
   .mc-stcel{display:flex;align-items:center;gap:4px;} .mc-stcel .ps-input{flex:1;min-width:0;}
   .mc-del{flex:0 0 auto;background:none;border:0;color:var(--text-mute);cursor:pointer;padding:4px;display:inline-flex;} .mc-del:hover{color:var(--danger);}
   .mc-acoes{display:flex;flex-wrap:wrap;gap:10px;}
+  @media (min-width:641px){ .mc-tab tr.mc-cor-verde > td:first-child{box-shadow:inset 4px 0 0 var(--success);} .mc-tab tr.mc-cor-amarelo > td:first-child{box-shadow:inset 4px 0 0 #e3b341;} .mc-tab tr.mc-cor-vermelho > td:first-child{box-shadow:inset 4px 0 0 var(--danger);} }
   .mc-av[readonly]{background:transparent;cursor:default;}
   .mc-editando .mc-av{border-color:var(--accent);}
   .mc-av-acoes .mc-acoes{justify-content:flex-end;}
@@ -4723,6 +4724,15 @@
     .mc-tab.mc-funil tbody{display:flex;flex-direction:column;gap:12px;}
     .mc-tab.mc-funil tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);}
     .mc-tab.mc-funil tr.mc-esperando{border-color:var(--accent);}
+    /* card contornado pela cor do status, com um marcador no canto */
+    .mc-tab.mc-funil tr[class*="mc-cor-"]{position:relative;border-width:1.5px;}
+    .mc-tab.mc-funil tr.mc-cor-verde{border-color:var(--success);}
+    .mc-tab.mc-funil tr.mc-cor-amarelo{border-color:#e3b341;}
+    .mc-tab.mc-funil tr.mc-cor-vermelho{border-color:var(--danger);}
+    .mc-tab.mc-funil tr[class*="mc-cor-"]::after{content:'';position:absolute;top:12px;right:12px;width:10px;height:10px;border-radius:50%;}
+    .mc-tab.mc-funil tr.mc-cor-verde::after{background:var(--success);}
+    .mc-tab.mc-funil tr.mc-cor-amarelo::after{background:#e3b341;}
+    .mc-tab.mc-funil tr.mc-cor-vermelho::after{background:var(--danger);}
     .mc-tab.mc-funil td{display:flex;flex-direction:column;gap:4px;padding:0;border:0;overflow:visible;min-width:0;}
     .mc-tab.mc-funil td::before{content:attr(data-rot);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mute);}
     .mc-tab.mc-funil td.mc-full{grid-column:1 / -1;}
@@ -23117,6 +23127,9 @@ function mcSouMariane(){ return currentUserRole==='staff' && currentUser && idEf
 /* Diego: só a seção Materiais em Vídeo para Edição (sobe o bruto para o editor). */
 const MC_DIEGO = '8b5e35ad-0e4a-48ca-bca3-ad7fdcfae3cc';
 function mcSouDiego(){ return currentUserRole==='staff' && !!currentUser && idEfetivo()===MC_DIEGO; }
+/* Cor do card pelo status: pronto/publicado/postado = verde; em produção/edição/gravação = amarelo; não iniciado = vermelho */
+function mcCorSt(st){ const t = String(st||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); return /pront|public|postad/.test(t) ? 'verde' : /produz|edic|edit|grav|agend/.test(t) ? 'amarelo' : 'vermelho'; }
+document.addEventListener('change', e=>{ const sel = e.target; if(!sel.matches || !sel.matches('.mc-tab.mc-funil select[data-mc-k="status"]')) return; const tr = sel.closest('tr'); if(!tr) return; tr.classList.remove('mc-cor-verde','mc-cor-amarelo','mc-cor-vermelho'); tr.classList.add('mc-cor-'+mcCorSt(sel.value)); });
 function mcStCls(st){ return 'mc-st-'+String(st||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'-'); }
 function mcPode(){ return mcSouDono() || mcSouMariane() || mcSouDiego() || currentUserRole==='editor' || (currentUserRole==='staff' && currentRole==='editor' && souMurilo()); }
 function mcEditaTudo(){ return souMurilo() && currentRole!=='editor'; }
@@ -23393,7 +23406,7 @@ function mcMateriaisHtml(){
     <thead><tr><th>Data</th><th>Material</th><th>Descrição</th><th>Bruto</th><th>Editado</th><th>Enviado por</th><th>Status</th></tr></thead>
     <tbody>${lista.map(a=>{
       const esperando = String(a.bruto||'').trim() && !String(a.editado||'').trim();
-      return `<tr class="${esperando?'mc-esperando':''}">
+      return `<tr class="${esperando?'mc-esperando':''} mc-cor-${mcCorSt(a.status)}">
         <td data-rot="Data" class="mc-c-data">${envia ? `<input type="date" class="ps-input mc-mt" data-mc-mt="${a.id}" data-mc-k="data" value="${escapeAttr(a.data||'')}">` : `<span class="mc-data">${fmt(a.data)}</span>`}</td>
         <td data-rot="Material" class="mc-full">${envia ? `<input class="ps-input mc-mt" data-mc-mt="${a.id}" data-mc-k="titulo" value="${escapeAttr(a.titulo||'')}" placeholder="Nome do vídeo">` : `<span class="mc-txt">${escapeHtml(a.titulo||'')}</span>`}</td>
         <td data-rot="Descrição" class="mc-full">${envia ? `<input class="ps-input mc-mt" data-mc-mt="${a.id}" data-mc-k="descricao" value="${escapeAttr(a.descricao||'')}" placeholder="O que fazer na edição">` : `<span class="mc-txt">${escapeHtml(a.descricao||'')}</span>`}</td>
@@ -23653,7 +23666,7 @@ function renderMarca(){
         const tiktok = mcSemEdicao(r);
         const esperando = !tiktok && String(r.bruto||'').trim() && !String(r.editado||'').trim();
         const semEd = `<span class="mc-sem-ed" title="${escapeAttr(r.rede==='TikTok' ? 'TikTok não passa pela edição' : 'Carrossel não passa pela edição')}">sem edição</span>`;
-        return `<tr class="${esperando?'mc-esperando':''}">
+        return `<tr class="${esperando?'mc-esperando':''} mc-cor-${mcCorSt(r.status)}">
           <td data-rot="Data" class="mc-c-data">${dono ? `<input type="date" class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="data" value="${escapeAttr(r.data || mcDataISO(sem, r.dia))}">` : `<span class="mc-data">${mcData(sem, r.dia, r.data)}</span>`}</td>
           <td data-rot="Dia" class="mc-c-dia">${dono ? `<select class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="dia">${MC_DIAS.map(d=>`<option ${d===r.dia?'selected':''}>${d}</option>`).join('')}</select>` : `<b>${escapeHtml(r.dia)}</b>`}</td>
           <td data-rot="Rede" class="mc-c-rede">${dono ? `<select class="ps-input mc-in" data-mc-id="${r.id}" data-mc-k="rede">${MC_REDES.map(x=>`<option ${x===(r.rede||'Instagram')?'selected':''}>${x}</option>`).join('')}</select>` : `<span class="mc-rede">${escapeHtml(r.rede||'Instagram')}</span>`}</td>
