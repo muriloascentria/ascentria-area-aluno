@@ -1,6 +1,7 @@
 // Ponte essência PLAT ↔ eSIS (28/12/2026).
 // O Painel do Método chama esta função para: ver se a mentorada conectou o eSIS (status), conectar com o login do
-// eSIS (conectar), desconectar e ler/gravar o financeiro do eSIS dela (fin_*). Nada é copiado: os pedidos fin_* são
+// eSIS (conectar), desconectar, ler/gravar o financeiro do eSIS dela (fin_*) e ver os Protocolos Assistenciais
+// e os POPs que ela já tem no eSIS (pae_listar, pop_listar, só leitura). Nada é copiado: os pedidos fin_* são
 // repassados à função ponte-plat do eSIS (servidor a servidor, x-esis-token = integracao_config.esis_sync_token).
 // Só a própria mentorada vê e grava o paciente dos lançamentos; para a equipe, o paciente nunca sai do eSIS.
 // A senha do eSIS só é usada para conferir o login, no momento de conectar, e não é guardada.
@@ -62,7 +63,7 @@ Deno.serve(async (req: Request) => {
       await admin.from("esis_vinculos").delete().eq("student_id", sid);
       return json({ conectado: false });
     }
-    if (/^fin_/.test(acao)) {
+    if (/^fin_/.test(acao) || acao === "pae_listar" || acao === "pop_listar") {
       if (!vin) return json({ error: "nao_conectado" }, 400);
       const corpo = { ...b, acao, owner_id: vin.esis_owner_id, incluir_paciente: ehDono };
       delete (corpo as any).student_id;

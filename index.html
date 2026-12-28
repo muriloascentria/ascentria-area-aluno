@@ -2124,6 +2124,12 @@
   .pf-ocorr{display:flex;flex-direction:column;gap:6px;}
   .pf-ocorr-row{display:grid;grid-template-columns:24px minmax(0,1.2fr) minmax(0,1fr);gap:8px;align-items:center;font-size:12px;color:var(--text-mute);}
   .app-confirm-opts button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;}
+  .esd-tit{font-size:12px;font-weight:800;letter-spacing:.07em;margin:4px 0 10px;} .esd-tit small{font-weight:600;color:var(--text-mute);letter-spacing:0;}
+  .esd-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-card);}
+  .esd-ic{flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);color:var(--accent);} .esd-ic .icon{stroke:currentColor;}
+  .esd-num{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--accent);background:var(--accent-soft);padding:4px 8px;border-radius:6px;}
+  .esd-item .pf-l-txt{flex:1;} .esd-item .pf-l-txt b{white-space:normal;}
+  .esd-convite{margin-top:14px;}
   @media (max-width:640px){
     .pf-resumo{grid-template-columns:repeat(2,minmax(0,1fr));}
     .pf-nav{width:100%;justify-content:space-between;}
@@ -6602,8 +6608,12 @@ const QUADRANTS = [
      sections:[{type:'table',key:'documentos',label:'Documentos',columns:[
        {key:'documento',label:'Documento'},{key:'link',label:'Link',type:'link'},
      ]}]},
+    {id:'protocolos',title:'Protocolos Assistenciais',desc:'Protocolos Assistenciais de Enfermagem do consultório.',
+     sections:[{type:'esisdocs',kind:'pae',key:'documentos',label:'Documentos',columns:[
+       {key:'documento',label:'Documento'},{key:'link',label:'Link',type:'link'},
+     ]}]},
     {id:'pops',title:'POPs',desc:'Procedimentos Operacionais Padrão do consultório.',
-     sections:[{type:'table',key:'documentos',label:'Documentos',columns:[
+     sections:[{type:'esisdocs',kind:'pop',key:'documentos',label:'Documentos',columns:[
        {key:'documento',label:'Documento'},{key:'link',label:'Link',type:'link'},
      ]}]},
     {id:'prescricoes',title:'Prescrições e Solicitação de Exames',desc:'Modelos de prescrição e solicitação de exames.',
@@ -13670,6 +13680,7 @@ const PS_NA = 'Não se aplica';
 function psEhNA(v){ return /^\s*(não tenho|nao tenho|não se aplica|nao se aplica)\s*$/i.test(String(v||'')); }
 function sectionFilled(section, data, sid){
   if(section.type==='pfin'){ const st = PF.st[sid]; return !!(st && st.loaded && st.lanc.length); }
+  if(section.type==='esisdocs'){ const st = PF.st[sid]; if(st && st.esis && st[section.kind+'Itens']) return st[section.kind+'Itens'].length>0; return sectionFilled(Object.assign({}, section, { type:'table' }), data, sid); }
   const val = sectionValue(data, section);
   if(section.type==='fields') return section.fields.every(f=>(val[f.key]||'').trim()!=='');
   if(section.type==='list') return val.some(v=>(v||'').trim()!=='') || (section.preenchidoCom ? (Array.isArray(data[section.preenchidoCom]) && data[section.preenchidoCom].some(v=>(v||'').trim()!=='')) : false);
@@ -13912,6 +13923,8 @@ async function pfCarregar(sid){
       const d = await pfPonte(sid, { acao:'fin_carregar' });
       st.cats = (d.cats||[]).map(pfRowCat); st.contas = (d.contas||[]).map(x=>({id:x.id,nome:x.nome})); st.formas = (d.formas||[]).map(x=>({id:x.id,nome:x.nome}));
       st.lanc = (d.lanc||[]).map(pfRowLanc); st.pacientes = d.pacientes||[];
+      /* Protocolos Assistenciais e POPs do eSIS (só leitura), para o Painel já mostrar "Preenchido". */
+      Promise.all(['pae','pop'].map(k=>pfPonte(sid, { acao:k+'_listar' }).then(x=>{ st[k+'Itens'] = x.itens||[]; }).catch(()=>{}))).then(()=>{ try{ if(currentView==='painel') renderPainel(); }catch(_){ } });
     } else {
       const q = (t,o)=>sb.from(t).select('*').eq('owner_id', sid).order(o);
       const r = await Promise.all([q('pfin_categorias','nome'), q('pfin_contas','nome'), q('pfin_formas','nome'), q('pfin_lancamentos','data_vencimento'),
@@ -14296,6 +14309,46 @@ function pfFaturamentoBuckets(sid){
   return buckets;
 }
 
+/* ===== Protocolos Assistenciais e POPs vindos do eSIS (28/12/2026) =====
+   Mentorada com o eSIS conectado: o Painel mostra, só para ver, os Protocolos Assistenciais que ela já gerou no
+   eSIS e os POPs do manual dela, com o botão para abrir o eSIS. Sem eSIS: fica a lista de documentos com link,
+   como em Políticas Internas, e um convite para conectar. */
+const ESD_ATUAL = { sid:null };
+function esdConectado(){ const st = ESD_ATUAL.sid && PF.st[ESD_ATUAL.sid]; return !!(st && st.loaded && st.esis); }
+async function esdMontar(sid, kind, rerenderModal){
+  const host = document.querySelector('#modal .esd-host'); if(!host) return;
+  const st = pfSt(sid);
+  if(!st.loaded){
+    if(!st.loading) await pfCarregar(sid); else { setTimeout(()=>esdMontar(sid, kind, rerenderModal), 600); return; }
+    if(st.esis && rerenderModal){ rerenderModal(); return; }
+  }
+  if(!st.esis){
+    if(st.dono && !host.querySelector('.esd-convite')){
+      host.insertAdjacentHTML('beforeend', `<div class="pf-conexao esd-convite"><span class="pf-con-ic">${icon('externallink','tiny')}</span><div class="pf-con-txt"><b>Usa o eSIS?</b><small>Conecte a sua conta do eSIS para ver aqui os ${kind==='pae'?'Protocolos Assistenciais':'POPs'} que você já tem lá.</small></div><button type="button" class="btn-accent pf-btn-sm" data-esd-conectar>${icon('externallink','tiny')} Conectar ao eSIS</button></div>`);
+      host.querySelector('[data-esd-conectar]').addEventListener('click', ()=>{ pfConectarModal(sid); const t = setInterval(()=>{ const x = PF.st[sid]; if(x && x.loaded && x.esis){ clearInterval(t); if(rerenderModal) rerenderModal(); } if(!document.querySelector('#modal .esd-host')) clearInterval(t); }, 800); });
+    }
+    return;
+  }
+  const chave = kind+'Itens';
+  const desenhar = ()=>{
+    const h = document.querySelector('#modal .esd-host'); if(!h) return;
+    const itens = st[chave];
+    const titulo = kind==='pae' ? 'PROTOCOLOS ASSISTENCIAIS NO SEU eSIS' : 'MANUAL DE POPs NO SEU eSIS';
+    const lista = !itens ? '<div class="empty-state">Carregando do eSIS…</div>'
+      : !itens.length ? `<div class="pf-vazio">${kind==='pae' ? 'Nenhum Protocolo Assistencial gerado no eSIS ainda. Gere em Documentos Institucionais › Protocolos Assistenciais de Enfermagem.' : 'Nenhum POP escolhido no eSIS ainda. Escolha em Documentos Institucionais › POPs.'}</div>`
+      : `<div class="pf-lista">${itens.map(it=>kind==='pae'
+          ? `<div class="esd-item"><span class="esd-ic">${icon('file','tiny')}</span><span class="pf-l-txt"><b>${escapeHtml(it.titulo||'—')}</b><small>Elaborado em ${pfDataBR(it.data_elaboracao)} · Revisão em ${pfDataBR(it.data_proxima_revisao)}</small></span>${it.data_proxima_revisao && it.data_proxima_revisao < pfHoje() ? '<span class="pf-pill venc">Revisão vencida</span>' : ''}</div>`
+          : `<div class="esd-item"><span class="esd-num">POP ${String(it.numero).padStart(3,'0')}</span><span class="pf-l-txt"><b>${escapeHtml(it.titulo||'—')}</b>${it.grupo ? `<small>${escapeHtml(it.grupo)}</small>` : ''}</span></div>`).join('')}</div>`;
+    h.innerHTML = `<div class="pf-conexao ok"><span class="pf-con-ic">${icon('check','tiny')}</span><div class="pf-con-txt"><b>Conectado ao eSIS</b><small>Esta lista vem do eSIS${st.dono ? ' ('+escapeHtml(st.esisEmail)+')' : ' da mentorada'} e é só para ver. Para gerar, editar ou baixar, abra o eSIS.</small></div><a class="btn-accent pf-btn-sm" href="https://esis.digital" target="_blank" rel="noopener">${icon('externallink','tiny')} Abrir no eSIS</a></div>
+      <div class="esd-tit">${titulo}${itens && itens.length ? ` <small>(${itens.length})</small>` : ''}</div>${lista}`;
+  };
+  desenhar();
+  if(!st[chave]){
+    try{ const d = await pfPonte(sid, { acao:kind+'_listar' }); st[chave] = d.itens||[]; }
+    catch(e){ console.error('esd', e); st[chave] = null; const h = document.querySelector('#modal .esd-host'); if(h) h.insertAdjacentHTML('beforeend', `<div class="pf-vazio">Não foi possível buscar no eSIS agora (${escapeHtml(e.message||'')}).</div>`); return; }
+    desenhar(); try{ if(currentView==='painel') renderPainel(); }catch(_){ }
+  }
+}
 /* ---- Painel do Método: dados estruturados por seção (fields / list / table / swatches / checklist) ---- */
 function escapeAttr(v){ return String(v==null? '' : v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 function escapeHtml(v){ return String(v==null? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -14509,6 +14562,7 @@ function getTopicData(sid, topicId){
 }
 function sectionValue(data, section){
   if(section.type==='pfin') return {};
+  if(section.type==='esisdocs') return sectionValue(data, Object.assign({}, section, { type:'table' }));
   if(section.type==='fields'){ if(!data[section.key]) data[section.key] = {}; return data[section.key]; }
   if(section.type==='list'){ if(!data[section.key]) data[section.key] = []; return data[section.key]; }
   if(section.type==='table'){
@@ -14570,6 +14624,7 @@ function sectionValue(data, section){
 function renderSectionHTML(section, data){
   const val = sectionValue(data, section);
   if(section.type==='pfin') return `<div class="ps-section pfin-sec"><div class="pfin-host"></div></div>`;
+  if(section.type==='esisdocs') return `<div class="esd-host" data-kind="${section.kind}">${esdConectado() ? '' : renderSectionHTML(Object.assign({}, section, { type:'table' }), data)}</div>`;
   if(section.type==='fields'){
     return `<div class="ps-section">
       <h4 class="ps-h">${section.label}</h4>
@@ -15484,7 +15539,9 @@ function openTopicModal(quadrant, topicId){
      para alterar algo depois, sem perder o que já foi salvo. A tag "Preenchido"/"Pendente" lá fora nunca
      depende deste "editing" — só do conteúdo real das seções (topicFilled). */
   const isPfin = (topic.sections||[]).some(sec=>sec.type==='pfin');
-  const isFerramenta = isCrmTopic || isPfin;   /* CRM e Fluxo Financeiro: ferramentas de uso contínuo, sem Salvar/Editar */
+  const esdSec = (topic.sections||[]).find(sec=>sec.type==='esisdocs');
+  ESD_ATUAL.sid = s.id;
+  const isFerramenta = isCrmTopic || isPfin || (esdSec && esdConectado());   /* CRM, Fluxo Financeiro e documentos vindos do eSIS: sem Salvar/Editar */
   let editing = isFerramenta? true : !topicFilled(quadrant, topic, idx, s);
   modalCloseGuard = null;
   /* Só considera "movimentação" mudanças reais nos leads (nome/tipo/meio/whatsapp/etapa/descarte) e no
@@ -15552,8 +15609,9 @@ function openTopicModal(quadrant, topicId){
         renderModal();
       });
     }
-    bindSectionEvents(topic.sections||[], data, renderModal, {sid:s.id, topicId:topic.id, quadrantTitle:quadrant.title, topicTitle:topic.title});
+    bindSectionEvents((topic.sections||[]).map(sec=>sec.type==='esisdocs' ? Object.assign({}, sec, { type:'table' }) : sec), data, renderModal, {sid:s.id, topicId:topic.id, quadrantTitle:quadrant.title, topicTitle:topic.title});
     if(isPfin) pfMontar(document.querySelector('#modal .pfin-host'), s.id);
+    if(esdSec) esdMontar(s.id, esdSec.kind, renderModal);
   }
   renderModal();
   document.getElementById('modal-backdrop').classList.add('open');
