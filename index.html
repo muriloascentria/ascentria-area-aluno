@@ -24350,6 +24350,19 @@ let AN_DEST = null, AN_DEST_CARREGANDO = false, AN_DEST_REG = [];
 function anDestAnalistas(){ return ANALISE_VENDEDORAS.filter(v=>!v.ate); }
 function anDestReg(did, uid){ return AN_DEST_REG.find(r=>String(r.destaque_id)===String(did) && r.user_id===uid) || null; }
 function anDestFeito(r){ return !!r && !!r.assistiu && !!(String(r.aprendizado1||'').trim() || String(r.aprendizado2||'').trim()); }
+/* Leitura obrigatória (apostilas em PDF): o arquivo fica no bucket privado treinamento-vendas (só equipe
+   interna e consultoras logadas leem) e o link guardado é "sb://treinamento-vendas/<caminho>". Ao clicar,
+   o Plat gera um link temporário de 1 hora para abrir o PDF. */
+const AN_DEST_BUCKET = 'treinamento-vendas';
+function anDestEhArquivo(u){ return /^sb:\/\//i.test(String(u||'').trim()); }
+function anDestEhLeitura(d){ return /leitura/i.test((d&&d.titulo)||'') || anDestEhArquivo(d&&d.link); }
+async function anDestAbrirArquivo(u){
+  const m = String(u||'').trim().match(/^sb:\/\/([^/]+)\/(.+)$/i); if(!m) return;
+  const w = window.open('about:blank', '_blank');
+  const { data, error } = await sb.storage.from(m[1]).createSignedUrl(m[2], 3600);
+  if(error || !data || !data.signedUrl){ if(w) w.close(); console.error('apostila', error); alert('Não foi possível abrir o arquivo agora.'); return; }
+  if(w) w.location.href = data.signedUrl; else window.location.href = data.signedUrl;
+}
 async function anDestCarregar(){
   if(AN_DEST_CARREGANDO) return; AN_DEST_CARREGANDO = true;
   try{
@@ -24373,8 +24386,8 @@ function anDestHtml(){
     return `
       <div class="an-dest">
         <div class="an-dest-hd">
-          <span class="an-dest-pin">${icon('award','tiny')} ${itens.every(d=>/treinamento/i.test(d.titulo||'')) ? 'Treinamento obrigatório' : 'Destaque fixado'}</span>
-          <h3>${itens.every(d=>/treinamento/i.test(d.titulo||'')) ? 'Treinamento com' : 'Análise feita por'} ${escapeHtml(autor||'—')}</h3>
+          <span class="an-dest-pin">${icon('award','tiny')} ${itens.every(d=>/treinamento|leitura obrigat/i.test(d.titulo||'')) ? (itens.every(anDestEhLeitura) ? 'Leitura obrigatória' : 'Treinamento obrigatório') : 'Destaque fixado'}</span>
+          <h3>${itens.every(d=>/treinamento|leitura obrigat/i.test(d.titulo||'')) ? (itens.every(anDestEhLeitura) ? 'Material da' : 'Treinamento com') : 'Análise feita por'} ${escapeHtml(autor||'—')}</h3>
         </div>
         <div class="an-dest-lista">${itens.map(d=>{
           const u = String(d.link||'').trim(); const ok = /^https?:\/\//i.test(u);
@@ -24387,7 +24400,7 @@ function anDestHtml(){
               <div class="an-dest-marks">${anDestAnalistas().map(v=>{ const ok = anDestFeito(anDestReg(d.id, v.userId)); return `<span class="an-dest-mark ${ok?'ok':''}" title="${escapeAttr(v.nome)} ${ok?'assistiu e registrou':'ainda não registrou'}">${ok?icon('tick','tiny'):'✕'} ${escapeHtml(v.nome)}</span>`; }).join('')}</div>
             </div>
             <div class="an-dest-acoes">
-              ${ok ? `<a class="btn-outline an-dest-video" href="${escapeAttr(u)}" target="_blank" rel="noopener" data-player="${escapeAttr(d.titulo||'Vídeo')}">${icon('play','tiny')} Assistir</a>` : ''}
+              ${ok ? `<a class="btn-outline an-dest-video" href="${escapeAttr(u)}" target="_blank" rel="noopener" data-player="${escapeAttr(d.titulo||'Vídeo')}">${icon('play','tiny')} Assistir</a>` : anDestEhArquivo(u) ? `<button type="button" class="btn-outline an-dest-video" data-an-dest-ler="${d.id}">${icon('file','tiny')} Ler</button>` : ''}
               <button type="button" class="btn-accent btn-abrir" data-an-dest-reg="${d.id}">${anDestAnalistas().some(v=>v.userId===(currentUser&&currentUser.id)) ? 'Registrar' : 'Abrir'}</button>
               ${pode ? `<button type="button" class="btn-mini icon-only" data-an-dest-edit="${d.id}" title="Editar">${icon('edit','tiny')}</button><button type="button" class="btn-mini icon-only danger" data-an-dest-del="${d.id}" title="Tirar do destaque">${icon('trash','tiny')}</button>` : ''}
             </div>
@@ -24410,6 +24423,8 @@ function anDestForm(d, autorIni){
       <input class="ps-input" id="and-titulo" value="${escapeAttr(r.titulo||'')}" placeholder="Ex.: Feedback da Carmem">
       <label class="ps-label">Link (vídeo ou documento)</label>
       <input class="ps-input" id="and-link" value="${escapeAttr(r.link||'')}" placeholder="https://drive.google.com/...">
+      <label class="ps-label">Ou anexe um PDF <small style="font-weight:400;color:var(--text-mute)">(apostila; fica privado, só a equipe e as consultoras abrem)</small></label>
+      <input class="ps-input" type="file" id="and-pdf" accept="application/pdf">
       <label class="ps-label">Data <small style="font-weight:400;color:var(--text-mute)">(opcional)</small></label>
       <input class="ps-input" type="date" id="and-data" value="${escapeAttr(r.data||'')}">
       <label class="ps-label">Observação <small style="font-weight:400;color:var(--text-mute)">(opcional)</small></label>
@@ -24426,10 +24441,20 @@ function anDestForm(d, autorIni){
     const linha = { autor:v('#and-autor'), titulo:v('#and-titulo'), link:v('#and-link'), data:v('#and-data')||null, descricao:v('#and-desc') };
     if(!linha.autor){ md.querySelector('#and-autor').focus(); return; }
     if(!linha.titulo){ md.querySelector('#and-titulo').focus(); return; }
-    e.currentTarget.disabled = true;
+    const btSalvar = e.currentTarget; btSalvar.disabled = true;
+    const pdf = md.querySelector('#and-pdf').files[0];
+    if(pdf){
+      if(!/pdf$/i.test(pdf.type||pdf.name)){ alert('Anexe um arquivo PDF.'); btSalvar.disabled = false; return; }
+      const nome = (pdf.name||'apostila.pdf').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9._-]+/g,'-').toLowerCase();
+      const caminho = Date.now()+'-'+nome;
+      btSalvar.textContent = 'Enviando PDF...';
+      const up = await sb.storage.from(AN_DEST_BUCKET).upload(caminho, pdf, { contentType:'application/pdf', upsert:false });
+      if(up.error){ console.error('apostila upload', up.error); alert('Não foi possível enviar o PDF: '+(up.error.message||'')); btSalvar.disabled = false; btSalvar.textContent = 'Salvar'; return; }
+      linha.link = 'sb://'+AN_DEST_BUCKET+'/'+caminho;
+    }
     const q = d ? sb.from('analise_destaques').update(linha).eq('id', d.id) : sb.from('analise_destaques').insert(Object.assign({ ordem: Math.max(0, ...(AN_DEST||[]).map(x=>x.ordem||0)) + 1 }, linha));
     const { error } = await q;
-    if(error){ console.error('analise_destaques', error); alert('Não foi possível salvar: '+(error.message||'')); e.currentTarget.disabled = false; return; }
+    if(error){ console.error('analise_destaques', error); alert('Não foi possível salvar: '+(error.message||'')); btSalvar.disabled = false; btSalvar.textContent = 'Salvar'; return; }
     reallyCloseModal(); await anDestCarregar();
   });
   modalReturnTo = null; modalCloseGuard = null;
@@ -24446,10 +24471,10 @@ function anDestRegistro(d){
   const u = String(d.link||'').trim();
   document.getElementById('modal').innerHTML = `
     <div class="modal-body form-modal">
-      <div class="cat">Análise feita por ${escapeHtml(d.autor||'')}</div>
+      <div class="cat">${anDestEhLeitura(d) ? 'Leitura obrigatória · '+escapeHtml(d.autor||'') : 'Análise feita por '+escapeHtml(d.autor||'')}</div>
       <h3>${escapeHtml(d.titulo||'')}</h3>
       ${d.data ? `<p class="desc" style="margin-top:-4px">${tzDataCurta(d.data)}</p>` : ''}
-      ${/^https?:\/\//i.test(u) ? `<div style="margin:6px 0 4px"><a class="btn-outline an-dest-video" href="${escapeAttr(u)}" target="_blank" rel="noopener">${icon('externallink','tiny')} Assistir o vídeo</a></div>` : ''}
+      ${/^https?:\/\//i.test(u) ? `<div style="margin:6px 0 4px"><a class="btn-outline an-dest-video" href="${escapeAttr(u)}" target="_blank" rel="noopener">${icon('externallink','tiny')} Assistir o vídeo</a></div>` : anDestEhArquivo(u) ? `<div style="margin:6px 0 4px"><button type="button" class="btn-outline an-dest-video" id="adr-ler">${icon('file','tiny')} Abrir a apostila (PDF)</button></div>` : ''}
       <h4 style="margin:14px 0 2px">Aprendizados</h4>
       <p class="section-sub" style="margin:0 0 4px;font-size:12px">Cada pessoa registra só no próprio espaço; os demais ficam bloqueados.${podeVerColegas ? '' : ' Os aprendizados das colegas aparecem depois que você salvar o seu.'}</p>
       ${analistas.map(v=>{
@@ -24461,7 +24486,7 @@ function anDestRegistro(d){
           <div class="hd">${feito ? `<span class="treino-mark ok">${icon('tick')}</span>` : '<span class="treino-mark no">✕</span>'} ${escapeHtml(v.nome)} ${ehEu ? '<span class="resp-pill">você</span>' : icon('lock')}</div>
           ${ehEu ? `
             <label class="ps-label" style="display:flex;align-items:center;gap:8px;margin-top:2px">
-              <input type="checkbox" id="adr-assistiu" ${r.assistiu?'checked':''}> Já assisti a análise
+              <input type="checkbox" id="adr-assistiu" ${r.assistiu?'checked':''}> ${anDestEhLeitura(d) ? 'Já li a apostila inteira' : 'Já assisti a análise'}
             </label>
             <label class="ps-label">1</label>
             <textarea class="ps-input" id="adr-ap1" rows="2" placeholder="Primeiro ponto que você tirou desta análise">${escapeHtml(r.aprendizado1||'')}</textarea>
@@ -24478,6 +24503,7 @@ function anDestRegistro(d){
     </div>`;
   const md = document.getElementById('modal');
   md.querySelector('#adr-fechar').addEventListener('click', closeModal);
+  const lerBt = md.querySelector('#adr-ler'); if(lerBt) lerBt.addEventListener('click', ()=>anDestAbrirArquivo(u));
   const sv = md.querySelector('#adr-salvar');
   if(sv) sv.addEventListener('click', async ()=>{
     const linha = { destaque_id:d.id, user_id:eu, assistiu: md.querySelector('#adr-assistiu').checked, aprendizado1: md.querySelector('#adr-ap1').value.trim(), aprendizado2: md.querySelector('#adr-ap2').value.trim(), updated_at:new Date().toISOString() };
@@ -24494,6 +24520,7 @@ function anDestRegistro(d){
 function anDestBind(){
   const v = document.getElementById('view-analise'); if(!v) return;
   v.querySelectorAll('[data-an-dest-reg]').forEach(b=>b.addEventListener('click', ()=>{ const d = (AN_DEST||[]).find(x=>String(x.id)===b.dataset.anDestReg); if(d) anDestRegistro(d); }));
+  v.querySelectorAll('[data-an-dest-ler]').forEach(b=>b.addEventListener('click', ()=>{ const d = (AN_DEST||[]).find(x=>String(x.id)===b.dataset.anDestLer); if(d) anDestAbrirArquivo(d.link); }));
   v.querySelectorAll('[data-an-dest-add]').forEach(b=>b.addEventListener('click', ()=>anDestForm(null, b.dataset.anDestAdd)));
   v.querySelectorAll('[data-an-dest-edit]').forEach(b=>b.addEventListener('click', ()=>{ const d = (AN_DEST||[]).find(x=>String(x.id)===b.dataset.anDestEdit); if(d) anDestForm(d); }));
   v.querySelectorAll('[data-an-dest-del]').forEach(b=>b.addEventListener('click', async ()=>{
