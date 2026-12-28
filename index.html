@@ -376,6 +376,10 @@
   .mej-mats{margin-top:14px;padding-top:12px;}
   .mej-mats + .mej-itens{margin-top:14px;}
   .mej-itens{margin-top:10px;display:flex;flex-direction:column;gap:8px;}
+  /* 28/12/2026: "Tarefas desta aula" com o mesmo fio e título de "Materiais desta aula" */
+  .mej-tarefas{margin-top:18px;padding-top:12px;}
+  .mej-tarefas .mej-itens{margin-top:10px;gap:12px;}
+  .mej-etapa-h + .mej-tarefas{border-top:none;padding-top:0;margin-top:10px;}
   .mej-item{border-radius:var(--radius-sm);padding:8px 10px;background:var(--bg);}
   .mej-item-h{display:flex;align-items:center;gap:8px;font-size:13.5px;}
   .mej-item-h .icon{width:14px;height:14px;flex-shrink:0;}
@@ -15553,7 +15557,7 @@ function renderMeJornada(){
             <span class="mej-aula-play">${fillIcon('play','play-fill')}</span></button>` : ''}
           ${(e.materiais||[]).length ? `<div class="course-materials mej-mats"><div class="ps-h">Materiais desta aula</div>${e.materiais.map(m=>`
             <div class="material-link-row"><span class="title">${escapeHtml(m.t)}</span><a class="btn-mini" href="${escapeAttr(m.link)}" target="_blank" rel="noopener">${icon('download')} Baixar</a></div>`).join('')}</div>` : ''}
-          ${e.itens.length ? `<div class="mej-itens">${e.itens.map(item).join('')}</div>` : ''}
+          ${e.itens.length ? `<div class="course-materials mej-tarefas"><div class="ps-h">Tarefas desta aula</div><div class="mej-itens">${e.itens.map(item).join('')}</div></div>` : ''}
         </div>
       </section>`).join('')}
     </div>`;
