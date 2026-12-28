@@ -142,6 +142,9 @@
   .sh-seta::before{content:'';width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-left:-3px;}
   .sh-seta.esq::before{transform:rotate(-135deg);margin-left:3px;}
   .sh-seta:hover{background:var(--bg-card);}
+  .sh-seta.mini{width:20px;height:20px;box-shadow:0 1px 6px rgba(0,0,0,.3);}
+  .sh-seta.mini::before{width:5px;height:5px;border-width:1.5px;margin-left:-2px;}
+  .sh-seta.mini.esq::before{margin-left:2px;}
   #app-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:2000;display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#f2f1ea;color:#0b0b0a;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;white-space:nowrap;}
   #app-toast.show{opacity:1;transform:translate(-50%,0);}
   #app-toast .icon{width:15px;height:15px;stroke:#2f7a3a;}
@@ -12363,12 +12366,14 @@ async function confirmarDuvidaRepetida(tipo, seletorTags){
     const esq = vis && mais > 4 && el.scrollLeft > 4;
     const alto = el.offsetHeight;
     /* tabela: seta no meio da altura da primeira linha; barra: no meio da barra */
-    let top = el.offsetTop + alto/2 - 14;
     const tr = el.querySelector('tr');
-    if(tr){ const a = el.getBoundingClientRect(), b = tr.getBoundingClientRect(); if(b.height) top = el.offsetTop + (b.top - a.top) + b.height/2 - 14; }
+    const tam = tr ? 20 : 28; /* tabela: seta menor, cabendo na primeira linha */
+    let top = el.offsetTop + alto/2 - tam/2;
+    if(tr){ const a = el.getBoundingClientRect(), b = tr.getBoundingClientRect(); if(b.height) top = el.offsetTop + (b.top - a.top) + b.height/2 - tam/2; }
     else if(alto > 120) top = el.offsetTop + 12;
+    m.dir.classList.toggle('mini', !!tr); m.esq.classList.toggle('mini', !!tr);
     m.dir.style.top = m.esq.style.top = top + 'px';
-    m.dir.style.left = (el.offsetLeft + el.offsetWidth - 34) + 'px';
+    m.dir.style.left = (el.offsetLeft + el.offsetWidth - tam - 6) + 'px';
     m.esq.style.left = (el.offsetLeft + 6) + 'px';
     m.dir.classList.toggle('on', dir);
     m.esq.classList.toggle('on', esq);
