@@ -4012,6 +4012,29 @@
   @media (max-width:640px){ #view-radarfin h2.section-title.com-titulo{margin-top:34px;padding-top:20px;} }
   .vg-sec-head.com-sec-head{margin:8px 0 14px;}
   .com-nps .vg-sec-head.com-sec-head{margin-top:30px;}
+  /* Aguardando resposta: recolhível, começa fechado */
+  .nps-pend-det{margin-top:18px;}
+  .nps-pend-det > summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);margin:0;}
+  .nps-pend-det > summary::-webkit-details-marker{display:none;}
+  .nps-pend-det > summary h3{margin:0;}
+  .nps-pend-det[open] > summary{margin-bottom:10px;}
+  .nps-pend-det[open] > summary .nps-drop-seta{transform:rotate(180deg);}
+  .nps-drop{position:relative;margin:16px 0 12px;}
+  .nps-drop > summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card);color:var(--text);cursor:pointer;transition:border-color .15s;}
+  .nps-drop > summary::-webkit-details-marker{display:none;}
+  .nps-drop[open] > summary{border-color:var(--accent);}
+  .nps-drop-ic{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb, var(--accent) 22%, var(--bg-elev));color:var(--accent);}
+  .nps-drop-ic .icon{width:17px;height:17px;stroke:currentColor;}
+  .nps-drop-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;}
+  .nps-drop-txt strong{font-size:14.5px;font-weight:700;color:var(--text);}
+  .nps-drop-txt small{font-size:12px;color:var(--text-mute);font-weight:500;}
+  .nps-drop-seta{flex:0 0 auto;width:18px;height:18px;color:var(--text-dim);transition:transform .2s;}
+  .nps-drop[open] .nps-drop-seta{transform:rotate(180deg);}
+  .nps-drop-lista{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:2px;}
+  .nps-drop-op{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:0;border-radius:10px;background:none;cursor:pointer;font:inherit;}
+  .nps-drop-op:hover{background:var(--bg-card);}
+  .nps-drop-op.on{background:color-mix(in srgb, var(--accent) 14%, var(--bg-card));}
+  .nps-drop-op > .icon{color:var(--accent);stroke:var(--accent);}
   .nps-filtros{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:16px 0 12px;padding:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;}
   .nps-seg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 6px;border-radius:9px;color:var(--text-dim);font-size:12.5px;font-weight:700;line-height:1.2;text-align:center;min-width:0;}
   .nps-seg{text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;font-weight:800;}
@@ -24534,6 +24557,7 @@ function renderComunicacao(){
 function comNpsBind(){
   const corpo = document.getElementById('com-nps-corpo');
   if(!corpo) return;
+  if(!window.__npsDropFora){ window.__npsDropFora = true; document.addEventListener('click', e=>{ document.querySelectorAll('details.nps-drop[open]').forEach(d=>{ if(!d.contains(e.target)) d.removeAttribute('open'); }); }); }
   corpo.querySelectorAll('[data-nps-f]').forEach(b=>b.addEventListener('click', ()=>{
     NPS_UI.filtro = b.dataset.npsF;
     const roladores = [document.scrollingElement, ...document.querySelectorAll('.main, .content, main')].filter(Boolean);
@@ -27902,13 +27926,21 @@ function npsHtmlEquipe(){
   return `
     <p class="section-sub" style="margin-top:0">A pesquisa aparece sozinha para mentorados e alunos do Método aos 4, 8 e 12 meses. NPS = % de promotores (9 e 10) menos % de detratores (0 a 6), de −100 a 100.</p>
     <div class="kpi-row">${tile('NPS geral', rows)}${tile('4 meses', rows.filter(r=>r.marco===4))}${tile('8 meses', rows.filter(r=>r.marco===8))}${tile('12 meses', rows.filter(r=>r.marco===12))}</div>
-    <div class="nps-filtros" role="tablist">${[
-      ['todos','Todas', rows.length],
-      ['4','4 meses', rows.filter(r=>r.marco===4).length],
-      ['8','8 meses', rows.filter(r=>r.marco===8).length],
-      ['12','12 meses', rows.filter(r=>r.marco===12).length],
-      ['detratores','Detratores', rows.filter(r=>r.nota<=6).length],
-    ].map(([k,l,n])=>`<button type="button" role="tab" aria-selected="${f===k}" class="nps-seg ${f===k?'on':''}" data-nps-f="${k}">${l}<small>${n} ${n===1?'resposta':'respostas'}</small></button>`).join('')}</div>
+    ${(()=>{ /* filtro em menu suspenso, no estilo do seletor de aluno do Acompanhamento Interno */
+      const ops = [
+        ['todos','Todas as respostas','chart', rows],
+        ['4','4 meses','calendar', rows.filter(r=>r.marco===4)],
+        ['8','8 meses','calendar', rows.filter(r=>r.marco===8)],
+        ['12','12 meses','calendar', rows.filter(r=>r.marco===12)],
+        ['detratores','Detratores','xcircle', rows.filter(r=>r.nota<=6)],
+      ];
+      const sub = l=>{ const sc = npsScore(l); return `${l.length} ${l.length===1?'resposta':'respostas'}${sc===null?'':' · NPS '+sc}`; };
+      const at = ops.find(o=>o[0]===f) || ops[0];
+      const seta = '<svg class="nps-drop-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+      return `<details class="nps-drop">
+        <summary><span class="nps-drop-ic">${icon(at[2])}</span><span class="nps-drop-txt"><strong>${at[1]}</strong><small>${sub(at[3])}</small></span>${seta}</summary>
+        <div class="nps-drop-lista" role="listbox">${ops.map(([k,l,ic,lista])=>`<button type="button" role="option" aria-selected="${f===k}" class="nps-drop-op${f===k?' on':''}" data-nps-f="${k}"><span class="nps-drop-ic">${icon(ic)}</span><span class="nps-drop-txt"><strong>${l}</strong><small>${sub(lista)}</small></span>${f===k?icon('check','tiny'):''}</button>`).join('')}</div>
+      </details>`; })()}
     <div class="nps-lista">
       ${vis.map(r=>{ const st = getStudent(r.aluno_id); return `
         <div class="nps-resp">
@@ -27920,9 +27952,9 @@ function npsHtmlEquipe(){
           </div>
         </div>`; }).join('') || '<div class="empty-state">Nenhuma resposta ainda.</div>'}
     </div>
-    ${pendentes.length ? `<div class="ep-sec-hd" style="margin-top:18px"><h3>Aguardando resposta (${pendentes.length})</h3></div>
+    ${pendentes.length ? `<details class="nps-pend-det"><summary class="ep-sec-hd"><h3>Aguardando resposta (${pendentes.length})</h3><svg class="nps-drop-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="nps-pend">${pendentes.map(x=>`<div class="nps-pend-item"><button type="button" class="vg-nome-btn" data-rd-acomp="${x.st.id}">${escapeHtml(x.st.name)}</button><small>${x.m} meses${x.st.tier==='curso'?' · Método':''}</small></div>`).join('')}</div>
-      <p class="rd-legenda">A pesquisa aparece para essas pessoas na próxima vez que entrarem no Plat. Quem tocou em "Responder depois" vê de novo no dia seguinte.</p>` : ''}`;
+      <p class="rd-legenda">A pesquisa aparece para essas pessoas na próxima vez que entrarem no Plat. Quem tocou em "Responder depois" vê de novo no dia seguinte.</p></details>` : ''}`;
 }
 /* ================= PRÊMIO ESSÊNCIA EXPERIENCE 2026 =================
    Banner no Início do aluno (logo abaixo do banner do evento). Ao tocar, abre uma página dentro do
