@@ -4216,6 +4216,35 @@
   .av-tabela table{margin-top:8px;font-size:11.5px;}
   .av-tabela{overflow-x:auto;}
   @media (max-width:560px){ .av-kpis b{font-size:18px;} .av-kpis > div{padding:9px 10px;min-height:80px;} .av-kpis em{white-space:normal;} .av-barra{grid-template-columns:minmax(0,1fr) 72px 22px;gap:8px;} }
+  /* 28/12/2026 (Murilo): hierarquia do quadro de desempenho:
+     1) nome da consultora (serifada, maior)  2) títulos de seção (caixa alta, com traço em cima)
+     3) números (fortes)  4) nomes das etapas (texto normal)  5) legendas (pequenas e claras) */
+  .av-card{padding:20px 20px 16px;}
+  .av-card-hd{align-items:center;padding-bottom:4px;}
+  .av-card-hd h3{font-family:'Instrument Serif',serif;font-weight:400;font-size:28px;line-height:1.1;letter-spacing:0;}
+  .av-card-hd span{font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+  .av-kpis{margin:14px 0 4px;gap:10px;}
+  .av-kpis > div{gap:6px;padding:12px;}
+  .av-kpis small{font-size:10px;letter-spacing:.6px;}
+  .av-kpis b{font-size:24px;font-weight:700;line-height:1;}
+  .av-kpis b i{font-size:13px;}
+  .av-kpis em{font-size:11px;}
+  .av-graf-tit{display:flex;flex-direction:column;gap:3px;margin:22px 0 14px;padding-top:18px;border-top:1px solid var(--border);font-size:11px;letter-spacing:.8px;color:var(--text);}
+  .av-graf-tit small{font-size:11px;font-weight:400;color:var(--text-mute);}
+  .av-barras{gap:10px;}
+  .av-barra{font-size:13px;color:var(--text-dim);}
+  .av-barra b{font-size:13px;color:var(--text);}
+  .av-trilho{height:8px;border-radius:4px;}
+  .av-tabela{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+  .av-tabela summary{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;}
+  @media (max-width:560px){
+    .av-card{padding:18px 16px 14px;}
+    .av-card-hd h3{font-size:26px;}
+    .av-kpis{gap:8px;}
+    .av-kpis > div{padding:10px;min-height:0;}
+    .av-kpis b{font-size:22px;}
+    .av-kpis em{font-size:10.5px;}
+  }
   .dre-barra{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 6px;}
   .dre-barra label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);min-width:0;flex:1 1 200px;}
   .dre-acoes{display:flex;gap:8px;flex-wrap:wrap;}
@@ -27427,9 +27456,9 @@ function renderDesempenho(){
             <div><small>Média</small><b>${fmt(mFim)}</b><em>últimas 3 vendas</em></div>
             <div><small>Evolução</small><b class="${delta==null?'':delta>0?'sobe':delta<0?'desce':''}">${delta==null ? '—' : (delta>0?'+':'')+fmt(delta)}</b><em>${delta==null ? 'com 4 avaliações' : 'últimas 3 x 3 primeiras'}</em></div>
           </div>
-          <div class="av-graf-tit">Evolução da nota total</div>
+          <div class="av-graf-tit">Evolução da nota total <small>Nota de cada venda, de 0 a ${AV_ESCALA}</small></div>
           ${avGraficoSvg(l, 'var(--accent)')}
-          <div class="av-graf-tit">Média por etapa <small>(últimas 3 avaliações, de 0 a 2)</small></div>
+          <div class="av-graf-tit">Média por etapa <small>Últimas 3 avaliações, de 0 a 2</small></div>
           <div class="av-barras">${AV_ETAPAS.map(e=>{ const v = media(fim, e.k); return `<div class="av-barra"><span>${e.nome}</span><div class="av-trilho"><div class="av-fill" style="width:${v==null?0:v/2*100}%"></div></div><b>${fmt(v)}</b></div>`; }).join('')}</div>
           <details class="av-tabela"><summary>Ver todas as avaliações</summary>
             <table class="check-table"><thead><tr><th>Data</th><th>Lead</th>${AV_ETAPAS.map(e=>`<th title="${e.nome}">${e.curto||e.nome.split(' ')[0]}</th>`).join('')}<th>Total</th></tr></thead>
