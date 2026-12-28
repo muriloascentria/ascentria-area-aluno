@@ -1082,6 +1082,11 @@
   .vg-ficha-acoes button{width:100%;justify-content:center;min-height:44px;}
   @media (max-width:640px){
     .vg-table.vg-so-nome thead{display:none;}
+    /* inscrições do Essência Experience: no celular só Data e Nome; o resto abre na ficha */
+    .ee-tab th:nth-child(n+3),.ee-tab td:nth-child(n+3){display:none;}
+    .ee-tab td:nth-child(2){width:100%;}
+    .ee-tab td{vertical-align:middle;}
+    .ee-tab .vg-nome-btn{min-height:40px;text-align:left;}
     .vg-table.vg-so-nome td:not(:first-child){display:none;}
     .vg-table.vg-so-nome td:first-child{white-space:normal;width:100%;}
     .vg-table.vg-so-nome .vg-nome-btn{min-height:40px;text-align:left;}
@@ -2962,7 +2967,8 @@
   .ev-aba:hover{color:var(--text);border-color:var(--accent);}
   .ev-aba.on{background:var(--accent);border-color:var(--accent);color:#fff;}
   .ev-aba.on .reu-cont{background:rgba(255,255,255,.25);}
-  @media (max-width:560px){ .ev-aba{font-size:10.5px;height:auto;min-height:44px;padding:8px;letter-spacing:.03em;} }
+  /* os 4 botões (Prêmio, Inscrições e as edições) com a mesma altura em qualquer tela */
+  @media (max-width:560px){ .ev-aba{font-size:11px;height:44px;min-height:44px;max-height:44px;padding:0 10px;letter-spacing:.04em;white-space:nowrap;box-sizing:border-box;} }
   .tf-navbar .tf-seg-btn{text-transform:uppercase;letter-spacing:.06em;font-size:11.5px;font-weight:800;}
   .tf-sino.tem{border-color:var(--danger);color:var(--danger);}
   .tf-kpi-atr .value{color:var(--danger);}
@@ -28459,10 +28465,41 @@ function eeHtmlEquipe(){
   const conf = rows.filter(r=>r.confirma).length;
   const linkBox = eeLinkBoxHtml(eeLinkPublico(), 'ee-copiar');
   return linkBox + `<p class="section-sub" style="margin-top:0">Inscrições feitas pelo banner do Início e pelo link externo para o Essência Experience de ${EE_EDICAO.curta}, em ${EE_EDICAO.local}. ${rows.length} inscrição(ões), ${conf} com participação confirmada.</p>
-    ${rows.length ? `<div class="table-wrap"><table class="check-table"><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Área</th><th>Participação</th><th>Confirma</th></tr></thead><tbody>
-      ${rows.map(r=>`<tr><td style="white-space:nowrap">${tzDataCurta(String(r.created_at).slice(0,10))}</td><td>${getStudent(r.aluno_id) ? `<button type="button" class="vg-nome-btn" data-rd-acomp="${r.aluno_id}">${escapeHtml(r.nome)}</button>` : escapeHtml(r.nome)}</td><td>${whatsappCell(r.whatsapp)}</td><td>${escapeHtml(r.email)}</td><td>${escapeHtml(r.area_atuacao)}</td><td>${r.vinculo==='convidado' ? 'Convidado(a)'+(r.convidado_por?` de ${escapeHtml(r.convidado_por)}`:'') : 'Mentorado(a)/aluno(a)'}${r.aluno_id ? '' : ' <span class="muted">· pelo link</span>'}</td><td>${r.confirma ? 'Sim' : 'Não'}</td></tr>`).join('')}
+    ${rows.length ? `<div class="table-wrap"><table class="check-table ee-tab"><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>E-mail</th><th>Área</th><th>Participação</th><th>Confirma</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td style="white-space:nowrap">${tzDataCurta(String(r.created_at).slice(0,10))}</td><td>${ehCel() ? `<button type="button" class="vg-nome-btn" data-ee-ficha="${escapeAttr(r.id)}">${escapeHtml(r.nome)}</button>` : getStudent(r.aluno_id) ? `<button type="button" class="vg-nome-btn" data-rd-acomp="${r.aluno_id}">${escapeHtml(r.nome)}</button>` : escapeHtml(r.nome)}</td><td>${whatsappCell(r.whatsapp)}</td><td>${escapeHtml(r.email)}</td><td>${escapeHtml(r.area_atuacao)}</td><td>${r.vinculo==='convidado' ? 'Convidado(a)'+(r.convidado_por?` de ${escapeHtml(r.convidado_por)}`:'') : 'Mentorado(a)/aluno(a)'}${r.aluno_id ? '' : ' <span class="muted">· pelo link</span>'}</td><td>${r.confirma ? 'Sim' : 'Não'}</td></tr>`).join('')}
     </tbody></table></div>
     <div class="ee-csv-pe"><button type="button" class="btn-outline" id="ee-csv">${icon('download','tiny')} Baixar planilha (CSV)</button></div>` : '<div class="empty-state">Nenhuma inscrição ainda. Elas aparecem aqui assim que os alunos preenchem o formulário pelo banner do Início.</div>'}`;
+}
+/* celular: a tabela mostra só data e nome; ao tocar no nome, a ficha completa abre numa janela (mesmo modal da Visão Geral) */
+function eeFichaAbrir(id){
+  const r = (EE_UI.rows||[]).find(x=>String(x.id)===String(id)); if(!r) return;
+  const st = getStudent(r.aluno_id);
+  const sn = v=> v ? 'Sim' : 'Não';
+  const linha = (rot, val)=> val ? `<div class="vg-ficha-linha"><span class="vg-ficha-rot">${rot}</span><div class="vg-ficha-val">${val}</div></div>` : '';
+  const corpo = linha('Data de inscrição', tzDataCurta(String(r.created_at).slice(0,10)))
+    + linha('WhatsApp', r.whatsapp ? whatsappCell(r.whatsapp) : '')
+    + linha('E-mail', r.email ? `<a href="mailto:${escapeAttr(r.email)}">${escapeHtml(r.email)}</a>` : '')
+    + linha('Área de atuação', escapeHtml(r.area_atuacao||''))
+    + linha('Participação', (r.vinculo==='convidado' ? 'Convidado(a)'+(r.convidado_por?` de ${escapeHtml(r.convidado_por)}`:'') : 'Mentorado(a)/aluno(a)') + (r.aluno_id ? '' : ' <span class="vg-ficha-mute">· pelo link</span>'))
+    + linha('Confirma participação', sn(r.confirma))
+    + linha('Consentimento de dados', sn(r.consentimento_dados))
+    + linha('Uso de imagem e voz', sn(r.autoriza_imagem))
+    + linha('Aceita contato', sn(r.autoriza_contato))
+    + linha('Produto', escapeHtml(r.produto||''));
+  const wrap = document.createElement('div');
+  wrap.className = 'app-confirm-backdrop';
+  wrap.innerHTML = `
+    <div class="app-confirm-card vg-ficha">
+      <div class="vg-ficha-topo">${st ? initialsAvatar(st.initials,st.color,44,st.avatarUrl) : ''}<h4>${escapeHtml(r.nome)}</h4><button type="button" class="icon-btn" data-vg-ficha-fechar aria-label="Fechar">${icon('x','tiny')}</button></div>
+      <div class="vg-ficha-lista">${corpo}</div>
+      ${st ? `<div class="vg-ficha-acoes"><button type="button" class="btn-accent" data-ee-ficha-acomp>${icon('chart','tiny')} Acompanhamento interno</button></div>` : ''}
+    </div>`;
+  document.body.appendChild(wrap);
+  const fechar = ()=>wrap.remove();
+  wrap.addEventListener('click', e=>{ if(e.target===wrap) fechar(); });
+  wrap.querySelector('[data-vg-ficha-fechar]').addEventListener('click', fechar);
+  const ac = wrap.querySelector('[data-ee-ficha-acomp]');
+  if(ac) ac.addEventListener('click', ()=>{ fechar(); abrirAcompanhamento(st.id); });
 }
 function eeCsv(){
   const cab = ['Data','Nome','WhatsApp','E-mail','Área de atuação','Participação','Quem convidou','Confirma','Consentimento de dados','Uso de imagem e voz','Contato','Produto'];
@@ -29992,6 +30029,7 @@ function renderEvento(){
   if(EVENTO_UI.aba==='ee'){
     el.innerHTML = abas + eeHtmlEquipe();
     const csv = el.querySelector('#ee-csv'); if(csv) csv.addEventListener('click', eeCsv);
+    el.querySelectorAll('[data-ee-ficha]').forEach(b=>b.addEventListener('click', ()=>eeFichaAbrir(b.dataset.eeFicha)));
     eeBindCopiar(el.querySelector('#ee-copiar'), eeLinkPublico());
   } else {
     el.innerHTML = abas + premioHtmlEquipe();
