@@ -23120,8 +23120,8 @@ function mcGravarRefresh(){
   if(!mcEditaTudo()){ el.innerHTML = ''; return; }
   if(MC.gravar===null){ el.innerHTML = '<div class="gt-atual-det">Carregando as aulas para gravar…</div>'; mcCarregarGravar(); return; }
   const fin = MC.gravar.filter(a=>a.status==='Finalizado').length;
-  el.innerHTML = mcSecao('gravar', 'AULAS PARA GRAVAR', mcGravarHtml(false), `${MC.gravar.length-fin} em andamento`)
-               + mcSecao('arqgrav', 'ARQUIVO AULAS GRAVADAS', mcGravarHtml(true), `${fin} gravada${fin===1?'':'s'}`);
+  /* sem a seção "Arquivo aulas gravadas": a aula finalizada sai daqui e vai para Materiais em vídeo para edição */
+  el.innerHTML = mcSecao('gravar', 'AULAS PARA GRAVAR', mcGravarHtml(false), `${MC.gravar.length-fin} em andamento`);
   el.querySelectorAll('[data-mc-toggle]').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.mcToggle; MC.fechado[k] = !MC.fechado[k]; mcGravarRefresh(); }));
   mcSalvarBind(el);
   mcGravarBind(el);
@@ -23134,7 +23134,20 @@ function mcGravarBind(el){
     if(k==='status') patch.finalizado_em = i.value==='Finalizado' ? new Date().toISOString() : null;
     const { data, error } = await sb.from('marca_aulas_gravar').update(patch).eq('id', id).select().single();
     if(error){ alert('Não foi possível salvar: '+error.message); return; }
-    Object.assign(a, data); if(k==='status') mcGravarRefresh();
+    Object.assign(a, data);
+    /* Aula gravada (Finalizado) vai sozinha para "Materiais em vídeo para edição" (Conteúdo e Marca), para o Vitor editar.
+       Não duplica: se já existe um material com o mesmo nome, não cria outro. */
+    if(k==='status' && i.value==='Finalizado'){
+      const titulo = String(a.tema||'').trim() || 'Aula gravada';
+      const { data: ja } = await sb.from('marca_materiais').select('id').eq('titulo', titulo).limit(1);
+      if(!(ja && ja.length)){
+        const desc = [a.curso, String(a.descricao||'').trim()].filter(Boolean).join(' · ');
+        const { data: m, error: em } = await sb.from('marca_materiais').insert({ data:gtHojeISO(), titulo, descricao:desc, status:MC_MAT_ST[0], enviado_por:idEfetivo() }).select().single();
+        if(em) alert('A aula foi finalizada, mas não consegui mandar para Materiais para edição: '+em.message);
+        else if(Array.isArray(MC.materiais)) MC.materiais.unshift(m);
+      }
+    }
+    if(k==='status') mcGravarRefresh();
   })(); MC_PEND.add(pr); pr.finally(()=>MC_PEND.delete(pr)); }));
   const add = el.querySelector('#mc-add-grav');
   if(add) add.addEventListener('click', async ()=>{
