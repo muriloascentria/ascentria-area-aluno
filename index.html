@@ -7244,7 +7244,41 @@ let aulasBusca = '';                       // busca na aba Aulas (título da aul
 let vgBusca = { mentorados:'', curso:'', pos:'' }; // busca por nome nas listas da Visão Geral
 /* 18/11/2026: alunos com acesso cancelado saem da Visão Geral; o botão no fim de cada lista mostra de novo. */
 let vgVerCancelados = false;
-let vgAberto = { mentorados:true, curso:true, pos:true, codigos:true, backup:true }; // listas da Visão Geral recolhidas/expandidas
+/* REGRA DA PLATAFORMA (Murilo, 28/12/2026): a tela volta do jeito que a pessoa deixou. Seção expandida continua
+   expandida, recolhida continua recolhida, mesmo depois de sair da tela ou recarregar. estadoLembrado() guarda
+   cada objeto de "aberto/fechado" no navegador sozinho; os <details> recolhíveis são lembrados pelo observador abaixo. */
+function estadoLembrado(chave, padrao){
+  let base = {}; try{ base = JSON.parse(localStorage.getItem(chave)||'{}') || {}; }catch(e){}
+  const obj = Object.assign({}, padrao||{}, base);
+  return new Proxy(obj, { set(t,k,v){ t[k] = v; try{ localStorage.setItem(chave, JSON.stringify(t)); }catch(e){} return true; },
+                          deleteProperty(t,k){ delete t[k]; try{ localStorage.setItem(chave, JSON.stringify(t)); }catch(e){} return true; } });
+}
+(function(){
+  const PULAR = '.envio-drop, .nps-drop';  /* menus suspensos não ficam abertos ao voltar */
+  const LS = 'eplat_details_abertos';
+  let mem = {}; try{ mem = JSON.parse(localStorage.getItem(LS)||'{}') || {}; }catch(e){}
+  const chaveDe = d=>{
+    const v = d.closest('.view, .app-confirm-card, .modal'); const vid = v ? (v.id || v.className.split(' ')[0]) : 'x';
+    const cls = (d.className||'').split(' ').filter(c=>c && c!=='auto-expl').slice(0,2).join('.');
+    const sm = d.querySelector(':scope > summary'); const txt = sm ? sm.textContent.replace(/\d+/g,'#').replace(/\s+/g,' ').trim().slice(0,60) : '';
+    const irmaos = v ? Array.from(v.querySelectorAll('details')).filter(x=>!x.matches(PULAR) && (x.className||'')===(d.className||'')) : [d];
+    return vid+'|'+cls+'|'+txt+'|'+irmaos.indexOf(d);
+  };
+  document.addEventListener('toggle', e=>{
+    const d = e.target; if(!(d instanceof HTMLDetailsElement) || d.matches(PULAR) || d.dataset.lembrandoAgora) return;
+    mem[chaveDe(d)] = d.open; try{ localStorage.setItem(LS, JSON.stringify(mem)); }catch(_){}
+  }, true);
+  let pend = false;
+  const aplicar = ()=>{ pend = false; document.querySelectorAll('details:not([data-lembrado])').forEach(d=>{
+    if(d.matches(PULAR)) return; d.dataset.lembrado = '1';
+    const k = chaveDe(d); if(!(k in mem) || d.open===mem[k]) return;
+    d.dataset.lembrandoAgora = '1'; d.open = mem[k]; setTimeout(()=>{ delete d.dataset.lembrandoAgora; }, 0);
+  }); };
+  const obs = new MutationObserver(()=>{ if(!pend){ pend = true; requestAnimationFrame(aplicar); } });
+  const ini = ()=>{ aplicar(); obs.observe(document.body, {childList:true, subtree:true}); };
+  if(document.body) ini(); else document.addEventListener('DOMContentLoaded', ini);
+})();
+let vgAberto = estadoLembrado('eplat_vg_aberto', { mentorados:true, curso:true, pos:true, codigos:true, backup:true }); // listas da Visão Geral recolhidas/expandidas
 let CLIENTES_REGISTRO = []; // Registro de Clientes (cadastro público) — só carregado/visível pra equipe interna, ver bootstrapData
 let ACCESS_CODES = []; // Códigos de acesso (Criar conta) — só carregado/visível pra equipe interna, ver bootstrapData
 /* Financeiro interno da Ascentria (equipe interna) — controle de Contas a Receber/Pagar da empresa,
@@ -23120,7 +23154,7 @@ const MC_CURSOS = ['Pós-Graduação','Método Essência'];
 const MC_GRAV_CURSOS = ['Pós-Graduação','Método Essência','Mentoria'];
 const MC_GRAV_ST = ['Não iniciado','Produzindo','Gravando','Em edição','Finalizado'];
 const MC_AULA_ST = ['Não iniciado','Produzindo','Pronto','Publicada'];
-const MC = { semana:null, funil:{}, ideias:null, aval:null, ativos:null, aulas:null, gravar:null, materiais:null, carregando:{}, semeando:{}, fechado:{} };
+const MC = { semana:null, funil:{}, ideias:null, aval:null, ativos:null, aulas:null, gravar:null, materiais:null, carregando:{}, semeando:{}, fechado:estadoLembrado('eplat_mc_fechado') };
 function mcSouDono(){ return souMurilo() || (currentUserProfile && currentUserProfile.espelhoDe===GT_MURILO_UID); }
 const MC_MARIANE = 'b01a4425-1ba8-4703-9c40-3301a0de7249';
 function mcSouMariane(){ return currentUserRole==='staff' && currentUser && idEfetivo()===MC_MARIANE; }
@@ -23550,7 +23584,7 @@ function mcSecao(id, titulo, corpo, qtd){
 /* ================= BANCO DE IDEIAS (só o Murilo, 14/12/2026) =================
    Reúne o Banco de ideias de conteúdo e o Banco de oportunidades (que saíram de Conteúdo e Marca, mesmas tabelas
    marca_ideias e marca_oportunidades) e o novo Banco de ideias para o ePLAT e o eSIS (produto_ideias). */
-const BI = { ideias:null, oport:null, prod:null, carregando:false, fechado:{}, filtroProd:'' };
+const BI = { ideias:null, oport:null, prod:null, carregando:false, fechado:estadoLembrado('eplat_bi_fechado'), filtroProd:'' };
 const BI_OP_TIPOS = ['Negócio','Parceria','Produto','Crescimento'];
 const BI_PRODUTOS = ['ePLAT','eSIS','Ambos'];
 async function biCarregar(){
@@ -28915,6 +28949,8 @@ function feAbrir(){
 }
 /* ---- Visão da equipe ---- */
 const FD_UI = { rows:null, carregando:false, erro:false, busca:'', filtro:'todas', aba:'eplat' };
+/* o Arquivo do Formulário de Documentos volta aberto ou fechado como a pessoa deixou */
+(function(){ const L = estadoLembrado('eplat_fd_arq'); Object.defineProperty(FD_UI, 'arqAberto', { get(){ return !!L.v; }, set(v){ L.v = !!v; } }); })();
 /* Duas origens (07/12/2026): 'eplat' = respostas do formulário nativo (link ?documentos) e 'esis' = pedidos de
    protocolo/POP feitos de dentro do eSIS (botão Solicitar à equipe), gravados pela função fd_enviar_esis. */
 function fdOrigem(r){ return r.origem==='esis' ? 'esis' : r.origem==='escalas' ? 'escalas' : 'eplat'; }
@@ -29049,7 +29085,7 @@ function renderFormDocs(){
 const RADAR_UIDS = ['8b4539a4-4c0e-4be5-a9d3-0b13eba7c8c3','a29026ae-d252-4456-bb26-eec09ba778c4','e5c2dc7b-bdcb-41a3-bebf-ee416d96fd28','3ac4f0c3-4db3-4f98-b9b8-c021da4db519','8b5e35ad-0e4a-48ca-bca3-ad7fdcfae3cc','b01a4425-1ba8-4703-9c40-3301a0de7249'];
 const RADAR_INICIO_MEDICAO = '2026-10-03'; // o registro de quando cada item é marcado começou neste dia
 const RADAR_ESTAGIOS = ['Abertura','Módulo Ser','Módulo Conectar','Módulo Transformar','Módulo Gerenciar','Fechamento'];
-const RADAR_UI = { rows:null, carregando:false, erro:false, filtro:'todos', busca:'', abertos:{}, resolvidos:{}, naoResp:{} };
+const RADAR_UI = { rows:null, carregando:false, erro:false, filtro:'todos', busca:'', abertos:estadoLembrado('eplat_radar_abertos'), resolvidos:{}, naoResp:{} };
 /* Não responsivo (cinza): mentorado em vermelho que, mesmo estimulado, não responde. A equipe marca e ele sai
    do vermelho por 7 dias (tabela radar_nao_responsivo). Passada a semana, volta sozinho ao vermelho para uma
    nova tentativa; dá para marcar de novo. Só vale enquanto ele estiver em vermelho. */
@@ -29081,7 +29117,7 @@ Quem assume esse contato e até quando?`;
    Níveis: 1 ou 2 indicações = Embaixador; 3 ou mais = Elite (troféu dourado). */
 const IND_GESTORES = ['8b4539a4-4c0e-4be5-a9d3-0b13eba7c8c3','8b5e35ad-0e4a-48ca-bca3-ad7fdcfae3cc','3ac4f0c3-4db3-4f98-b9b8-c021da4db519','a29026ae-d252-4456-bb26-eec09ba778c4','b01a4425-1ba8-4703-9c40-3301a0de7249','e5c2dc7b-bdcb-41a3-bebf-ee416d96fd28'];
 const IND_EMBAIXADOR = 1, IND_ELITE = 3;
-const IND_UI = { rows:null, carregando:false, erro:false, busca:'', alunoSel:'', aberto:{ vinc:true, ind:true }, editando:null };
+const IND_UI = { rows:null, carregando:false, erro:false, busca:'', alunoSel:'', aberto:estadoLembrado('eplat_ind_aberto', { vinc:true, ind:true }), editando:null };
 function indPodeGerir(){ return currentUserRole==='staff' && !!currentUser && IND_GESTORES.includes(idEfetivo()); }
 async function indCarregar(){
   if(IND_UI.carregando) return; IND_UI.carregando = true;
