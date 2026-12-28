@@ -4314,6 +4314,9 @@
   .dre-barra label{gap:6px;font-size:10.5px;letter-spacing:.6px;}
   .dre-status{display:block;font-size:11.5px;line-height:1.5;margin:0 0 16px;padding:0 4px;}
   .dre-status .icon{display:inline-block;vertical-align:-2px;margin-right:4px;}
+  /* 28/12/2026 (Murilo): "DRE gerado em…" num quadro discreto esverdeado */
+  .dre-status{background:color-mix(in srgb, var(--success) 9%, transparent);border:1px solid color-mix(in srgb, var(--success) 28%, transparent);border-radius:10px;padding:9px 12px;color:var(--text-dim);}
+  .dre-expl{margin-top:18px;}
   @media (max-width:760px){
     .dre-barra{flex-direction:column;align-items:stretch;}
     .dre-barra label{flex:0 0 auto;width:100%;}
@@ -27413,7 +27416,7 @@ function renderDre(){
     <div class="dre-status">${salvo ? `${icon('check','tiny')} DRE gerado em ${tzDataHora(salvo.gerado_em, true)} · regime ${salvo.regime==='caixa'?'de caixa':'de competência'} · ${dados.lancamentos||0} lançamentos` : `<span class="dre-previa">Prévia, ainda não gerada${ym===atual?' (o mês está em andamento)':''}</span> · ${dados.lancamentos} lançamentos`}${antDados ? ' · setas comparam com o mês anterior' : ''}</div>
     ${dreIndicadoresHtml(dados)}
     <div class="dre-card">${dreTabelaHtml(dados, antDados)}</div>
-    <p class="rd-legenda">Como as categorias entram: receitas na Receita bruta; Impostos e Tributos e Devoluções nas Deduções; Repasses e Prestador de Serviços nos Custos; Tarifas Bancárias nas Despesas financeiras; Retiradas dos sócios abaixo do lucro; o restante nas Despesas operacionais. Transferências entre contas, empréstimos e valores recebidos de sócios não contam como resultado. Categoria nova entra sozinha pela regra do nome.</p>`;
+    <details class="ep-nota-det dre-expl"><summary><span>Ver a explicação</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="rd-legenda" style="margin-top:10px">Como as categorias entram: receitas na Receita bruta; Impostos e Tributos e Devoluções nas Deduções; Repasses e Prestador de Serviços nos Custos; Tarifas Bancárias nas Despesas financeiras; Retiradas dos sócios abaixo do lucro; o restante nas Despesas operacionais. Transferências entre contas, empréstimos e valores recebidos de sócios não contam como resultado. Categoria nova entra sozinha pela regra do nome.</p></details>`;
   el.querySelector('#dre-mes').addEventListener('change', e=>{ DRE_UI.mes = e.target.value; renderDre(); });
   el.querySelectorAll('[data-dre-ir]').forEach(b=>b.addEventListener('click', ()=>{ DRE_UI.mes = b.dataset.dreIr; renderDre(); }));
   const rg = el.querySelector('#dre-regime'); if(rg) rg.addEventListener('change', e=>{ DRE_UI.regime = e.target.value; renderDre(); });
