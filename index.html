@@ -4247,6 +4247,11 @@
     .av-kpis b{font-size:22px;}
     .av-kpis em{font-size:10.5px;}
   }
+  /* 28/12/2026 (Murilo): Importar / Baixar planilha lado a lado, ocupando a largura toda no celular */
+  @media (max-width:760px){
+    .cli-busca-form .actions.cli-acoes-2{display:grid !important;grid-template-columns:1fr 1fr;gap:10px;width:100%;justify-content:stretch;}
+    .cli-busca-form .actions.cli-acoes-2 button{width:100%;min-width:0;justify-content:center;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:13.5px;margin:0;}
+  }
   .dre-barra{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 6px;}
   .dre-barra label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);min-width:0;flex:1 1 200px;}
   .dre-acoes{display:flex;gap:8px;flex-wrap:wrap;}
@@ -32154,9 +32159,9 @@ function renderClientes(){
           <option value="recentes" ${clientesOrdem==='recentes'?'selected':''}>Mais recentes primeiro</option>
         </select>
       </div>
-      <div class="actions">
+      <div class="actions cli-acoes-2">
         <button class="btn-outline" id="clientes-import-btn">${icon('upload')} Importar planilha</button>
-        <button class="btn-outline" id="clientes-export-csv">${icon('download')} Baixar planilha (.csv)</button>
+        <button class="btn-outline" id="clientes-export-csv">${icon('download')} Baixar planilha<span class="so-desk">&nbsp;(.csv)</span></button>
       </div>
       <input type="file" id="clientes-import-file" accept=".xlsx,.xls,.csv" style="display:none">
     </div>
