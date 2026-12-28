@@ -4646,6 +4646,10 @@
   .mc-stcel{display:flex;align-items:center;gap:4px;} .mc-stcel .ps-input{flex:1;min-width:0;}
   .mc-del{flex:0 0 auto;background:none;border:0;color:var(--text-mute);cursor:pointer;padding:4px;display:inline-flex;} .mc-del:hover{color:var(--danger);}
   .mc-acoes{display:flex;flex-wrap:wrap;gap:10px;}
+  .mc-av[readonly]{background:transparent;cursor:default;}
+  .mc-editando .mc-av{border-color:var(--accent);}
+  .mc-av-acoes .mc-acoes{justify-content:flex-end;}
+  .mc-acoes .mc-btn[hidden]{display:none !important;}
   .ms-abas{margin-bottom:12px;} .ms-topo{display:flex;justify-content:flex-start;margin:-8px 0 12px;} .ms-regras-btn{display:inline-flex;align-items:center;gap:6px;font-weight:800;letter-spacing:.06em;font-size:12px;}
   .app-confirm-card.ms-regras{max-width:520px;text-align:left;} .ms-regras h5{margin:14px 0 6px;font-size:12px;letter-spacing:.08em;color:var(--text-mute);} .ms-regras ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45;} .ms-regras-nota{margin:8px 0 0;font-size:13px;color:var(--text-mute);} .ms-n{display:inline-flex;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger,#d9534f);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;margin-left:4px;} .ms-n.ok{background:var(--success);}
   .ms-item{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;background:var(--surface,transparent);}
@@ -4730,6 +4734,9 @@
     .mc-tab.mc-funil td.mc-c-link{grid-column:1 / -1;order:0;}
     /* Avaliação: o link (Ver post) fica em caixa, ao lado da Data no Funil, e os demais campos seguem em pares */
     .mc-tab.mc-aval td.mc-c-link{grid-column:auto;}
+    .mc-tab.mc-funil td.mc-c-ins{order:7;}
+    .mc-tab.mc-funil td.mc-av-acoes{order:9;}
+    .mc-tab.mc-funil td.mc-av-acoes::before{display:none;}
     .mc-tab.mc-funil td > .mc-abrir-txt{display:flex;align-items:center;gap:6px;min-height:40px;box-sizing:border-box;padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius-sm,10px);background:var(--bg-elev);font-size:14px;font-weight:600;color:var(--accent);text-decoration:none;}
     .mc-tab.mc-funil td:empty::after,.mc-tab.mc-aval td.mc-c-link:not(:has(a))::after{content:'—';display:flex;align-items:center;min-height:40px;box-sizing:border-box;padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius-sm,10px);color:var(--text-mute);}
     /* campos só de leitura (ex.: Enviado por) na mesma caixa dos campos editáveis, para o card ficar uniforme */
@@ -23613,7 +23620,7 @@ function renderMarca(){
   const dono = mcEditaTudo();
   if(!dono && mcSouDiego()){
     el.innerHTML = `<p class="section-sub" style="margin-top:0">Suba aqui os vídeos para o editor: cole em BRUTO o link da pasta do Drive. Quando ele terminar, o link do vídeo pronto aparece em EDITADO.</p>
-      ${mcSecao('materiais', 'MATERIAIS EM VÍDEO PARA EDIÇÃO', mcMateriaisHtml(), ehCel() ? null : mcMatQtd())}`;
+      ${mcSecao('materiais', 'MATERIAIS PARA EDIÇÃO', mcMateriaisHtml(), ehCel() ? null : mcMatQtd())}`;
     el.querySelectorAll('[data-mc-toggle]').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.mcToggle; MC.fechado[k] = !MC.fechado[k]; renderMarca(); }));
     mcMateriaisBind(el); mcSalvarBind(el); mcExcluirBind(el);
     return;
@@ -23658,9 +23665,10 @@ function renderMarca(){
         </tr>`; }).join('')}</tbody>
     </table>
     ${dono ? `<div class="mc-acoes"><button type="button" class="btn-outline mc-btn" id="mc-add">${icon('plus','tiny')}<span>Adicionar conteúdo</span></button><button type="button" class="btn-accent mc-btn" data-mc-salvar>${icon('check','tiny')}<span>Salvar</span></button></div>` : `<div class="mc-acoes"><button type="button" class="btn-accent mc-btn" data-mc-salvar>${icon('check','tiny')}<span>Salvar</span></button></div>`}`;
-  const aval = `<table class="mc-tab mc-funil mc-aval"><thead><tr>${MC_AVAL.map(([,r])=>`<th>${r}</th>`).join('')}</tr></thead>
-      <tbody>${(MC.aval||[]).map(a=>`<tr>${MC_AVAL.map(([k,rot])=> k==='link' ? `<td data-rot="${rot}" class="mc-c-link">${String(a.link||'').trim() ? `<a class="mc-abrir-txt" href="${escapeAttr(a.link)}" target="_blank" rel="noopener">${icon('externallink','tiny')} Ver post</a>` : ''}</td>` : `<td data-rot="${rot}" class="${k==='insights'?'mc-full':k==='data_funil'?'mc-c-dia':'mc-c-bruto'}"><input class="ps-input mc-av" data-mc-av="${a.id}" data-mc-k="${k}" value="${escapeAttr(a[k]||'')}"></td>`).join('')}</tr>`).join('') || `<tr><td colspan="9" class="mc-vazio">Os conteúdos marcados como "Postado" no funil aparecem aqui com o link.</td></tr>`}</tbody></table>
-    ${(MC.aval||[]).length ? `<div class="mc-acoes"><button type="button" class="btn-accent mc-btn" data-mc-salvar>${icon('check','tiny')}<span>Salvar</span></button></div>` : ''}`;
+  /* Avaliação: cada card fica travado; "Editar" libera os campos e mostra "Salvar" ao lado; salvar mostra o aviso na tela */
+  const aval = `<table class="mc-tab mc-funil mc-aval"><thead><tr>${MC_AVAL.map(([,r])=>`<th>${r}</th>`).join('')}<th></th></tr></thead>
+      <tbody>${(MC.aval||[]).map(a=>`<tr data-mc-av-linha="${a.id}">${MC_AVAL.map(([k,rot])=> k==='link' ? `<td data-rot="${rot}" class="mc-c-link">${String(a.link||'').trim() ? `<a class="mc-abrir-txt" href="${escapeAttr(a.link)}" target="_blank" rel="noopener">${icon('externallink','tiny')} Ver post</a>` : ''}</td>` : `<td data-rot="${rot}" class="${k==='insights'?'mc-full mc-c-ins':k==='data_funil'?'mc-c-dia':'mc-c-bruto'}"><input class="ps-input mc-av" data-mc-av="${a.id}" data-mc-k="${k}" value="${escapeAttr(a[k]||'')}" readonly></td>`).join('')}
+        <td class="mc-full mc-av-acoes"><div class="mc-acoes"><button type="button" class="btn-outline mc-btn" data-mc-av-editar="${a.id}">${icon('edit','tiny')}<span>Editar</span></button><button type="button" class="btn-accent mc-btn" data-mc-av-salvar="${a.id}" hidden>${icon('check','tiny')}<span>Salvar</span></button></div></td></tr>`).join('') || `<tr><td colspan="10" class="mc-vazio">Os conteúdos marcados como "Postado" no funil aparecem aqui com o link.</td></tr>`}</tbody></table>`;
   const listaLinks = (lista, ph) => `<div class="mc-ativos">${lista.map(([k,rot])=>{
       const v = (MC.ativos||{})[k]||'';
       return `<div class="mc-ativo"><span class="mc-ativo-rot">${escapeHtml(lista===MC_ATIVOS ? rot.toUpperCase() : rot)}</span>
@@ -23683,7 +23691,7 @@ function renderMarca(){
     ${mcPastaHtml(dono)}
     ${mcSecao('funil', 'FUNIL DE CONTEÚDO', funil, ehCel() ? null : `${linhas.length} conteúdo${linhas.length===1?'':'s'}`)}
     ${mcSecao('stories', 'STORIES', mcStoriesHtml(sem, dono), ehCel() ? null : mcStoriesQtd(sem))}
-    ${mcSecao('materiais', 'MATERIAIS EM VÍDEO PARA EDIÇÃO', mcMateriaisHtml(), ehCel() ? null : mcMatQtd())}
+    ${mcSecao('materiais', 'MATERIAIS PARA EDIÇÃO', mcMateriaisHtml(), ehCel() ? null : mcMatQtd())}
     ${dono ? mcSecao('aval', 'AVALIAÇÃO DE CONTEÚDO', aval, ehCel() ? null : `${(MC.aval||[]).length} postado${(MC.aval||[]).length===1?'':'s'}`) : ''}
     ${dono ? mcSecao('ativos', 'MATERIAIS DA MARCA', ativos) : ''}
     ${dono ? mcSecao('links', 'LINKS IMPORTANTES', links) : ''}
@@ -23739,6 +23747,23 @@ function renderMarca(){
     if(!confirm('Excluir esta oportunidade?')) return;
     const id = Number(b.dataset.mcOpDel); await sb.from('marca_oportunidades').delete().eq('id', id);
     MC.oport = (MC.oport||[]).filter(x=>x.id!==id); renderMarca();
+  }));
+  el.querySelectorAll('[data-mc-av-editar]').forEach(b=>b.addEventListener('click', ()=>{
+    const tr = b.closest('tr'); tr.classList.add('mc-editando');
+    tr.querySelectorAll('.mc-av').forEach(i=>i.readOnly = false);
+    const sv = tr.querySelector('[data-mc-av-salvar]'); if(sv) sv.hidden = false;
+    b.hidden = true; const f = tr.querySelector('.mc-av'); if(f) f.focus();
+  }));
+  el.querySelectorAll('[data-mc-av-salvar]').forEach(b=>b.addEventListener('click', async ()=>{
+    const tr = b.closest('tr'); const sp = b.querySelector('span');
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    b.disabled = true; if(sp) sp.textContent = 'Salvando…';
+    try{ await new Promise(r=>setTimeout(r, 60)); await Promise.race([ Promise.allSettled([...MC_PEND]), new Promise(r=>setTimeout(r, 8000)) ]); }catch(e){ console.warn(e); }
+    tr.classList.remove('mc-editando');
+    tr.querySelectorAll('.mc-av').forEach(i=>i.readOnly = true);
+    b.disabled = false; if(sp) sp.textContent = 'Salvar'; b.hidden = true;
+    const ed = tr.querySelector('[data-mc-av-editar]'); if(ed) ed.hidden = false;
+    appToast('Alteração salva');
   }));
   el.querySelectorAll('.mc-av').forEach(i=>i.addEventListener('change', ()=>{ const pr = (async ()=>{
     const id = Number(i.dataset.mcAv); const { error } = await sb.from('marca_avaliacao').update({ [i.dataset.mcK]: i.value }).eq('id', id);
