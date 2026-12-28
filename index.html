@@ -4188,12 +4188,14 @@
   .av-card-hd h3{margin:0;font-size:18px;}
   .av-card-hd span{font-size:12px;color:var(--text-mute);}
   .av-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;}
-  .av-kpis > div{background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0;}
+  /* 28/12/2026 (Murilo): três quadros iguais: rótulo curto numa linha, número no mesmo tamanho e legenda embaixo */
+  .av-kpis > div{background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-width:0;min-height:86px;}
+  .av-kpis small, .av-kpis em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .av-kpis small{font-size:10.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);font-weight:700;}
   .av-kpis b{font-size:20px;}
   .av-kpis b i{font-style:normal;font-size:12px;color:var(--text-mute);font-weight:500;}
   .av-kpis b.sobe{color:var(--success);} .av-kpis b.desce{color:var(--danger);}
-  .av-kpis em{font-style:normal;font-size:10.5px;color:var(--text-mute);}
+  .av-kpis em{font-style:normal;font-size:10.5px;color:var(--text-mute);line-height:1.3;}
   .av-graf-tit{font-size:12.5px;font-weight:700;margin:12px 0 4px;color:var(--text-dim);}
   .av-graf-tit small{font-weight:400;color:var(--text-mute);}
   .av-svg{width:100%;height:auto;display:block;}
@@ -4212,7 +4214,7 @@
   .av-tabela summary{cursor:pointer;color:var(--text-mute);}
   .av-tabela table{margin-top:8px;font-size:11.5px;}
   .av-tabela{overflow-x:auto;}
-  @media (max-width:560px){ .av-kpis b{font-size:16px;} .av-barra{grid-template-columns:minmax(0,1fr) 72px 22px;gap:8px;} }
+  @media (max-width:560px){ .av-kpis b{font-size:18px;} .av-kpis > div{padding:9px 10px;min-height:80px;} .av-kpis em{white-space:normal;} .av-barra{grid-template-columns:minmax(0,1fr) 72px 22px;gap:8px;} }
   .dre-barra{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 6px;}
   .dre-barra label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);min-width:0;flex:1 1 200px;}
   .dre-acoes{display:flex;gap:8px;flex-wrap:wrap;}
@@ -27420,9 +27422,9 @@ function renderDesempenho(){
         <div class="av-card-hd"><h3>${escapeHtml(c)}</h3><span>${l.length} venda${l.length===1?'':'s'} avaliada${l.length===1?'':'s'}</span></div>
         ${l.length ? `
           <div class="av-kpis">
-            <div><small>Última nota</small><b>${av2(l[l.length-1].total)}<i>/${av2(avMax(l[l.length-1]))}</i></b></div>
-            <div><small>Média das últimas 3</small><b>${fmt(mFim)}</b></div>
-            <div><small>Evolução</small><b class="${delta==null?'':delta>0?'sobe':delta<0?'desce':''}">${delta==null ? '—' : (delta>0?'+':'')+fmt(delta)}</b><em>${delta==null ? 'a partir de 4 avaliações' : 'últimas 3 x primeiras 3'}</em></div>
+            <div><small>Última nota</small><b>${av2(l[l.length-1].total)}<i>/${av2(avMax(l[l.length-1]))}</i></b><em>venda mais recente</em></div>
+            <div><small>Média</small><b>${fmt(mFim)}</b><em>últimas 3 vendas</em></div>
+            <div><small>Evolução</small><b class="${delta==null?'':delta>0?'sobe':delta<0?'desce':''}">${delta==null ? '—' : (delta>0?'+':'')+fmt(delta)}</b><em>${delta==null ? 'com 4 avaliações' : 'últimas 3 x 3 primeiras'}</em></div>
           </div>
           <div class="av-graf-tit">Evolução da nota total</div>
           ${avGraficoSvg(l, 'var(--accent)')}
