@@ -4974,6 +4974,10 @@
   #view-planner .ep-dia-campos input[type="time"]::-webkit-date-and-time-value{text-align:left;}
   #view-planner .ep-dia-campos .ps-input{height:42px;box-sizing:border-box;padding:0 10px!important;}
   .ep-nota-det{margin-top:14px;}
+  /* explicações (p.section-sub) recolhidas automaticamente no celular em "Ver a explicação" */
+  .ep-nota-det.auto-expl{margin:0 0 16px;}
+  .ep-nota-det.auto-expl > p.section-sub{font-size:11.5px !important;color:var(--text-mute) !important;line-height:1.5 !important;margin:10px 0 0 !important;}
+
   .ep-nota-det summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);}
   .ep-nota-det summary::-webkit-details-marker{display:none;}
   .ep-nota-seta{width:15px;height:15px;transition:transform .2s;}
@@ -27913,6 +27917,34 @@ async function npsCarregarEquipe(){
   if(currentView==='radar') renderRadar();
   if(currentView==='comunicacao') renderComunicacao();
 }
+/* REGRA DA PLATAFORMA (Murilo, 28/12/2026): toda explicação no ePLAT, no celular, fica recolhida em
+   "Ver a explicação" (componente .ep-nota-det, o mesmo do ePLANNER). Este observador faz isso sozinho
+   para qualquer p.section-sub com texto de explicação (40+ caracteres) renderizado em qualquer tela;
+   telas novas não precisam fazer nada. No computador o texto continua aberto. */
+(function(){
+  const SETA = '<svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const cel = ()=> window.matchMedia('(max-width:640px)').matches;
+  function recolher(raiz){
+    if(!cel() || !raiz || !raiz.querySelectorAll) return;
+    const ps = raiz.matches && raiz.matches('p.section-sub') ? [raiz] : raiz.querySelectorAll('p.section-sub');
+    ps.forEach(p=>{
+      if(p.dataset.semRecolher!=null || p.closest('details.ep-nota-det, summary, .modal-hd') ) return;
+      if((p.textContent||'').trim().length < 40 || p.offsetParent===null && !p.isConnected) return;
+      const d = document.createElement('details');
+      d.className = 'ep-nota-det auto-expl';
+      d.innerHTML = '<summary><span>Ver a explicação</span>'+SETA+'</summary>';
+      p.parentNode.insertBefore(d, p);
+      d.appendChild(p);
+    });
+  }
+  let pend = false;
+  const obs = new MutationObserver(muts=>{
+    if(pend) return; pend = true;
+    requestAnimationFrame(()=>{ pend = false; recolher(document.body); });
+  });
+  const ini = ()=>{ recolher(document.body); obs.observe(document.body, {childList:true, subtree:true}); };
+  if(document.body) ini(); else document.addEventListener('DOMContentLoaded', ini);
+})();
 function npsScore(lista){ if(!lista.length) return null; const p = lista.filter(r=>r.nota>=9).length, d = lista.filter(r=>r.nota<=6).length; return Math.round((p - d) / lista.length * 100); }
 function npsHtmlEquipe(){
   if(NPS_UI.rows===null){ if(!NPS_UI.carregando) npsCarregarEquipe(); return '<div class="empty-state">Carregando o NPS…</div>'; }
