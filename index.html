@@ -23179,7 +23179,8 @@ function ffsSlides(modo, chave){
   out.push(`<div class="fsa-s fsa-capa fsa-fim"><div class="fsa-folhas"></div>${logo.replace('fsa-logo','fsa-logo-capa')}<h1>Obrigado,<br>time!</h1><p class="fsa-sub">${mensal?'Bora para mais um mês.':'Bora para mais uma semana.'}</p></div>`);
   return out.map((x,i)=>typeof x==='function' ? x(`${i+1}/${out.length}`) : x);
 }
-function renderFinSemanal(el){
+function renderFinSemanal(el){ return finPreservar(()=>_renderFinSemanal(el)); }
+function _renderFinSemanal(el){
   const modo = FFS.modo, chaves = ffsChaves(modo), k = modo==='semana' ? 'semana' : 'mes';
   if(!FFS[k] || !chaves.includes(FFS[k])) FFS[k] = chaves[0];
   const P = ffsPeriodo(modo, FFS[k]), PB = ffsPeriodo(modo, ffsAnterior(modo, FFS[k]));
@@ -32776,7 +32777,32 @@ async function confirmClientesImport(rows){
    empresa, com cadastros próprios de Categoria, Conta (bancária) e Forma de Pagamento, compartilhados
    entre a equipe. Totalmente separado do Fluxo Financeiro que cada mentorado preenche no Painel do
    Método (aquele é pessoal de cada aluno; este é da Ascentria). */
-function renderFinanceiro(){
+/* 28/12/2026 (Murilo): ao trocar filtro, aba, mês ou semana no Financeiro, a tela fica onde estava:
+   guarda a rolagem da página e das barras que deslizam para o lado e devolve depois de redesenhar. */
+let FIN_PRESERVANDO = false;
+function finPreservar(fn){
+  if(FIN_PRESERVANDO) return fn();
+  FIN_PRESERVANDO = true;
+  const v = document.getElementById('view-financeiro');
+  const y = window.scrollY;
+  const barras = {};
+  const chave = (e,i)=> (e.className||'').replace(/\s+/g,'.')+'#'+i;
+  if(v){ v.style.minHeight = v.offsetHeight+'px'; v.querySelectorAll('.seg, .table-wrap, .ps-table-wrap, [style*="overflow"]').forEach((e,i)=>{ if(e.scrollLeft) barras[chave(e,i)] = e.scrollLeft; }); }
+  const devolver = ()=>{
+    if(v) v.querySelectorAll('.seg, .table-wrap, .ps-table-wrap, [style*="overflow"]').forEach((e,i)=>{ const x = barras[chave(e,i)]; if(x!=null) e.scrollLeft = x; });
+    if(Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+  };
+  let r;
+  try { r = fn(); } finally {
+    FIN_PRESERVANDO = false;
+    devolver();
+    requestAnimationFrame(devolver);
+    setTimeout(()=>{ if(window.scrollY < y - 40) devolver(); if(v) v.style.minHeight = ''; }, 450); /* só corrige se a página pulou para cima; não briga com a rolagem da pessoa */
+  }
+  return r;
+}
+function renderFinanceiro(){ return finPreservar(_renderFinanceiro); }
+function _renderFinanceiro(){
   document.getElementById('view-financeiro').innerHTML = `
     <div class="fin-subtabs seg seg-prim">
       <button type="button" class="cf-month-btn ${finSubView==='lancamentos'?'active':''}" data-finsub="lancamentos">Lançamentos</button>
