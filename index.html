@@ -136,6 +136,12 @@
   /* 28/12/2026: o iPhone aumentava sozinho o texto de blocos largos (ex.: Precificação), e a mesma janela ficava com
      tamanhos de letra diferentes. Com isso o tamanho é sempre o definido no CSS. */
   html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  /* 28/12/2026 (Murilo): seta indicando que há mais conteúdo para o lado (barras e tabelas que deslizam) */
+  .sh-seta{position:absolute;z-index:6;width:28px;height:28px;margin:0;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--bg-elev);color:var(--text);display:none;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer;font-size:0;line-height:0;}
+  .sh-seta.on{display:inline-flex;}
+  .sh-seta::before{content:'';width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-left:-3px;}
+  .sh-seta.esq::before{transform:rotate(-135deg);margin-left:3px;}
+  .sh-seta:hover{background:var(--bg-card);}
   #app-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:2000;display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#f2f1ea;color:#0b0b0a;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;white-space:nowrap;}
   #app-toast.show{opacity:1;transform:translate(-50%,0);}
   #app-toast .icon{width:15px;height:15px;stroke:#2f7a3a;}
@@ -12328,6 +12334,60 @@ async function confirmarDuvidaRepetida(tipo, seletorTags){
 }
 /* Aviso dentro do aplicativo (no lugar do alert do navegador). */
 /* 28/12/2026: aviso rápido no pé da tela (como o "Alteração salva" do YouTube). Some sozinho em 2,5 s. */
+/* 28/12/2026 (Murilo): em toda a plataforma, quando uma barra ou tabela continua para o lado,
+   aparece uma seta na beira indicando que há mais (e que leva até lá ao tocar). */
+(function(){
+  const MAPA = new WeakMap();
+  const vistos = new Set();
+  function rola(el){ const cs = getComputedStyle(el).overflowX; return cs==='auto' || cs==='scroll'; }
+  function setas(el){
+    let m = MAPA.get(el);
+    const pai = el.parentElement; if(!pai) return null;
+    if(!m || !m.dir.isConnected || m.dir.parentElement!==pai){
+      if(getComputedStyle(pai).position==='static') pai.style.position = 'relative';
+      const mk = (cls, sinal)=>{ const b = document.createElement('button'); b.type='button'; b.className='sh-seta '+cls; b.setAttribute('aria-label', sinal>0?'Ver mais à direita':'Ver mais à esquerda'); b.tabIndex=-1;
+        b.addEventListener('click', e=>{ e.preventDefault(); e.stopPropagation(); el.scrollBy({ left: sinal*Math.max(120, el.clientWidth*0.7), behavior:'smooth' }); }); return b; };
+      m = { dir: mk('dir', 1), esq: mk('esq', -1) };
+      el.after(m.dir, m.esq);
+      MAPA.set(el, m);
+      if(!el.dataset.shOuvindo){ el.dataset.shOuvindo='1'; el.addEventListener('scroll', ()=>posiciona(el), { passive:true }); }
+    }
+    vistos.add(el);
+    return m;
+  }
+  function posiciona(el){
+    const m = MAPA.get(el); if(!m) return;
+    const mais = el.scrollWidth - el.clientWidth;
+    const vis = el.offsetParent !== null && el.clientWidth > 60;
+    const dir = vis && mais > 4 && el.scrollLeft < mais - 4;
+    const esq = vis && mais > 4 && el.scrollLeft > 4;
+    const alto = el.offsetHeight;
+    const top = el.offsetTop + (alto > 120 ? 12 : (alto/2 - 14));
+    m.dir.style.top = m.esq.style.top = top + 'px';
+    m.dir.style.left = (el.offsetLeft + el.offsetWidth - 34) + 'px';
+    m.esq.style.left = (el.offsetLeft + 6) + 'px';
+    m.dir.classList.toggle('on', dir);
+    m.esq.classList.toggle('on', esq);
+  }
+  function varre(){
+    const lista = document.body.querySelectorAll('div,nav,ul,section,details,form');
+    for(const el of lista){
+      if(el.classList.contains('sh-seta')) continue;
+      if(el.scrollWidth - el.clientWidth > 4 && el.clientWidth > 60 && el.offsetParent !== null && rola(el)){ setas(el); }
+    }
+    for(const el of Array.from(vistos)){ if(!el.isConnected){ vistos.delete(el); continue; } posiciona(el); }
+  }
+  let t = null;
+  const agenda = ()=>{ clearTimeout(t); t = setTimeout(varre, 250); };
+  function inicia(){
+    new MutationObserver(muts=>{ if(muts.some(mu=>Array.from(mu.addedNodes).some(n=>!(n.classList && n.classList.contains('sh-seta'))))) agenda(); }).observe(document.body, { childList:true, subtree:true });
+    window.addEventListener('resize', agenda);
+    document.addEventListener('toggle', agenda, true);
+    document.addEventListener('click', ()=>setTimeout(agenda, 60), true);
+    agenda();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', inicia); else inicia();
+})();
 function appToast(msg){
   let t = document.getElementById('app-toast');
   if(!t){ t = document.createElement('div'); t.id = 'app-toast'; t.setAttribute('role','status'); t.setAttribute('aria-live','polite'); document.body.appendChild(t); }
