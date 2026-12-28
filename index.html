@@ -4285,6 +4285,19 @@
   .envio-label{font-size:11.5px;font-weight:700;color:var(--text-mute);text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px;}
   .envio-campo{margin:0 0 12px;}
   .envio-pessoas{display:flex;flex-wrap:wrap;gap:8px;}
+  .envio-drop{position:relative;}
+  .envio-drop > summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px 6px 8px;border:1px solid var(--border);border-radius:12px;background:var(--bg-card);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;}
+  .envio-drop > summary::-webkit-details-marker{display:none;}
+  .envio-drop[open] > summary{border-color:var(--accent);}
+  .envio-drop-nome{flex:1;min-width:0;}
+  .envio-drop-seta{width:18px;height:18px;color:var(--text-dim);transition:transform .15s;}
+  .envio-drop[open] .envio-drop-seta{transform:rotate(180deg);}
+  .envio-drop-lista{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px;}
+  .envio-drop-op{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px 6px 8px;border:0;border-radius:9px;background:none;color:var(--text-dim);font-size:14px;font-weight:600;text-align:left;cursor:pointer;}
+  .envio-drop-op span{flex:1;}
+  .envio-drop-op:hover{background:var(--bg-card);color:var(--text);}
+  .envio-drop-op.on{color:var(--text);background:color-mix(in srgb, var(--accent) 14%, var(--bg-card));}
+  .envio-drop-op .icon{color:var(--accent);}
   .envio-pessoa{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);color:var(--text-dim);font-size:13px;font-weight:600;transition:border-color .15s,background .15s,color .15s;}
   .envio-pessoa .avatar{flex:0 0 auto;}
   .envio-pessoa:hover{border-color:var(--accent);color:var(--text);}
@@ -4762,8 +4775,13 @@
     .tf-topo{grid-template-columns:1fr;}
     .tf-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
     .tf-topo-acoes{grid-template-rows:none;grid-template-columns:1fr 1fr;}
-    .tf-seg-abas{flex:1 1 100%;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));}
+    /* Abas de Tarefas no celular: quatro botões separados em 2×2, como as abas do Evento */
+    .tf-navbar{gap:10px;}
+    .tf-seg-abas{flex:1 1 100%;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;background:none;border:0;border-radius:0;}
+    .tf-seg-abas .tf-seg-btn{height:auto;min-height:44px;padding:8px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);white-space:normal;text-align:center;line-height:1.2;font-size:10.5px;letter-spacing:.04em;}
+    .tf-seg-abas .tf-seg-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
     .tf-seg-modo{flex:1 1 100%;grid-auto-columns:minmax(0,1fr);}
+    .tf-seg-modo .tf-seg-btn{height:40px;font-size:10.5px;}
     .tf-kanban{grid-template-columns:1fr;}
     .tf-card-meta .tf-status{margin-left:0;}
     /* Acompanhamento Interno: seletor e botões em coluna, ocupando a largura */
@@ -24288,10 +24306,13 @@ function envioBlocoHtml(){
   if(!envioSouAutor()) return '';
   const agendar = envioUI.modo === 'agendar';
   if(!envioPermiteMensagem(envioUI.publico)) envioUI.canal = 'notificacao';
-  const pessoas = ENVIO_REMETENTES.map(r=>{
-    const p = PEOPLE[r.id] || {};
-    return `<button type="button" data-envio-rem="${r.id}" class="envio-pessoa ${envioUI.remetente===r.id?'on':''}" aria-pressed="${envioUI.remetente===r.id}">${initialsAvatar(p.initials||r.nome.slice(0,2).toUpperCase(), p.color||'#8d916f', 26, p.avatarUrl)}<span>${escapeHtml(r.nome)}</span></button>`;
-  }).join('');
+  // "Enviar como": menu suspenso com a foto de cada pessoa
+  const remAv = (r, tam)=>{ const p = PEOPLE[r.id] || {}; return initialsAvatar(p.initials||r.nome.slice(0,2).toUpperCase(), p.color||'#8d916f', tam, p.avatarUrl); };
+  const remAtual = ENVIO_REMETENTES.find(r=>r.id===envioUI.remetente) || ENVIO_REMETENTES[0];
+  const pessoas = `<details class="envio-drop" id="envio-drop">
+      <summary>${remAtual ? remAv(remAtual, 32) : ''}<span class="envio-drop-nome">${remAtual ? escapeHtml(remAtual.nome) : 'Escolha quem envia'}</span><svg class="envio-drop-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="envio-drop-lista" role="listbox">${ENVIO_REMETENTES.map(r=>`<button type="button" role="option" data-envio-rem="${r.id}" class="envio-drop-op ${envioUI.remetente===r.id?'on':''}" aria-selected="${envioUI.remetente===r.id}">${remAv(r, 32)}<span>${escapeHtml(r.nome)}</span>${envioUI.remetente===r.id?icon('check','tiny'):''}</button>`).join('')}</div>
+    </details>`;
   const op = (attr, val, atual, titulo, desc)=>`<button type="button" ${attr}="${val}" class="envio-op ${atual===val?'on':''}" aria-pressed="${atual===val}"><span class="envio-op-radio"></span><span class="envio-op-txt"><b>${titulo}</b><small>${desc}</small></span></button>`;
   const lista = verMaisHtml('Ver envios anteriores', ENVIOS_LISTA.map(e=>({ texto:e.texto||'',
     meta:`${escapeHtml(envioNomeRemetente(e.remetente))} · ${escapeHtml(envioPublicoNome(e.publico||'mentorado'))} · ${e.canal==='mensagem'?'mensagem':'notificação'} · ${escapeHtml(envioQuandoTexto(e))}`,
@@ -24308,7 +24329,7 @@ function envioBlocoHtml(){
 
       <div class="envio-campo">
         <p class="envio-label">Enviar como</p>
-        <div class="envio-pessoas" id="envio-remetentes">${pessoas}</div>
+        <div id="envio-remetentes">${pessoas}</div>
       </div>
 
       <div class="envio-campo">
@@ -24359,6 +24380,10 @@ function bindEnvioBloco(){
     if(ta) envioUI.texto = ta.value;
     envioUI.remetente = b.dataset.envioRem; envioRedesenhar();
   }));
+  if(!window.__envioDropFora){
+    window.__envioDropFora = true;
+    document.addEventListener('click', ev=>{ const d = document.getElementById('envio-drop'); if(d && d.open && !d.contains(ev.target)) d.open = false; });
+  }
   document.querySelectorAll('[data-envio-canal]').forEach(b=>b.addEventListener('click', ()=>{
     if(ta) envioUI.texto = ta.value;
     envioUI.canal = b.dataset.envioCanal; envioRedesenhar();
