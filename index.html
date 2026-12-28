@@ -4156,6 +4156,18 @@
   .av-tabela td.av-na{color:var(--text-mute);font-size:11px;}
   .av-total{margin:10px 0 4px;font-size:13px;color:var(--text-dim);}
   .av-total b{font-size:16px;color:var(--text);}
+  /* celular: todas as etapas com o mesmo desenho (nome em cima, notas embaixo ocupando a largura) e respiro entre os blocos */
+  @media (max-width:640px){
+    .av-etapas{gap:10px;}
+    .av-etapa{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px;border-radius:12px;font-size:14px;}
+    .av-etapa > span{font-weight:600;line-height:1.3;}
+    .av-notas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr);gap:8px;width:100%;}
+    .av-n{width:100%;height:44px;font-size:15px;}
+    .av-n.na{width:100%;font-size:12.5px;padding:0 6px;}
+    .av-total{margin:20px 0 18px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--bg-elev);font-size:13.5px;}
+    #av-bloco > .ps-label{display:block;margin:0 0 8px;}
+    #av-bloco > #av-obs{margin-bottom:8px;min-height:84px;}
+  }
   .av-pill{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:9px;background:var(--accent-soft);color:var(--text);font-size:10.5px;font-weight:700;vertical-align:middle;}
   .av-card{border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card);padding:16px 18px;margin-bottom:16px;}
   .av-card-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
