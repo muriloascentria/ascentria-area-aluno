@@ -7620,7 +7620,7 @@ function lembBlocoBind(){
     (LEMB_UI.enviados = LEMB_UI.enviados || []).unshift(row);
     if(sel.value===currentUser.id){ LEMBRETES.push(row); LEMBRETES.sort((a,b)=>String(a.quando).localeCompare(String(b.quando))); setTimeout(lembChecar, 500); }
     LEMB_UI.para = sel.value;
-    renderComunicacao();
+    renderComunicacao(); appToast('Lembrete salvo');
   });
 }
 /* Bloco no Início da equipe — só o Murilo vê e escreve. */
@@ -12162,8 +12162,7 @@ function openCadastroModal(){
       const mudouMoeda = c.moeda !== moeda;
       c.telefone = telefone; c.cidade = cidade; c.moeda = moeda;
       if(mudouMoeda){ try{ renderCurrentView(); }catch(_){ } }
-      btn.textContent = 'Salvo!';
-      setTimeout(()=>{ if(document.getElementById('ca-save')){ document.getElementById('ca-save').textContent='Salvar meus dados'; document.getElementById('ca-save').disabled=false; } }, 1400);
+      btn.textContent = 'Salvar meus dados'; btn.disabled = false; appToast('Alteração salva');
     }catch(err){
       console.error(err);
       btn.disabled = false;
@@ -14966,6 +14965,7 @@ function openTopicModal(quadrant, topicId){
         syncPanelDataNow(s.id, topic.id, data);
         renderModal();
         renderPainel();
+        appToast('Alteração salva');
       });
     } else if(!isCrmTopic){
       document.getElementById('topic-edit').addEventListener('click',()=>{
@@ -16844,7 +16844,7 @@ function openContatoEditModal(s, c){
         if(sess) Object.assign(sess, { title:campos.title, date:data, notes:resumo, linkGravacao, linkTranscricao, responsavel });
       }
       Object.assign(c, { data, tipo, responsavel, resumo, linkGravacao, linkTranscricao });
-      closeModal();
+      closeModal(); appToast('Alteração salva');
       renderInterno();
     }catch(e){
       console.error('editar contato', e);
@@ -17132,7 +17132,7 @@ function intAeBind(s){
     if(error){ console.error(error); alert('Não foi possível salvar: '+(error.message||'')); sv.disabled = false; sv.innerHTML = `${icon('check','tiny')} Salvar habilidades`; return; }
     AE_UI.dados = data || Object.assign({}, salvo, row); AE_UI.form = null;
     renderInterno();
-    const b2 = document.getElementById('ae-salvar'); if(b2){ b2.innerHTML = `${icon('check','tiny')} Salvo`; setTimeout(()=>{ const b3 = document.getElementById('ae-salvar'); if(b3) b3.innerHTML = `${icon('check','tiny')} Salvar habilidades`; }, 1800); }
+    appToast('Alteração salva');
   });
   v.querySelectorAll('[data-ae-mod]').forEach(b=>b.addEventListener('click', ()=>{ AE_UI.abertos[b.dataset.aeMod] = !AE_UI.abertos[b.dataset.aeMod]; renderInterno(); }));
   v.querySelectorAll('[data-ae-comp]:not([data-ae-dash])').forEach(c=>c.addEventListener('change', async ()=>{
@@ -22408,8 +22408,7 @@ function mcSalvarBind(el){
       await new Promise(r=>setTimeout(r, 60));
       await Promise.race([ Promise.allSettled([...MC_PEND]), new Promise(r=>setTimeout(r, 8000)) ]);
     }catch(e){ console.warn(e); }
-    marcar('Salvo', true, false);
-    setTimeout(()=>marcar('Salvar', false, false), 1800);
+    marcar('Salvar', false, false); appToast('Alteração salva');
   }));
 }
 function mcAulasBind(el){
@@ -22478,7 +22477,7 @@ function mcPastaBind(el){
     const { error } = await sb.from('marca_ativos').upsert({ chave:'pasta_upload', link:v, atualizado_em:new Date().toISOString() });
     if(error){ sal.disabled = false; sal.innerHTML = `${icon('check','tiny')} Salvar`; showAppAlert('Não foi possível salvar: '+error.message, {title:'Link da pasta'}); return; }
     MC.ativos = MC.ativos || {}; MC.ativos.pasta_upload = v; renderMarca();
-    const b = document.getElementById('mc-pasta-salvar'); if(b){ b.innerHTML = `${icon('check','tiny')} Salvo`; setTimeout(()=>{ const c = document.getElementById('mc-pasta-salvar'); if(c) c.innerHTML = `${icon('check','tiny')} Salvar`; }, 1600); }
+    appToast('Alteração salva');
   });
   const cp = el.querySelector('#mc-pasta-copiar');
   if(cp) cp.addEventListener('click', async ()=>{
@@ -23350,7 +23349,7 @@ function gtBlocoEdicaoHtml(pp, freq){
 }
 function gtItem(id){ return (GT.dados.itens||[]).find(i=>i.id===id); }
 function gtAutoAltura(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight+2)+'px'; }
-function gtSalvoAviso(li, txt){ const s = li && li.querySelector('.gt-salvo'); if(!s) return; s.textContent = txt||'Salvo'; s.hidden = false; clearTimeout(s._t); s._t = setTimeout(()=>{ s.hidden = true; }, 1600); }
+function gtSalvoAviso(li, txt){ appToast(!txt || txt==='Salvo' ? 'Alteração salva' : txt); } /* 28/12/2026: aviso padrão no pé da tela */
 async function gtAtualizarItem(id, campos){
   const { error } = await sb.from('gestao_itens').update(campos).eq('id', id);
   if(error){ console.error('gestao_itens', error); alert('Não foi possível salvar: '+(error.message||'')); return false; }
@@ -28800,7 +28799,7 @@ function rcRetornoModal(s){
       }
       await rcSalvar(s.id, { fila:d.fila, degrau:d.degrau, revisita:d.revisita, retorno:ret, retorno_em:new Date().toISOString(), motivo:mot, decisao:null },
         { tipo:'retorno', retorno:ret, motivo:mot, texto:[obs, d.txt].filter(Boolean).join('\n') + (rl && rl.checked && !rl.disabled && !q('#rc-tempo-box').hidden ? '\nRitmo lento ativado.' : '') });
-      reallyCloseModal(); rcDepois();
+      reallyCloseModal(); rcDepois(); appToast('Alteração salva');
     }catch(err){ console.error(err); showAppAviso('Não foi possível salvar: '+((err&&err.message)||'')); btn.disabled = false; btn.innerHTML = `${icon('check','tiny')} Salvar`; }
   });
 }
@@ -28836,7 +28835,7 @@ function rcDevolutivaModal(s){
       const r = { data:intHojeTxt(), texto:`Devolutiva do Desenvolvimento (Radar) · ${fmt}\n\n${txt}`, autorNome:(currentUserProfile&&currentUserProfile.name)||'—', criadoEm:new Date().toISOString() };
       try{ r.id = await syncInternalRecordInsert(s.id, r); (s.registrosInternos = s.registrosInternos || []).unshift(r); }catch(err){ console.warn('registro interno', err); }
       await rcSalvar(s.id, { fila:'acompanhar', degrau:0, revisita:rev }, { tipo:'devolutiva', formato:fmt, texto:txt + (mari ? '\nMari sinalizada para agendar.' : '') });
-      reallyCloseModal(); rcDepois();
+      reallyCloseModal(); rcDepois(); appToast('Alteração salva');
     }catch(err){ console.error(err); showAppAviso('Não foi possível salvar: '+((err&&err.message)||'')); btn.disabled = false; btn.innerHTML = `${icon('check','tiny')} Salvar e devolver para a Viviane`; }
   });
 }
@@ -28879,7 +28878,7 @@ function rcDecisaoModal(s){
         const patch = v==='inativo' ? { fila:'inativo', degrau:0, revisita:rcMaisDias(30), decisao:nome } : v==='pausa' ? { fila:'tratativa', degrau:0, revisita:q('#rcx-rev').value || rcMaisDias(30), decisao:nome } : { fila:'tratativa', degrau:0, revisita:rcMaisDias(14), decisao:nome };
         await rcSalvar(s.id, patch, { tipo:'decisao', texto:[nome, obs].filter(Boolean).join('\n') });
       }
-      reallyCloseModal(); rcDepois();
+      reallyCloseModal(); rcDepois(); appToast('Alteração salva');
     }catch(err){ console.error(err); showAppAviso('Não foi possível salvar: '+((err&&err.message)||'')); btn.disabled = false; btn.textContent = ult ? 'Salvar decisão' : 'Áudio enviado'; }
   });
 }
@@ -29077,7 +29076,7 @@ function rdResolverMomento(s, m){
         const { data, error } = await sb.from('radar_momentos_resolvidos').insert({ student_id:s.id, chave:m.chave, texto_momento:m.txt, analise, record_id:r.id, resolvido_por:currentUser.id }).select('student_id,chave,resolvido_por,resolvido_em').single();
         if(error) throw error;
         RADAR_UI.resolvidos[s.id+'|'+m.chave] = data || { student_id:s.id, chave:m.chave, resolvido_por:currentUser.id, resolvido_em:new Date().toISOString() };
-        reallyCloseModal(); renderRadar();
+        reallyCloseModal(); renderRadar(); appToast('Alteração salva');
       }catch(err){ console.error(err); alert('Não foi possível salvar: '+((err&&err.message)||'')); btn.disabled = false; btn.innerHTML = `${icon('check','tiny')} Registrar e marcar como resolvido`; }
     });
   };
@@ -29848,14 +29847,14 @@ function embContatoTagHtml(sid){
 function embDataBR(iso){ if(!iso) return ''; const [y,m,d] = String(iso).split('-'); return d&&m ? `${d}/${m}` : iso; }
 function embSalvar(sid){
   clearTimeout(embSalvarTimers[sid]);
-  const st = document.getElementById('emb-salvo'); if(st) st.textContent = 'Salvando…';
+  /* 28/12/2026: sem texto fixo de Salvando/Salvo; ao gravar aparece o aviso no pé da tela */
   embSalvarTimers[sid] = setTimeout(async ()=>{
     const { error } = String(sid).startsWith('lead:')
       ? await sb.from('embarque_leads').update({ etapas:EMB[sid]||{}, atualizado_em:new Date().toISOString() }).eq('id', sid.slice(5))
       : await sb.from('embarque').upsert({ aluno_id:sid, etapas:EMB[sid]||{}, atualizado_em:new Date().toISOString(), atualizado_por:currentUser && currentUser.id }, { onConflict:'aluno_id' });
     const el = document.getElementById('emb-salvo');
     if(error){ console.error('embarque salvar', error); if(el) el.textContent = 'Não foi possível salvar'; showAppAviso('Não foi possível salvar: '+(error.message||'')); }
-    else if(el) el.textContent = 'Salvo';
+    else{ if(el) el.textContent = ''; appToast('Alteração salva'); }
     /* O banco copia agendamentos e conclusões dos onboardings para o Acompanhamento Interno
        (gatilho tg_embarque_onboarding): força reler na próxima vez que ele abrir. */
     if(!error && typeof AE_UI!=='undefined'){ AE_UI.sid = null; AE_UI.ob = null; }
@@ -30045,7 +30044,7 @@ function embmRenderDetalhe(el, s){
           <span class="ap-nome"><strong>${escapeHtml(s.name)}</strong><small>${dia!=null ? (dia===0 ? 'Chegou hoje' : `Chegou há ${dia} dia${dia===1?'':'s'}`) : ''} · Método Essência${s.bonus?' + Bônus':''} · ${col==='fim' ? 'Embarque concluído' : 'Etapa atual: '+(col==='novo'?'Aluno novo':'Mensagens iniciais')}</small><small style="display:block;margin-top:6px;font-weight:700;color:var(--text-dim);font-size:12.5px">${n}/${EMBM_MSGS.length} mensagens</small></span>
         </div>
       </div>
-      <div class="emb-topo-prog"><span class="emb-salvo" id="emb-salvo">Salvo</span></div>
+      <div class="emb-topo-prog"><span class="emb-salvo" id="emb-salvo"></span></div>
     </div>
     ${embmGuiaHtml(s)}
     <div class="emb-fluxo">
@@ -31927,7 +31926,7 @@ function openTreinamentoModal(courseId){
     if(error){ console.error('treinamento salvar', error); alert('Não foi possível salvar: '+(error.message||'')); salvar.disabled=false; salvar.textContent='Salvar'; return; }
     const r = treinoRegistro(courseId, eu);
     if(r){ r.aprendizados = texto; r.updatedAt = agora; } else TREINO_REGISTROS.push({courseId, userId:eu, aprendizados:texto, assistiuEm:agora, updatedAt:agora});
-    closeModal();
+    closeModal(); appToast('Alteração salva');
     renderTreinamento();
   });
 }
