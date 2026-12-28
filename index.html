@@ -17694,7 +17694,7 @@ function intEncontroSelect(s, idSel, sel, opcional){
 }
 function intTemVinculos(s){ return (s.contatos||[]).length > 0 || intAgendamentos(s).length > 0; }
 function intEncontroCampo(s, idSel, rotulo){
-  if(!intTemVinculos(s)) return `<div class="field full int-enc-vazio"><label>${rotulo}</label><p>Nenhum encontro registrado ou agendado com este mentorado. Agende em <button type="button" class="link-btn" data-int-ir="futuros">Agendamento de Encontros</button> ou registre em <button type="button" class="link-btn" data-int-ir="contatos">Registro de Contatos</button> e depois volte aqui.</p></div>`;
+  if(!intTemVinculos(s)) return `<div class="field full int-enc-vazio"><label>${rotulo}</label><p>Nenhum encontro registrado ou agendado com este mentorado. Agende em <button type="button" class="link-btn" data-int-ir="futuros">Agendamentos</button> ou registre em <button type="button" class="link-btn" data-int-ir="contatos">Registro de Contatos</button> e depois volte aqui.</p></div>`;
   return `<div class="field int-enc-campo"><label>${rotulo}</label>${intEncontroSelect(s, idSel, '', false)}</div>`;
 }
 const intAulasAbertas = new Set(); // itens do checklist com as aulas de apoio expandidas ("Ver mais")
@@ -17846,7 +17846,7 @@ function intAbrirSecao(chave){
 function intVincularRegistro(s, r){
   document.getElementById('modal').innerHTML = `
     <div class="modal-body form-modal">
-      <div class="cat">Registros Internos da Equipe</div>
+      <div class="cat">Registros Internos</div>
       <h3>Vincular a um encontro</h3>
       <p class="desc">${escapeHtml(String(r.texto||'').slice(0,220))}${String(r.texto||'').length>220?'…':''}</p>
       <div class="field full"><label>Encontro</label>${intEncontroSelect(s, 'rv-encontro', intVk(r), true)}</div>
@@ -18130,7 +18130,7 @@ function renderInterno(){
 
     ${cobSecaoHtml(s, intHead, intBody)}
 
-    ${intHead('futuros', 'calendar', 'Agendamento de Encontros', null)}
+    ${intHead('futuros', 'calendar', 'Agendamentos', null)}
     ${intBody('futuros')}
     <p class="section-sub" style="margin-top:0">Agende aqui o próximo encontro com este mentorado — ao salvar, ele aparece automaticamente na Agenda ao Vivo dele, em "Próximos encontros" (visível só pra ele, não pro resto da turma).</p>
     <div class="table-wrap">
@@ -18171,7 +18171,7 @@ function renderInterno(){
     </div>
     </div>
 
-    ${intHead('internos', 'plus', 'Registros Internos da Equipe', null)}
+    ${intHead('internos', 'plus', 'Registros Internos', null)}
     ${intBody('internos')}
     <div class="wf-warning" style="margin:2px 0 14px">
       ${icon('lock')} Estas anotações são 100% internas — o aluno NUNCA verá este conteúdo, em nenhuma tela da plataforma. Aqui ficam as observações sensíveis, avaliações e sinais de atenção da equipe sobre o mentorado, incluindo as antigas "Observações" do acompanhamento. Cada registro novo fica vinculado ao encontro em que surgiu.
@@ -18310,7 +18310,7 @@ function renderInterno(){
     const tarefa = document.getElementById('new-task-tarefa').value.trim();
     if(!tarefa) return;
     const encSel = document.getElementById('new-task-encontro');
-    if(!encSel){ alert('Antes de criar a tarefa, agende o encontro em Agendamento de Encontros ou registre em Registro de Contatos.'); intAbrirSecao('futuros'); return; }
+    if(!encSel){ alert('Antes de criar a tarefa, agende o encontro em Agendamentos ou registre em Registro de Contatos.'); intAbrirSecao('futuros'); return; }
     if(!encSel.value){ alert('Escolha o encontro em que esta tarefa foi definida.'); encSel.focus(); return; }
     const responsavel = document.getElementById('new-task-resp').value;
     const prazo = prazoIsoParaTexto(document.getElementById('new-task-prazo').value) || '—';
@@ -18492,7 +18492,7 @@ function renderInterno(){
     const texto = document.getElementById('new-record-texto').value.trim();
     if(!texto) return;
     const encR = document.getElementById('new-record-encontro');
-    if(!encR){ alert('Antes do registro, agende o encontro em Agendamento de Encontros ou registre em Registro de Contatos.'); intAbrirSecao('futuros'); return; }
+    if(!encR){ alert('Antes do registro, agende o encontro em Agendamentos ou registre em Registro de Contatos.'); intAbrirSecao('futuros'); return; }
     if(!encR.value){ alert('Escolha o encontro a que este registro se refere.'); encR.focus(); return; }
     const btn = document.getElementById('add-record-btn');
     btn.disabled = true;
@@ -29752,7 +29752,7 @@ function rdResolverMomento(s, m){
     document.querySelector('#modal .modal-body').innerHTML = `
       <div class="cat">Radar dos Mentorados · ${escapeHtml(s.name)}</div>
       <h3>Registre no Acompanhamento Interno</h3>
-      <p class="desc">Escreva o que você analisou e o que foi definido, para a equipe acompanhar a evolução de ${escapeHtml(s.name.split(' ')[0])}. Vai para os Registros Internos da Equipe.</p>
+      <p class="desc">Escreva o que você analisou e o que foi definido, para a equipe acompanhar a evolução de ${escapeHtml(s.name.split(' ')[0])}. Vai para os Registros Internos.</p>
       <div class="field full"><label>Momento</label><div class="int-hab-auto">${escapeHtml(m.txt)}</div></div>
       <div class="field full"><label>Análise e ações *</label><textarea class="ps-input" id="rdm-texto" rows="4" placeholder="O que você viu no caso e quais ações estão alinhadas ao próximo estágio..."></textarea></div>
       ${temEnc ? `<div class="field full"><label>Encontro relacionado (opcional)</label>${intEncontroSelect(s, 'rdm-encontro', '', true)}</div>` : ''}
