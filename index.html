@@ -752,10 +752,20 @@
   .fd-aba-nova{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;text-transform:none;letter-spacing:0;}
   .fdq-item{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;}
   .fdq-item.nova{border-left:4px solid var(--accent);}
-  .fdq-hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;}
-  .fdq-hd strong{font-size:15px;}
-  .fdq-hd small{color:var(--text-muted);}
-  .fdq-hd .fdq-acoes{margin-left:auto;display:flex;gap:6px;}
+  .fdq-hd{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+  .fdq-hd-nome{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+  .fdq-hd strong{font-size:15.5px;line-height:1.3;}
+  .fdq-hd small{font-size:12px;color:var(--text-muted);}
+  .fdq-ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:12px;}
+  .fdq-campo{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .fdq-campo span{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);}
+  .fdq-campo b{font-size:13.5px;font-weight:500;color:var(--text);line-height:1.4;overflow-wrap:anywhere;}
+  .fdq-campo a{color:var(--text);text-decoration:underline;text-decoration-color:var(--border);}
+  .fdq-pedido{background:var(--bg-elev);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:10px 12px;}
+  .fdq-pedido h4{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px;color:var(--text-muted);}
+  .fdq-pedido p{margin:0;white-space:pre-wrap;font-size:14.5px;font-weight:600;line-height:1.45;color:var(--text);}
+  .fdq-acoes{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
+  .fdq-acoes .btn-mini{display:inline-flex;align-items:center;gap:6px;}
   .fdq-serv{font-size:13.5px;color:var(--text-muted);margin:0 0 8px;}
   .fdq-sec{margin-top:10px;}
   .fdq-sec h4{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px;color:var(--text-muted);}
@@ -28751,28 +28761,32 @@ function renderFormDocs(){
   const nNovas = todas.filter(r=>!r.lida).length;
   const tile = (k, rot, n)=>`<button type="button" class="kpi-tile pe-tile ${FD_UI.filtro===k?'on':''}" data-fd-f="${k}"><div class="label">${rot}</div><div class="value">${n}</div></button>`;
   const sec = (t, v)=>`<div class="fdq-sec"><h4>${t}</h4><p class="${v?'':'fdq-vazio'}">${v ? escapeHtml(v) : 'Não respondeu'}</p></div>`;
+  /* card de resposta: nome e data no topo, dados do aluno em ficha (rótulo em cima, valor embaixo),
+     pedido em destaque e as ações no rodapé, alinhadas à direita */
+  const ficha = linhas=>{ const l = linhas.filter(x=>x[1]); return l.length ? `<div class="fdq-ficha">${l.map(([rot,v,html])=>`<div class="fdq-campo"><span>${rot}</span><b>${html || escapeHtml(v)}</b></div>`).join('')}</div>` : ''; };
+  const pedido = (t, v)=> v ? `<div class="fdq-pedido"><h4>${t}</h4><p>${escapeHtml(v)}</p></div>` : '';
   const fdCard = r=>{ const s = fdAluno(r.nome); return `
         <div class="fdq-item ${r.lida?'':'nova'}">
           <div class="fdq-hd">
-            <strong>${escapeHtml(r.nome)}</strong>${s ? msgProdutoPill(s) : ''}
+            <div class="fdq-hd-nome"><strong>${escapeHtml(r.nome)}</strong>${s ? msgProdutoPill(s) : ''}</div>
             <small>${tzDataHora(r.created_at,true)}${r.updated_at ? ' · editada em '+tzDataHora(r.updated_at,true) : ''}</small>
-            <span class="fdq-acoes">
-              ${r.edit_token && fdOrigem(r)!=='esis' ? `<button type="button" class="btn-mini" data-fd-link="${r.id}" title="Copia o link para o aluno editar esta resposta">${icon('copy','tiny')} <span>Copiar link de edição</span></button>` : ''}
-              <button type="button" class="btn-mini" data-fd-lida="${r.id}">${icon(r.lida?'x':'check','tiny')} ${r.lida?'Desarquivar (não lida)':'Marcar como lida e arquivar'}</button>
-              <button type="button" class="btn-mini" data-fd-del="${r.id}" title="Apagar resposta" aria-label="Apagar resposta">${icon('trash','tiny')}</button>
-            </span>
           </div>
           ${fdOrigem(r)==='escalas' ? `
-          ${r.servico ? `<p class="fdq-serv"><b>Área de atuação:</b> ${escapeHtml(r.servico)}</p>` : ''}
+          ${ficha([['Área de atuação', r.servico]])}
           ${sec('Escalas que usa na prática clínica', r.escalas)}
           ${sec('Escalas que gostaria de usar', r.escalas_desejadas)}` : fdOrigem(r)==='esis' ? `
-          <p class="fdq-serv">${r.servico ? `<b>Consultório:</b> ${escapeHtml(r.servico)} · ` : ''}${r.coren ? `<b>COREN:</b> ${escapeHtml(r.coren)} · ` : ''}${r.email ? `<b>E-mail:</b> <a href="mailto:${escapeAttr(r.email)}">${escapeHtml(r.email)}</a>` : ''}</p>
-          <div class="fdq-sec"><h4>${r.pops ? 'POP solicitado' : 'Protocolo assistencial solicitado'}</h4><p>${escapeHtml(r.pops || r.protocolos || '')}</p></div>
+          ${ficha([['Consultório', r.servico], ['COREN', r.coren], ['E-mail', r.email, r.email ? `<a href="mailto:${escapeAttr(r.email)}">${escapeHtml(r.email)}</a>` : '']])}
+          ${pedido(r.pops ? 'POP solicitado' : 'Protocolo assistencial solicitado', r.pops || r.protocolos || '')}
           ${r.detalhes ? `<div class="fdq-sec"><h4>Detalhes</h4><p>${escapeHtml(r.detalhes)}</p></div>` : ''}` : `
-          ${r.servico ? `<p class="fdq-serv"><b>Serviço:</b> ${escapeHtml(r.servico)}</p>` : ''}
+          ${ficha([['Serviço', r.servico]])}
           ${sec('Protocolos assistenciais de enfermagem', r.protocolos)}
           ${sec('POPs', r.pops)}
           ${sec('Políticas internas de funcionamento', r.politicas)}`}
+          <div class="fdq-acoes">
+            ${r.edit_token && fdOrigem(r)!=='esis' ? `<button type="button" class="btn-mini" data-fd-link="${r.id}" title="Copia o link para o aluno editar esta resposta">${icon('copy','tiny')} <span>Copiar link de edição</span></button>` : ''}
+            <button type="button" class="btn-mini" data-fd-del="${r.id}" title="Apagar resposta" aria-label="Apagar resposta">${icon('trash','tiny')}</button>
+            <button type="button" class="btn-mini fdq-lida" data-fd-lida="${r.id}">${icon(r.lida?'x':'check','tiny')} ${r.lida?'Desarquivar (não lida)':'Marcar como lida e arquivar'}</button>
+          </div>
         </div>`; };
   /* 10/12/2026: marcar como lida arquiva a resposta (seção ARQUIVO, recolhível, no fim da lista). */
   const ativas = vis.filter(r=>!r.lida), arquivadas = vis.filter(r=>r.lida);
