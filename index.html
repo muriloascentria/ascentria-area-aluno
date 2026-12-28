@@ -1005,9 +1005,29 @@
   .cq-sn{display:flex;gap:8px;} .cq-sn button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font:inherit;cursor:pointer;}
   .cq-sn button.on{background:var(--accent);color:#0b0b0a;border-color:var(--accent);font-weight:700;}
   .cq-erro{color:var(--danger);font-size:12.5px;min-height:16px;margin:4px 0 0;}
+  /* 28/12/2026: janela da conquista com hierarquia clara: título maior, ícone das opções em círculo, rótulos menores que o título */
+  .cq-card h4{font-size:18px;font-weight:800;letter-spacing:-.01em;}
+  .cq-op button{gap:12px;padding:14px;}
+  .cq-op button > svg, .cq-op button > .icon{flex:0 0 auto;}
+  .cq-op .cq-ic{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft, rgba(169,165,127,.16));color:var(--accent);}
+  .cq-op button b{font-size:14.5px;font-weight:700;margin-bottom:1px;}
+  .cq-op button small{font-size:12.5px;color:var(--text-dim);line-height:1.35;display:block;}
+  .cq-campos label{font-size:13px;font-weight:600;color:var(--text);}
   .post-conq{margin:8px 0 2px;padding:10px 12px;border-radius:10px;background:var(--success-soft);font-size:13px;line-height:1.5;}
   .post-conq .pc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
   .post-conq .pc-chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--bg-card);color:var(--success);}
+  /* 28/12/2026: no celular as pílulas quebravam em duas linhas. Lá o protocolo vira um resumo:
+     tipo em caixa alta à esquerda, valor em destaque à direita, Nursing Plan abaixo e a descrição separada por um fio. */
+  @media (max-width:640px){
+    .post-conq.pc-prot{padding:12px 14px;}
+    .post-conq.pc-prot .pc-chips{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:3px;align-items:center;margin-bottom:0;}
+    .post-conq.pc-prot .pc-chip{background:none;padding:0;border-radius:0;}
+    .post-conq.pc-prot .pc-tipo{grid-column:1;grid-row:1;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--success);}
+    .post-conq.pc-prot .pc-valor{grid-column:2;grid-row:1 / span 2;font-size:17px;font-weight:800;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums;}
+    .post-conq.pc-prot .pc-nurs{grid-column:1;grid-row:2;font-size:12px;font-weight:500;color:var(--text-dim);}
+    .post-conq.pc-prot .pc-nurs.pc-sim::before{content:"✓";margin-right:5px;font-weight:800;color:var(--success);}
+    .post-conq.pc-prot .pc-desc{margin-top:10px;padding-top:9px;border-top:1px solid var(--success-soft);font-size:13.5px;line-height:1.5;color:var(--text);}
+  }
   .app-confirm-backdrop{position:fixed;inset:0;background:rgba(5,5,10,0.75);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px;}
   .app-confirm-card{width:100%;max-width:400px;background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:0 12px 32px rgba(0,0,0,0.4);}
   .app-confirm-card h4{font-size:15.5px;margin:0 0 8px;}
@@ -4601,7 +4621,11 @@
     input[type="text"],input[type="email"],input[type="password"],input[type="search"],
     input[type="tel"],input[type="url"],input[type="number"],input[type="date"],
     input[type="time"],input[type="datetime-local"],input:not([type]),
-    textarea, select, .ps-input{ font-size:16px; }
+    textarea, select, .ps-input{ font-size:14px; }
+    /* 28/12/2026: os campos estavam em 16px, maiores que os rótulos (13px) e que o texto ao redor, e a tela perdia a
+       hierarquia. O zoom do iPhone ao tocar no campo já fica travado pelo viewport (maximum-scale=1), então 14px basta.
+       Hierarquia nos formulários: título 18px > rótulo 13px semibold > conteúdo do campo 14px regular > dica em cinza. */
+    input::placeholder, textarea::placeholder{ color:var(--text-mute); opacity:1; }
   }
 
   /* Tarefas: linha de filtros com todas as caixas da mesma altura. As caixas de data têm altura e
@@ -8517,8 +8541,8 @@ function conqPerguntar(textoInicial){
       let corpo;
       if(!st.tipo) corpo = `<h4>Que tipo de conquista é esta?</h4><p>Conte para a gente, para registrarmos o resultado certinho.</p>
         <div class="cq-op">
-          <button type="button" data-cq-tipo="protocolo">${icon('file','tiny')}<span><b>Venda de um protocolo</b><small>Você vendeu um protocolo de atendimento</small></span></button>
-          <button type="button" data-cq-tipo="outra">${icon('award','tiny')}<span><b>Conquista de outra natureza</b><small>Outro resultado, marco ou vitória</small></span></button>
+          <button type="button" data-cq-tipo="protocolo"><span class="cq-ic">${icon('file','tiny')}</span><span><b>Venda de um protocolo</b><small>Você vendeu um protocolo de atendimento</small></span></button>
+          <button type="button" data-cq-tipo="outra"><span class="cq-ic">${icon('award','tiny')}</span><span><b>Conquista de outra natureza</b><small>Outro resultado, marco ou vitória</small></span></button>
         </div>
         <div class="app-confirm-actions"><button type="button" class="btn-outline" id="cq-cancelar">Cancelar</button></div>`;
       else if(st.tipo==='protocolo') corpo = `<h4>Sobre o protocolo</h4><p>Esses dados ajudam a acompanhar os seus resultados.</p>
@@ -8566,7 +8590,7 @@ function conqPerguntar(textoInicial){
 }
 function conqDetalheHtml(p){
   if(!p || p.type!=='conquista' || !p.conqTipo) return '';
-  if(p.conqTipo==='protocolo') return `<div class="post-conq"><div class="pc-chips"><span class="pc-chip">Protocolo de ${p.protConsultas} consulta${p.protConsultas>1?'s':''}</span>${p.conqValor!=null?`<span class="pc-chip">${formatBRL(p.conqValor)}</span>`:''}${p.protNursing!=null?`<span class="pc-chip">${p.protNursing?'Seguiu o Nursing Plan':'Sem o Nursing Plan'}</span>`:''}</div>${p.protDescricao?escapeHtml(p.protDescricao):''}</div>`;
+  if(p.conqTipo==='protocolo') return `<div class="post-conq pc-prot"><div class="pc-chips"><span class="pc-chip pc-tipo">Protocolo de ${p.protConsultas} consulta${p.protConsultas>1?'s':''}</span>${p.conqValor!=null?`<span class="pc-chip pc-valor">${formatBRL(p.conqValor)}</span>`:''}${p.protNursing!=null?`<span class="pc-chip pc-nurs${p.protNursing?' pc-sim':''}">${p.protNursing?'Seguiu o Nursing Plan':'Sem o Nursing Plan'}</span>`:''}</div>${p.protDescricao?`<div class="pc-desc">${escapeHtml(p.protDescricao)}</div>`:''}</div>`;
   return p.conqValor!=null && p.conqValor>0 ? `<div class="post-conq"><div class="pc-chips"><span class="pc-chip">Conquista · ${formatBRL(p.conqValor)}</span></div></div>` : '';
 }
 async function createCommunityPost(authorId, type, text, courseId, audience, mencoes){
