@@ -4974,7 +4974,7 @@
   #view-planner .ep-dia-campos input[type="time"]::-webkit-date-and-time-value{text-align:left;}
   #view-planner .ep-dia-campos .ps-input{height:42px;box-sizing:border-box;padding:0 10px!important;}
   .ep-nota-det{margin-top:14px;}
-  /* explicações (p.section-sub) recolhidas automaticamente no celular em "Ver a explicação" */
+  /* explicações (p.section-sub) recolhidas automaticamente (celular e computador) em "Ver a explicação" */
   .ep-nota-det.auto-expl{margin:0 0 16px;}
   .ep-nota-det.auto-expl > p.section-sub{font-size:11.5px !important;color:var(--text-mute) !important;line-height:1.5 !important;margin:10px 0 0 !important;}
 
@@ -10667,7 +10667,7 @@ function renderInicio_cel(){
       <div class="kpi-tile"><div class="label">Faturamento do mês</div><div class="value" style="font-size:16px">${fmtAluno(fatStats.mesAtual, s.id)}</div></div>
       <div class="kpi-tile"><div class="label">Faturamento total desde o início</div><div class="value" style="font-size:16px">${fmtAluno(fatStats.totalAcumulado, s.id)}</div></div>
     </div>
-    ${ehCel() ? `<details class="ep-nota-det kpi-regras"><summary><span>Ver regras de sincronização</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="kpi-note">Leads e conversão sincronizados com o CRM (aba Vendas); faturamento sincronizado com o Fluxo Financeiro (aba Faturamento).</p></details>` : `<p class="kpi-note">Leads e conversão sincronizados com o CRM (aba Vendas); faturamento sincronizado com o Fluxo Financeiro (aba Faturamento).</p>`}
+    ${true ? `<details class="ep-nota-det kpi-regras"><summary><span>Ver regras de sincronização</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="kpi-note">Leads e conversão sincronizados com o CRM (aba Vendas); faturamento sincronizado com o Fluxo Financeiro (aba Faturamento).</p></details>` : `<p class="kpi-note">Leads e conversão sincronizados com o CRM (aba Vendas); faturamento sincronizado com o Fluxo Financeiro (aba Faturamento).</p>`}
 
     <h2 class="section-title ini-sec">${icon('film')} Continue assistindo</h2>
     <div class="row-scroll">${continueList.map(c=>courseTileHtml(c)).join('')}</div>
@@ -10737,7 +10737,7 @@ function renderInicio_web(){
       <div class="kpi-tile"><div class="label">Faturamento do mês</div><div class="value" style="font-size:16px">${fmtAluno(fatStats.mesAtual, s.id)}</div></div>
       <div class="kpi-tile"><div class="label">Faturamento total desde o início</div><div class="value" style="font-size:16px">${fmtAluno(fatStats.totalAcumulado, s.id)}</div></div>
     </div>
-    ${ehCel() ? `<details class="ep-nota-det kpi-regras"><summary><span>Ver regras de sincronização</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="kpi-note">Leads e conversão sincronizados com o CRM (aba Vendas); faturamento sincronizado com o Fluxo Financeiro (aba Faturamento).</p></details>` : `<p class="kpi-note">Leads e conversão sincronizados com o CRM (aba Vendas); faturamento sincronizado com o Fluxo Financeiro (aba Faturamento).</p>`}
+    ${true ? `<details class="ep-nota-det kpi-regras"><summary><span>Ver regras de sincronização</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="kpi-note">Leads e conversão sincronizados com o CRM (aba Vendas); faturamento sincronizado com o Fluxo Financeiro (aba Faturamento).</p></details>` : `<p class="kpi-note">Leads e conversão sincronizados com o CRM (aba Vendas); faturamento sincronizado com o Fluxo Financeiro (aba Faturamento).</p>`}
 
     <h2 class="section-title">${icon('film')} Continue assistindo</h2>
     <div class="row-scroll">${continueList.map(c=>courseTileHtml(c)).join('')}</div>
@@ -27736,7 +27736,7 @@ function renderPlanner(){
         </tbody>
       </table>
     </div>
-    ${ehCel() ? `<details class="ep-nota-det"><summary><span>Ver a explicação</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="ep-nota">Marcar uma tarefa aqui marca também no Dashboard e no acompanhamento da equipe. Se você fizer uma tarefa antes do dia planejado, pode marcar direto no dia em que ela está: ela passa para hoje como feita e a agenda anda para frente. O que não foi feito volta a ser distribuído a partir de hoje. Os tempos são estimativas: aulas pela duração do vídeo com uma folga para anotar, resumos 20 min e tarefas conforme o tamanho.</p></details>` : `<p class="ep-nota">Marcar uma tarefa aqui marca também no Dashboard e no acompanhamento da equipe. Se você fizer uma tarefa antes do dia planejado, pode marcar direto no dia em que ela está: ela passa para hoje como feita e a agenda anda para frente. O que não foi feito volta a ser distribuído a partir de hoje. Os tempos são estimativas: aulas pela duração do vídeo com uma folga para anotar, resumos 20 min e tarefas conforme o tamanho.</p>`}
+    ${true ? `<details class="ep-nota-det"><summary><span>Ver a explicação</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="ep-nota">Marcar uma tarefa aqui marca também no Dashboard e no acompanhamento da equipe. Se você fizer uma tarefa antes do dia planejado, pode marcar direto no dia em que ela está: ela passa para hoje como feita e a agenda anda para frente. O que não foi feito volta a ser distribuído a partir de hoje. Os tempos são estimativas: aulas pela duração do vídeo com uma folga para anotar, resumos 20 min e tarefas conforme o tamanho.</p></details>` : `<p class="ep-nota">Marcar uma tarefa aqui marca também no Dashboard e no acompanhamento da equipe. Se você fizer uma tarefa antes do dia planejado, pode marcar direto no dia em que ela está: ela passa para hoje como feita e a agenda anda para frente. O que não foi feito volta a ser distribuído a partir de hoje. Os tempos são estimativas: aulas pela duração do vídeo com uma folga para anotar, resumos 20 min e tarefas conforme o tamanho.</p>`}
     <div style="margin-top:14px"><button type="button" class="btn-outline" data-ep-editar>${icon('edit','tiny')} Ajustar minha semana</button></div>`;
   EP_UI.salvo = false;
   el.querySelectorAll('[data-ep-editar]').forEach(b=>b.addEventListener('click', ()=>{ EP_UI.editando = true; EP_UI.rascunho = null; renderPlanner(); window.scrollTo(0,0); }));
@@ -27920,10 +27920,10 @@ async function npsCarregarEquipe(){
 /* REGRA DA PLATAFORMA (Murilo, 28/12/2026): toda explicação no ePLAT, no celular, fica recolhida em
    "Ver a explicação" (componente .ep-nota-det, o mesmo do ePLANNER). Este observador faz isso sozinho
    para qualquer p.section-sub com texto de explicação (40+ caracteres) renderizado em qualquer tela;
-   telas novas não precisam fazer nada. No computador o texto continua aberto. */
+   telas novas não precisam fazer nada. Vale no celular e no computador. */
 (function(){
   const SETA = '<svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  const cel = ()=> window.matchMedia('(max-width:640px)').matches;
+  const cel = ()=> true; /* 28/12/2026: vale também no computador */
   function recolher(raiz){
     if(!cel() || !raiz || !raiz.querySelectorAll) return;
     const ps = raiz.matches && raiz.matches('p.section-sub') ? [raiz] : raiz.querySelectorAll('p.section-sub');
@@ -27958,7 +27958,7 @@ function npsHtmlEquipe(){
   return `
     ${(()=>{ const t = 'A pesquisa aparece sozinha para mentorados e alunos do Método aos 4, 8 e 12 meses. NPS = % de promotores (9 e 10) menos % de detratores (0 a 6), de −100 a 100.';
       /* no celular, a explicação fica recolhida no mesmo componente do ePLANNER ("Ver a explicação") */
-      return ehCel() ? `<details class="ep-nota-det"><summary><span>Ver a explicação</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="ep-nota">${t}</p></details>` : `<p class="section-sub" style="margin-top:0">${t}</p>`; })()}
+      return true ? `<details class="ep-nota-det"><summary><span>Ver a explicação</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="ep-nota">${t}</p></details>` : `<p class="section-sub" style="margin-top:0">${t}</p>`; })()}
     <div class="kpi-row">${tile('NPS geral', rows)}${tile('4 meses', rows.filter(r=>r.marco===4))}${tile('8 meses', rows.filter(r=>r.marco===8))}${tile('12 meses', rows.filter(r=>r.marco===12))}</div>
     ${(()=>{ /* filtro em menu suspenso, no estilo do seletor de aluno do Acompanhamento Interno */
       const ops = [
@@ -28918,7 +28918,7 @@ function renderIndicacao(){
       ${indLogoHtml()}
       ${ehCel() ? '' : '<p class="ind-intro">Indique colegas para a Mentoria Essência. Cada pessoa que entrar na mentoria por sua indicação conta no seu progresso.</p>'}
     </div>
-    ${ehCel() ? `<details class="ep-nota-det ind-regras"><summary><span>Ver regras</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="ind-regras-txt">Indique colegas para a Mentoria Essência. Cada pessoa que entrar na mentoria por sua indicação conta no seu progresso. Com a primeira indicação você já vira Embaixador e, a partir de ${IND_ELITE} indicações, chega ao nível Elite.</p></details>` : ''}
+    ${true ? `<details class="ep-nota-det ind-regras"><summary><span>Ver regras</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><p class="ind-regras-txt">Indique colegas para a Mentoria Essência. Cada pessoa que entrar na mentoria por sua indicação conta no seu progresso. Com a primeira indicação você já vira Embaixador e, a partir de ${IND_ELITE} indicações, chega ao nível Elite.</p></details>` : ''}
     <h2 class="section-title${ehCel() ? ' ini-sec' : ''}">Progresso de indicações</h2>
     <div class="ind-progresso">
       <div class="ind-prog-topo"><div class="ind-num-box"><div class="ind-num">${n}</div><div class="ind-num-lbl">indicaç${n===1?'ão':'ões'}${ehCel() ? '' : ' na mentoria'}</div></div>${indSeloHtml(n, true)}</div>
