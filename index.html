@@ -339,6 +339,7 @@
   .mej-enc-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
   .mej-enc-txt small{font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--accent);}
   .mej-enc-txt b{font-size:15.5px;}
+  .mej-enc-txt b.mej-em-breve{letter-spacing:.08em;}
   .mej-enc-txt span{font-size:12.5px;color:var(--text-mute);}
   .mej-enc-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-align:center;height:40px;padding:0 16px;box-sizing:border-box;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;border-radius:10px;border:1px solid transparent;flex:1 1 0;min-width:0;}
   .mej-enc-btn.btn-outline{border-color:color-mix(in srgb, var(--text) 22%, transparent);}
@@ -15410,14 +15411,16 @@ async function meJornadaCarregar(sid){
 /* Próximo encontro ao vivo do Mentores Essência: toda quinta-feira, às 19h (horário de Brasília).
    Durante o encontro (até as 21h) continua mostrando o de hoje. O botão adiciona na Agenda Google
    como evento semanal de quinta. */
-const MEJ_ENCONTRO = { dia:4, hora:19, duracaoH:2, titulo:'Encontro para Mentores com Murilo Pedroso', meet:'' };
+const MEJ_ENCONTRO = { dia:4, hora:19, duracaoH:2, titulo:'Encontro para Mentores com Murilo Pedroso', meet:'', emBreve:false };
+/* 28/12/2026 (Murilo): me_config.encontro_em_breve = 'sim' mostra "EM BREVE" no lugar da data (sem botões). Para voltar a
+   mostrar a quinta-feira, apagar a chave ou trocar o valor. */
 /* Link do Google Meet e título do encontro: tabela me_config (chaves encontro_meet e encontro_titulo),
    atualizada toda semana a partir do evento recorrente de quinta 19h na agenda do Murilo. */
 let MEJ_CFG_OK = false;
 async function mejCarregarConfig(){
   if(MEJ_CFG_OK) return; MEJ_CFG_OK = true;
-  const { data } = await sb.from('me_config').select('chave,valor').in('chave', ['encontro_meet','encontro_titulo']);
-  (data||[]).forEach(r=>{ if(r.chave==='encontro_meet') MEJ_ENCONTRO.meet = r.valor; if(r.chave==='encontro_titulo' && r.valor) MEJ_ENCONTRO.titulo = r.valor; });
+  const { data } = await sb.from('me_config').select('chave,valor').in('chave', ['encontro_meet','encontro_titulo','encontro_em_breve']);
+  (data||[]).forEach(r=>{ if(r.chave==='encontro_meet') MEJ_ENCONTRO.meet = r.valor; if(r.chave==='encontro_titulo' && r.valor) MEJ_ENCONTRO.titulo = r.valor; if(r.chave==='encontro_em_breve') MEJ_ENCONTRO.emBreve = /^(sim|true|1)$/i.test(String(r.valor||'').trim()); });
   if(currentView==='me_jornada') renderMeJornada();
 }
 function mejProximoEncontro(){
@@ -15429,6 +15432,12 @@ function mejProximoEncontro(){
   return { data:d, hoje: falta===0 };
 }
 function mejEncontroHtml(){
+  if(MEJ_ENCONTRO.emBreve) return `<div class="mej-encontro">
+    <div class="mej-enc-ic">${icon('calendar')}</div>
+    <div class="mej-enc-txt"><small>Próximo encontro ao vivo</small>
+      <b class="mej-em-breve">EM BREVE</b>
+      <span>A data do próximo encontro será divulgada aqui.</span></div>
+  </div>`;
   const { data, hoje } = mejProximoEncontro();
   const dd = String(data.getUTCDate()).padStart(2,'0'), mm = String(data.getUTCMonth()+1).padStart(2,'0'), yy = data.getUTCFullYear();
   const meses = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
