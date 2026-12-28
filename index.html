@@ -26003,7 +26003,7 @@ function renderReunioes(){
   if(reuSocio() && REU_UI.pautas===null && !REU_UI.pautasCarregando) reuPautasCarregar();
   if(REU_UI.aba==='pautas' && reuSocio()){ el.innerHTML = `<h2 class="section-title com-titulo">${icon('file')} Reuniões e Atas</h2>${reuAbas()}${reuPautasHtml()}`; reuBindAbas(el); reuPautasBind(el); return; }
   const r = REU_UI.aberta && (REU_UI.lista||[]).find(x=>x.id===REU_UI.aberta);
-  if(r){ el.innerHTML = `<h2 class="section-title com-titulo">${icon('file')} Reuniões e Atas</h2>${reuAbas()}${reuDetalheHtml(r)}`; reuBindAbas(el); reuDetalheBind(el, r); return; }
+  if(r){ /* dentro de uma reunião, sem as abas da lista: só o "Todas as reuniões" para voltar */ el.innerHTML = `<h2 class="section-title com-titulo">${icon('file')} Reuniões e Atas</h2>${reuDetalheHtml(r)}`; reuBindAbas(el); reuDetalheBind(el, r); return; }
   REU_UI.aberta = null;
   const todas = REU_UI.lista||[];
   const areas = Array.from(new Set(todas.map(x=>x.area||'Estratégica')));
