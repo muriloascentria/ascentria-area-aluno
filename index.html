@@ -12362,7 +12362,11 @@ async function confirmarDuvidaRepetida(tipo, seletorTags){
     const dir = vis && mais > 4 && el.scrollLeft < mais - 4;
     const esq = vis && mais > 4 && el.scrollLeft > 4;
     const alto = el.offsetHeight;
-    const top = el.offsetTop + (alto > 120 ? 12 : (alto/2 - 14));
+    /* tabela: seta no meio da altura da primeira linha; barra: no meio da barra */
+    let top = el.offsetTop + alto/2 - 14;
+    const tr = el.querySelector('tr');
+    if(tr){ const a = el.getBoundingClientRect(), b = tr.getBoundingClientRect(); if(b.height) top = el.offsetTop + (b.top - a.top) + b.height/2 - 14; }
+    else if(alto > 120) top = el.offsetTop + 12;
     m.dir.style.top = m.esq.style.top = top + 'px';
     m.dir.style.left = (el.offsetLeft + el.offsetWidth - 34) + 'px';
     m.esq.style.left = (el.offsetLeft + 6) + 'px';
