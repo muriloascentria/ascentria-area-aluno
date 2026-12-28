@@ -2074,6 +2074,9 @@
   .an-lead{min-width:170px;}
   .an-tag-av{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#fff;border-radius:6px;padding:4px 9px;box-shadow:0 1px 0 rgba(0,0,0,.12);}
   .an-tag-av.diego{background:#1d4ed8;} .an-tag-av.carmem{background:#be185d;}
+  /* as duas etiquetas (Diego e Carmem) com o mesmo tamanho */
+  .an-tag-av{min-width:190px;justify-content:center;box-sizing:border-box;white-space:nowrap;}
+  .an-tag-av.an-tag-modal{min-width:220px;}
   .an-tag-av .an-tag-voce{background:rgba(255,255,255,.25);border-radius:4px;padding:1px 5px;font-size:10px;}
   .an-tag-av.feita{opacity:.55;}
   .an-tag-modal{font-size:13px;padding:7px 12px;margin:2px 0 10px;}
@@ -25716,7 +25719,7 @@ function anTagAvHtml(a, modal){
   const feita = !!String(a.linkAnalise||'').trim() && /^https?:/i.test(String(a.linkAnalise||'').trim());
   const voce = v && v.userId===eu && !feita;
   const origem = a.selecao==='sorteio' ? 'sorteada na semana' : 'Adriana: 100% analisadas';
-  return `<span class="an-tag-av ${a.avaliador.toLowerCase()} ${feita?'feita':''} ${modal?'an-tag-modal':''}" title="${escapeAttr(origem)}">${icon('award','tiny')} Avaliação: ${escapeHtml(a.avaliador)}${voce? ' <span class="an-tag-voce">você</span>' : ''}${feita? ' · feita' : ''}</span>`;
+  return `<span class="an-tag-av ${a.avaliador.toLowerCase()} ${feita?'feita':''} ${modal?'an-tag-modal':''}" title="${escapeAttr(origem)}">${icon('award','tiny')} Avaliação por ${escapeHtml(a.avaliador)}${voce? ' <span class="an-tag-voce">você</span>' : ''}${feita? ' · feita' : ''}</span>`;
 }
 function anTemAnalise(a){ return ANALISE_VENDEDORAS.some(v=> a[v.assistiu] || String(a[v.ap[0]]||'').trim() || String(a[v.ap[1]]||'').trim()); }
 function renderAnalise(){
