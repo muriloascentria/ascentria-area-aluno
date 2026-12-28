@@ -133,7 +133,9 @@
   /* Balanço elástico da tela (o "rubber band" do iPhone): ao arrastar o dedo além do topo ou do
      fim, o app inteiro sacudia como se fosse uma página de navegador. Isto trava esse efeito nas
      bordas, sem tirar a rolagem normal nem o zoom com os dedos. */
-  html{overscroll-behavior:none;}
+  /* 28/12/2026: o iPhone aumentava sozinho o texto de blocos largos (ex.: Precificação), e a mesma janela ficava com
+     tamanhos de letra diferentes. Com isso o tamanho é sempre o definido no CSS. */
+  html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   /* Pinça para ampliar: num site faz sentido, num app instalado só bagunça a tela. Aqui o
      dedo continua rolando para cima, para baixo e para os lados; o que sai é a ampliação.
      Quem precisar de letra maior tem o ajuste de tamanho nas configurações das mensagens. */
