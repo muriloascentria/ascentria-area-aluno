@@ -17561,7 +17561,7 @@ async function checklistTarefaMentor(s, item){
     if(item.responsavel!=='Mentor' || feito) return;
     const nome = ((s && (s.name||s.nome))||'').trim();
     const titulo = ((nome ? nome.split(/\s+/).slice(0,2).join(' ')+' · ' : '')+item.tarefa).slice(0,200);
-    const desc = 'Tarefa do Checklist de Acompanhamento'+(nome?' de '+nome:'')+'.'+(item.obs ? '\n\n'+item.obs : '');
+    const desc = 'Tarefa das Metas'+(nome?' de '+nome:'')+'.'+(item.obs ? '\n\n'+item.obs : '');
     const { error } = await sb.from('tarefas').insert({ titulo, descricao:desc, responsavel_id:eu, criador_id:eu, prioridade:'media',
       prazo_data: prazoTextoParaIso(item.prazo) || null, origem:'checklist', origem_ref:ref });
     if(error) throw error;
@@ -17571,7 +17571,7 @@ function openTarefaEditModal(s, t){
   const sel = new Set(t.aulas||[]);
   document.getElementById('modal').innerHTML = `
     <div class="modal-body form-modal te-form">
-      <div class="te-cab"><div class="cat">Checklist de Acompanhamento</div>
+      <div class="te-cab"><div class="cat">Metas</div>
       <h3>Editar tarefa</h3></div>
       <div class="field"><label for="te-tarefa">Tarefa</label><textarea class="ps-input" id="te-tarefa" rows="3">${escapeHtml(t.tarefa||'')}</textarea></div>
       <div class="te-linha2">
@@ -17627,7 +17627,7 @@ function openTarefaAulasModal(s, t){
   const sel = new Set(t.aulas||[]);
   document.getElementById('modal').innerHTML = `
     <div class="modal-body form-modal">
-      <div class="cat">Checklist de Acompanhamento</div>
+      <div class="cat">Metas</div>
       <h3>Aulas e atividades de apoio</h3>
       <p class="desc">${escapeHtml(t.tarefa)}</p>
       <p class="section-sub" style="margin-top:-4px">Escolha as aulas e as atividades do Dashboard que ajudam o mentorado a executar esta tarefa — <span id="ta-count">${apoioContagem(sel)}</span>.</p>
@@ -18021,7 +18021,7 @@ function renderInterno(){
       <div class="diag-panel" id="diag-panel">${diagPanelUnificadoHtml(s.id)}</div>
     </div>
 
-    ${intHead('checklist', 'check', 'Checklist de Acompanhamento', s.checklist.length)}
+    ${intHead('checklist', 'check', 'Metas', s.checklist.length)}
     ${intBody('checklist')}
     <div class="table-wrap">
       <table class="check-table">
@@ -18048,9 +18048,9 @@ function renderInterno(){
     </div>
     </div>
 
-    ${intHead('checklistReg', 'plus', 'Registro de Checklist de Acompanhamento', null)}
+    ${intHead('checklistReg', 'plus', 'Registro de Metas', null)}
     ${intBody('checklistReg')}
-    <p class="section-sub" style="margin-top:0">Crie aqui as novas tarefas do mentorado. Cada tarefa precisa estar vinculada ao encontro em que foi definida; depois de adicionada, ela aparece no Checklist de Acompanhamento acima.</p>
+    <p class="section-sub" style="margin-top:0">Crie aqui as novas tarefas do mentorado. Cada tarefa precisa estar vinculada ao encontro em que foi definida; depois de adicionada, ela aparece em Metas, acima.</p>
     <div class="add-form form-tarefa">
       ${intEncontroCampo(s, 'new-task-encontro', 'Encontro em que a tarefa foi definida *')}
       <div class="field full"><label>Nova tarefa</label><textarea class="ps-input" id="new-task-tarefa" rows="1" placeholder="Descreva a tarefa..."></textarea></div>
@@ -18219,7 +18219,7 @@ function renderInterno(){
     const t = s.checklist.find(x=>String(x.id)===b.dataset.taskEquipe); if(!t) return;
     openTarefaModal(null, {
       titulo: (s.name ? s.name.split(' ')[0]+': ' : '') + String(t.tarefa).replace(/<[^>]+>/g,'').slice(0,180),
-      descricao: `Item do Checklist de Acompanhamento de ${s.name}${intVk(t) ? ' (encontro de '+intEncontroLabel(s, intVk(t))+')' : ''}.\n\n${String(t.tarefa).replace(/<[^>]+>/g,'')}`,
+      descricao: `Item das Metas de ${s.name}${intVk(t) ? ' (encontro de '+intEncontroLabel(s, intVk(t))+')' : ''}.\n\n${String(t.tarefa).replace(/<[^>]+>/g,'')}`,
       prazoData: prazoTextoParaIso(t.prazo) || undefined,
     });
   }));
