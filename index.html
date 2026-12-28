@@ -1420,6 +1420,15 @@
   .fin-ano input.ps-input{width:72px;height:32px;border:0;background:transparent;padding:0 4px;margin:0;font-weight:700;font-size:14px;}
   .fin-nav .cf-months{flex:1;}
   .fin-busca{display:flex;gap:10px;margin:0;flex-wrap:nowrap;align-items:stretch;}
+  .vendas-filtros .vf-busca{position:relative;flex:1 1 auto;min-width:0;display:flex;}
+  .vendas-filtros .vf-busca svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--text-mute);pointer-events:none;}
+  .vendas-filtros .vf-busca input{flex:1;width:100%;min-width:0;margin:0;padding-left:38px;height:40px;box-sizing:border-box;}
+  .vendas-filtros .vf-pdf{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:40px;white-space:nowrap;}
+  .vendas-filtros .vf-selects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+  .vendas-filtros .vf-campo{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0;}
+  .vendas-filtros .vf-campo > span{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mute);}
+  .vendas-filtros .vf-campo select{width:100%;margin:0;height:40px;}
+  @media (max-width:640px){ .fin-filtros.vendas-filtros .fin-busca{flex-direction:row !important;flex-wrap:nowrap !important;} .vendas-filtros .vf-pdf{width:auto !important;} .vendas-filtros .vf-selects{grid-template-columns:1fr 1fr;} .vendas-filtros .vf-selects > :last-child{grid-column:1 / -1;} }
   .fin-dias{position:relative;flex:0 0 auto;}
   .fin-dias-btn{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer;height:100%;}
   .fin-cal{position:absolute;top:calc(100% + 6px);right:0;z-index:60;width:280px;background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 12px 30px rgba(0,0,0,.4);padding:12px;display:flex;flex-direction:column;gap:8px;}
@@ -25088,27 +25097,32 @@ function renderVendas(){
     ${secRecHead('vendas', 'lista', 'idcard', 'Registro de Sessões 1:1', ehCel() ? null : base.length)}
     ${secRecBody('vendas', 'lista')}
     <p class="section-sub" style="margin-top:0">Cada linha é uma sessão de venda 1:1 registrada pela equipe. Use os filtros para localizar rapidamente.</p>
-    <div class="add-form vendas-filtros" style="margin-bottom:14px">
-      <div class="field"><label>Vendedor</label>
-        <select class="ps-input" id="vendas-filtro-vendedor">
-          <option value="todos">Todos</option>
-          ${vendedores.map(v=>`<option value="${escapeAttr(v)}" ${vendasFiltroVendedor===v?'selected':''}>${escapeHtml(v)}</option>`).join('')}
-        </select>
+    <!-- filtros no padrão do Financeiro (caixa sólida); o pontilhado fica só para áreas de registro -->
+    <div class="fin-filtros vendas-filtros">
+      <div class="fin-busca">
+        <label class="vf-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="ps-input" type="text" id="vendas-busca" value="${escapeAttr(vendasBusca)}" placeholder="Buscar lead" aria-label="Buscar por lead"></label>
+        <button class="btn-outline vf-pdf" id="vendas-pdf-btn">${icon('download','tiny')} <span>Gerar PDF</span></button>
       </div>
-      <div class="field"><label>Resultado ${vendasResultadoAjuda()}</label>
-        <select class="ps-input" id="vendas-filtro-resultado">
-          <option value="todos">Todos</option>
-          ${resultados.map(r=>`<option value="${escapeAttr(r)}" ${vendasFiltroResultado===r?'selected':''}>${escapeHtml(r)}</option>`).join('')}
-        </select>
+      <div class="vf-selects">
+        <label class="vf-campo"><span>Vendedor</span>
+          <select class="ps-input" id="vendas-filtro-vendedor">
+            <option value="todos">Todos</option>
+            ${vendedores.map(v=>`<option value="${escapeAttr(v)}" ${vendasFiltroVendedor===v?'selected':''}>${escapeHtml(v)}</option>`).join('')}
+          </select>
+        </label>
+        <div class="vf-campo"><span>Resultado ${vendasResultadoAjuda()}</span>
+          <select class="ps-input" id="vendas-filtro-resultado">
+            <option value="todos">Todos</option>
+            ${resultados.map(r=>`<option value="${escapeAttr(r)}" ${vendasFiltroResultado===r?'selected':''}>${escapeHtml(r)}</option>`).join('')}
+          </select>
+        </div>
+        <label class="vf-campo"><span>Mês</span>
+          <select class="ps-input" id="vendas-filtro-mes">
+            <option value="todos">Todos</option>
+            ${meses.map(m=>`<option value="${m}" ${vendasFiltroMes===m?'selected':''}>${escapeHtml(vendaMesLabel(m))}</option>`).join('')}
+          </select>
+        </label>
       </div>
-      <div class="field"><label>Mês</label>
-        <select class="ps-input" id="vendas-filtro-mes">
-          <option value="todos">Todos</option>
-          ${meses.map(m=>`<option value="${m}" ${vendasFiltroMes===m?'selected':''}>${escapeHtml(vendaMesLabel(m))}</option>`).join('')}
-        </select>
-      </div>
-      <div class="field"><label>Buscar por lead</label><input class="ps-input" type="text" id="vendas-busca" value="${escapeAttr(vendasBusca)}" placeholder="Nome do lead..."></div>
-      <div class="actions"><button class="btn-outline" id="vendas-pdf-btn">${icon('download','tiny')} Gerar PDF</button></div>
     </div>
     <div class="table-wrap vendas-table-wrap">
       <table class="check-table vendas-table">
