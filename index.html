@@ -17885,7 +17885,7 @@ function cobSecaoHtml(s, intHead, intBody){
   const lista = c && c.lista ? c.lista : null;
   const hoje = (()=>{ const d = new Date(Date.now()-3*3600e3); return d.toISOString().slice(0,10); })();
   return `
-    ${intHead('cobrancas', 'money', 'Registro de Cobranças Financeiras', lista ? lista.length : null)}
+    ${intHead('cobrancas', 'plus', 'Registro de Cobranças Financeiras', lista ? lista.length : null)}
     ${intBody('cobrancas')}
     <p class="section-sub" style="margin-top:0">Registre aqui cada cobrança feita a este aluno com parcelas em atraso: o canal, o valor cobrado, o que ele respondeu e o próximo passo. A cobrança é tratada só com o próprio aluno, nunca com terceiros, e sem constrangimento.</p>
     <div class="table-wrap">
@@ -18085,7 +18085,7 @@ function renderInterno(){
     <p class="kpi-note">Em produção, esta tela sincronizaria automaticamente com a planilha interna da equipe (Google Sheets).</p>
     </div>
 
-    ${intHead('contatos', 'comment', 'Registro de Contatos', s.contatos.length)}
+    ${intHead('contatos', 'plus', 'Registro de Contatos', s.contatos.length)}
     ${intBody('contatos')}
     <p class="section-sub" style="margin-top:0">Qualquer pessoa da equipe que teve contato com o mentorado — reunião no Google Meet, reunião presencial ou contato por WhatsApp — pode registrar aqui.</p>
     <div class="table-wrap">
@@ -18170,7 +18170,7 @@ function renderInterno(){
     </div>
     </div>
 
-    ${intHead('internos', 'lock', 'Registros Internos da Equipe', s.registrosInternos.length)}
+    ${intHead('internos', 'plus', 'Registros Internos da Equipe', s.registrosInternos.length)}
     ${intBody('internos')}
     <div class="wf-warning" style="margin:2px 0 14px">
       ${icon('lock')} Estas anotações são 100% internas — o aluno NUNCA verá este conteúdo, em nenhuma tela da plataforma. Aqui ficam as observações sensíveis, avaliações e sinais de atenção da equipe sobre o mentorado, incluindo as antigas "Observações" do acompanhamento. Cada registro novo fica vinculado ao encontro em que surgiu.
