@@ -4222,6 +4222,18 @@
   .reu-tabela tbody tr{cursor:pointer;}
   .reu-tabela tbody tr:hover{background:var(--bg-hover, rgba(0,0,0,.03));}
   .reu-tabela td{vertical-align:middle;}
+  /* 28/12/2026 (Murilo): no celular a lista de reuniões fica só com a data e a reunião (com a tag da área);
+     tocar na linha abre a reunião, onde estão link, vídeo, transcrição, ata e concordância. */
+  @media (max-width:640px){
+    .reu-lista-wrap{border:none;background:none;overflow:visible;}
+    .reu-tabela.reu-lista{min-width:0;width:100%;}
+    .reu-tabela.reu-lista th:nth-child(n+3), .reu-tabela.reu-lista td:nth-child(n+3){display:none;}
+    .reu-tabela.reu-lista thead{display:none;}
+    .reu-tabela.reu-lista tbody tr{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-card);}
+    .reu-tabela.reu-lista td{display:block;padding:0;border:0;}
+    .reu-tabela.reu-lista td.reu-td-data{font-size:12px;color:var(--text-mute);}
+    .reu-tabela.reu-lista td b{font-size:14px;}
+  }
   .reu-tabela .icon{width:16px;height:16px;stroke:var(--success);}
   .reu-td-data{white-space:nowrap;font-size:12.5px;}
   .reu-pend td:first-child{box-shadow:inset 3px 0 0 var(--danger);}
@@ -26002,7 +26014,7 @@ function renderReunioes(){
     ${reuAbas()}
     ${filtroArea}
     ${REU_UI.erro ? '<div class="empty-state">Não consegui carregar agora. <button type="button" class="btn-outline" id="reu-tentar">Tentar de novo</button></div>' : ''}
-    ${lista.length ? `<div class="table-wrap reu-tabela-wrap"><table class="check-table reu-tabela"><thead><tr><th>Data</th><th>Reunião</th><th>Link</th><th>Vídeo</th><th>Transcrição</th><th>Ata</th><th>Concordância</th></tr></thead><tbody>${linhas}</tbody></table></div>`
+    ${lista.length ? `<div class="table-wrap reu-tabela-wrap reu-lista-wrap"><table class="check-table reu-tabela reu-lista"><thead><tr><th>Data</th><th>Reunião</th><th>Link</th><th>Vídeo</th><th>Transcrição</th><th>Ata</th><th>Concordância</th></tr></thead><tbody>${linhas}</tbody></table></div>`
       : (reuSocio() ? '<div class="empty-state">Nenhuma reunião ainda. A primeira aparece aqui assim que terminar e o Google Meet salvar as anotações.</div>' : '<div class="empty-state">Nenhuma reunião sua por aqui ainda. Aparecem nesta aba as reuniões gravadas em que você participou, com vídeo, transcrição e ata.</div>')}`;
   reuBindAbas(el);
   const t = el.querySelector('#reu-tentar'); if(t) t.addEventListener('click', ()=>{ REU_UI.lista = null; renderReunioes(); });
