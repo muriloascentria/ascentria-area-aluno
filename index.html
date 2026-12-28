@@ -4265,6 +4265,13 @@
     .fin-nav-cel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;margin:0 0 10px;}
     .fin-nav-cel select.ps-input{width:100%;margin:0;}
   }
+  /* 28/12/2026 (Murilo): A Receber / A Pagar / Extrato em 3 partes iguais, dentro da margem, no celular */
+  @media (max-width:760px){
+    .fin-tabs-row{width:100%;max-width:100%;min-width:0;}
+    .fin-tabs-row .fin-tabs.seg{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:100%;box-sizing:border-box;overflow:hidden;}
+    .fin-tabs-row .fin-tabs.seg > .cf-month-btn{width:100%;min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  }
+  @media (max-width:640px){ .fin-tabs-row .fin-tabs.seg > .cf-month-btn::first-letter{text-transform:uppercase;} }
   .dre-barra{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 6px;}
   .dre-barra label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);min-width:0;flex:1 1 200px;}
   .dre-acoes{display:flex;gap:8px;flex-wrap:wrap;}
@@ -33528,8 +33535,8 @@ function renderFinLancamentos(container){
     ${buscando? '' : `
     <div class="fin-tabs-row">
       <div class="fin-tabs seg">
-        <button type="button" class="cf-month-btn ${finTab==='receber'?'active':''}" data-fintab="receber">Contas a Receber</button>
-        <button type="button" class="cf-month-btn ${finTab==='pagar'?'active':''}" data-fintab="pagar">Contas a Pagar</button>
+        <button type="button" class="cf-month-btn ${finTab==='receber'?'active':''}" data-fintab="receber"><span class="so-desk">Contas&nbsp;</span>a Receber</button>
+        <button type="button" class="cf-month-btn ${finTab==='pagar'?'active':''}" data-fintab="pagar"><span class="so-desk">Contas&nbsp;</span>a Pagar</button>
         <button type="button" class="cf-month-btn ${finTab==='extrato'?'active':''}" data-fintab="extrato">Extrato</button>
       </div>
       <button type="button" class="btn-outline" id="fin-pdf-btn">${icon('download','ps-plus')} Gerar PDF</button>
