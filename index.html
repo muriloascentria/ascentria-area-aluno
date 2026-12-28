@@ -379,6 +379,9 @@
   /* 28/12/2026: "Tarefas desta aula" com o mesmo fio e título de "Materiais desta aula" */
   .mej-tarefas{margin-top:18px;padding-top:12px;}
   .mej-tarefas .mej-itens{margin-top:10px;gap:12px;}
+  .mej-tar-tit{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:4px 0;margin:0;cursor:pointer;color:inherit;font:inherit;text-align:left;}
+  .mej-tar-seta{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:2;transition:transform .2s;}
+  .mej-tarefas.aberta .mej-tar-seta{transform:rotate(180deg);}
   .mej-etapa-h + .mej-tarefas{margin-top:14px;} /* mesmo sem aula postada: fio + Tarefas desta aula */
   .mej-breve{white-space:nowrap;flex:0 0 auto;}
   .mej-item{border-radius:var(--radius-sm);padding:8px 10px;background:var(--bg);}
@@ -15424,12 +15427,15 @@ const ME_JORNADA = [
     { n:'Automação' } ] },
   { t:'eCRM', itens:[ { n:'Funil' }, { n:'Cadência' }, { n:'Autentique' } ] },
   { t:'Agendamento', itens:[ { n:'Qualificação' }, { n:'Confirmação' } ] },
-  { t:'Vendas', aula:'wQRsTBovpz4', capa:'capas/mentores-vendas-roteiro.jpg', itens:[
-    { n:'Roteiro de vendas', material:'roteiro de vendas' },
+  { t:'Vendas', aula:'wQRsTBovpz4', capa:'capas/mentores-vendas-roteiro.jpg', materiais:[ { t:'Roteiro de Vendas', material:'roteiro de vendas' } ], itens:[
+    { n:'Roteiro de vendas' },
     { n:'Treinamento de vendas' }, { n:'Análise de vendas' }, { n:'Contrato' } ] },
   { t:'Gestão da Mentoria', itens:[ { n:'O Embarque do mentorado' }, { n:'ePLAT' }, { n:'eSIS' }, { n:'Acompanhamento e Renovação' } ] },
 ];
-const MEJ = { resp:{}, carregando:{}, editando:{} };
+const MEJ = { resp:{}, carregando:{}, editando:{}, tarAbertas:{} };
+/* 28/12/2026 (Murilo): "Tarefas desta aula" é recolhível e começa fechada; abre ao tocar. Fica aberta enquanto
+   algum campo da etapa estiver sendo editado, para o texto não sumir no meio da edição. */
+function mejTarAberta(i, e){ return !!MEJ.tarAbertas[i] || (e.itens||[]).some(it=>it.campo && MEJ.editando[it.campo]); }
 /* A aula pode ser um vídeo do YouTube (id) ou um arquivo do Drive ('drive:<id>', com acesso por link). */
 function mejAulaCapaSrc(a){ const d = /^drive:(.+)$/.exec(a||''); return d ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(d[1])}&sz=w1280` : `https://img.youtube.com/vi/${encodeURIComponent(a)}/maxresdefault.jpg`; }
 function mejAulaCapaAlt(a){ const d = /^drive:/.test(a||''); return d ? '' : `https://img.youtube.com/vi/${encodeURIComponent(a)}/hqdefault.jpg`; }
@@ -15571,8 +15577,8 @@ function renderMeJornada(){
             ${e.capa ? `<img src="${escapeAttr(e.capa)}" alt="" loading="lazy">` : mejAulaImg(e.aula)}
             <span class="mej-aula-play">${fillIcon('play','play-fill')}</span></button>` : ''}
           ${(e.materiais||[]).length ? `<div class="course-materials mej-mats"><div class="ps-h">Materiais desta aula</div>${e.materiais.map(m=>`
-            <div class="material-link-row"><span class="title">${escapeHtml(m.t)}</span><a class="btn-mini" href="${escapeAttr(m.link)}" target="_blank" rel="noopener">${icon('download')} Baixar</a></div>`).join('')}</div>` : ''}
-          ${e.itens.length ? `<div class="course-materials mej-tarefas"><div class="ps-h">Tarefas desta aula</div><div class="mej-itens">${e.itens.map(item).join('')}</div></div>` : ''}
+            <div class="material-link-row"><span class="title">${escapeHtml(m.t)}</span>${m.material ? `<button type="button" class="btn-mini" data-mej-material="${escapeAttr(m.material)}">${icon('file')} Abrir</button>` : `<a class="btn-mini" href="${escapeAttr(m.link)}" target="_blank" rel="noopener">${icon('download')} Baixar</a>`}</div>`).join('')}</div>` : ''}
+          ${e.itens.length ? `<div class="course-materials mej-tarefas${mejTarAberta(i, e) ? ' aberta' : ''}"><button type="button" class="ps-h mej-tar-tit" data-mej-tar="${i}" aria-expanded="${mejTarAberta(i, e)}"><span>Tarefas desta aula</span><svg class="icon mej-tar-seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>${mejTarAberta(i, e) ? `<div class="mej-itens">${e.itens.map(item).join('')}</div>` : ''}</div>` : ''}
         </div>
       </section>`).join('')}
     </div>`;
@@ -15605,6 +15611,7 @@ function renderMeJornada(){
     box.innerHTML = `<iframe src="${escapeAttr(mejAulaEmbed(b.dataset.mejAula))}" title="Aula: ${escapeAttr(b.dataset.mejAulaT)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
     b.replaceWith(box);
   }));
+  el.querySelectorAll('[data-mej-tar]').forEach(b=>b.addEventListener('click', ()=>{ const i = b.dataset.mejTar; MEJ.tarAbertas[i] = !mejTarAberta(Number(i), ME_JORNADA[i]); if(!MEJ.tarAbertas[i]) (ME_JORNADA[i].itens||[]).forEach(it=>{ if(it.campo) MEJ.editando[it.campo] = false; }); renderMeJornada(); }));
   el.querySelectorAll('[data-mej-material]').forEach(b=>b.addEventListener('click', async ()=>{
     if(ME.materiais===null) await meCarregarMateriais();
     const alvo = b.dataset.mejMaterial;
