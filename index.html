@@ -3031,7 +3031,13 @@
   .vm-item > summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;}
   .vm-item > summary::-webkit-details-marker{display:none;}
   .vm-prev{font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .vm-item[open] .vm-prev{display:none;}
+  /* Cada envio anterior: só o tema (primeira linha) e uma seta; ao tocar, abre a mensagem inteira */
+  .vm-det .vm-item > summary{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;text-transform:none;letter-spacing:0;font-size:inherit;font-weight:inherit;color:inherit;width:100%;}
+  .vm-det .vm-item .vm-prev{flex:1;min-width:0;}
+  .vm-seta{flex:0 0 18px;width:18px;height:18px;color:var(--text-dim);transition:transform .2s;}
+  .vm-item[open] .vm-seta{transform:rotate(180deg);}
+  .vm-item .vm-full{font-size:13.5px;line-height:1.5;color:var(--text);margin:6px 0 6px;overflow-wrap:anywhere;}
+  .vm-item .vm-meta{display:block;font-size:12px;color:var(--text-mute);}
   .vm-item > summary small{font-size:11.5px;color:var(--text-mute);}
   .vm-full{font-size:13.5px;line-height:1.55;margin-top:6px;word-break:break-word;}
   .embm-btn{display:inline-flex !important;flex-direction:row !important;align-items:center;justify-content:center;gap:6px;white-space:nowrap;}
@@ -24274,7 +24280,7 @@ function envioPermiteMensagem(k){ return k==='metodo' || k==='pos'; }
 function verMaisHtml(rotulo, itens){
   if(!itens.length) return '';
   return `<details class="ep-nota-det vm-det"><summary><span>${escapeHtml(rotulo)} (${itens.length})</span><svg class="ep-nota-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="vm-lista">${itens.map(it=>`<details class="vm-item"><summary><span class="vm-prev">${escapeHtml(it.texto)}</span><small>${it.meta}</small></summary><div class="vm-full">${linkify(it.texto).replace(/\n/g,'<br>')}</div>${it.acao||''}</details>`).join('')}</div>
+    <div class="vm-lista">${itens.map(it=>`<details class="vm-item"><summary><span class="vm-prev">${escapeHtml(String(it.texto||'').split('\n').map(l=>l.trim()).find(Boolean)||'(sem texto)')}</span><svg class="vm-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="vm-full">${linkify(it.texto).replace(/\n/g,'<br>')}</div><small class="vm-meta">${it.meta}</small>${it.acao||''}</details>`).join('')}</div>
   </details>`;
 }
 
