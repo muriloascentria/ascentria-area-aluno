@@ -1348,6 +1348,7 @@
   /* Financeiro: todos os controles no mesmo desenho, barras segmentadas e campos de 40px. */
   .emb-seg{display:flex;width:100%;box-sizing:border-box;gap:4px;padding:4px;margin:0 0 14px;background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;}
   .emb-seg-btn{flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--text-dim);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s,color .2s;}
+  .emb-seg-btn .icon{width:15px;height:15px;stroke:currentColor;}
   .emb-seg-btn.ativo{background:var(--accent);color:#fff;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.25);}
   .emb-seg-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;font-size:11px;font-weight:700;line-height:1;background:color-mix(in srgb, var(--text) 16%, transparent);color:inherit;}
   .seg{display:flex;gap:4px;padding:3px;background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;box-sizing:border-box;min-height:40px;}
@@ -30053,9 +30054,9 @@ function renderEvento(){
   if(!radarPode()){ el.innerHTML = '<div class="empty-state">Esta área é da Direção de Desenvolvimento e da Navegadora.</div>'; return; }
   const abas = `
     <h2 class="section-title com-titulo">${icon('award')} Evento Essência Experience</h2>
-    <div class="ev-abas" role="tablist">
-      <button type="button" class="ev-aba ${EVENTO_UI.aba==='premio'?'on':''}" data-ev-aba="premio">${icon('award','tiny')} Prêmio</button>
-      <button type="button" class="ev-aba ${EVENTO_UI.aba==='ee'?'on':''}" data-ev-aba="ee">${icon('calendar','tiny')} Inscrições</button>
+    <div class="emb-seg" role="tablist">
+      <button type="button" role="tab" aria-selected="${EVENTO_UI.aba==='premio'}" class="emb-seg-btn${EVENTO_UI.aba==='premio'?' ativo':''}" data-ev-aba="premio">${icon('award','tiny')} Prêmio</button>
+      <button type="button" role="tab" aria-selected="${EVENTO_UI.aba==='ee'}" class="emb-seg-btn${EVENTO_UI.aba==='ee'?' ativo':''}" data-ev-aba="ee">${icon('calendar','tiny')} Inscrições</button>
     </div>`;
   if(EVENTO_UI.aba==='ee'){
     el.innerHTML = abas + eeHtmlEquipe();
