@@ -15424,7 +15424,7 @@ const ME_JORNADA = [
     { n:'Automação' } ] },
   { t:'eCRM', itens:[ { n:'Funil' }, { n:'Cadência' }, { n:'Autentique' } ] },
   { t:'Agendamento', itens:[ { n:'Qualificação' }, { n:'Confirmação' } ] },
-  { t:'Vendas', aula:'drive:1T5ipvrd1GNmyaO8azZKijNSgEg0FrbiD', itens:[
+  { t:'Vendas', aula:'wQRsTBovpz4', capa:'capas/mentores-vendas-roteiro.jpg', itens:[
     { n:'Roteiro de vendas', material:'roteiro de vendas' },
     { n:'Treinamento de vendas' }, { n:'Análise de vendas' }, { n:'Contrato' } ] },
   { t:'Gestão da Mentoria', itens:[ { n:'O Embarque do mentorado' }, { n:'ePLAT' }, { n:'eSIS' }, { n:'Acompanhamento e Renovação' } ] },
@@ -15568,7 +15568,7 @@ function renderMeJornada(){
         <div class="mej-corpo">
           <div class="mej-etapa-h"><h3>${escapeHtml(e.t)}</h3>${e.aula ? '' : `<span class="mej-breve" title="Aula disponível em breve">${icon('calendar','tiny')} Em breve</span>`}</div>
           ${e.aula ? `<button type="button" class="mej-aula mej-aula-capa" data-mej-aula="${escapeAttr(e.aula)}" data-mej-aula-t="${escapeAttr(e.t)}" aria-label="Assistir à aula de ${escapeAttr(e.t)}">
-            ${mejAulaImg(e.aula)}
+            ${e.capa ? `<img src="${escapeAttr(e.capa)}" alt="" loading="lazy">` : mejAulaImg(e.aula)}
             <span class="mej-aula-play">${fillIcon('play','play-fill')}</span></button>` : ''}
           ${(e.materiais||[]).length ? `<div class="course-materials mej-mats"><div class="ps-h">Materiais desta aula</div>${e.materiais.map(m=>`
             <div class="material-link-row"><span class="title">${escapeHtml(m.t)}</span><a class="btn-mini" href="${escapeAttr(m.link)}" target="_blank" rel="noopener">${icon('download')} Baixar</a></div>`).join('')}</div>` : ''}
