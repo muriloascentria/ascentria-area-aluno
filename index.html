@@ -4283,6 +4283,13 @@
     .seg.ffs-sem.ffs-per > .cf-month-btn{flex:0 0 auto;min-width:max-content;padding:0 14px;white-space:nowrap;}
     .fin-subtabs.seg-prim::after, .seg.ffs-sem.ffs-per::after{content:'';flex:0 0 1px;margin-left:-1px;}
   }
+  /* 28/12/2026 (Murilo): abas de banco (Todos / Infinity / Inter) com cada texto dentro do próprio botão */
+  @media (max-width:760px){
+    .fin-contas-abas.seg{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px;gap:4px;width:100%;max-width:100%;box-sizing:border-box;}
+    .fin-contas-abas.seg::-webkit-scrollbar{display:none;}
+    .fin-contas-abas.seg > .cf-month-btn{flex:1 0 auto;min-width:max-content;padding:0 14px;white-space:nowrap;}
+    .fin-contas-abas.seg::after{content:'';flex:0 0 1px;margin-left:-1px;}
+  }
   .dre-barra{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 6px;}
   .dre-barra label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--text-mute);min-width:0;flex:1 1 200px;}
   .dre-acoes{display:flex;gap:8px;flex-wrap:wrap;}
@@ -33472,7 +33479,7 @@ function renderFinLancamentos(container){
       <div class="fin-acoes-row">
         <button type="button" class="btn-accent fin-novo" data-flnew="${finTab}">${icon('plus','ps-plus')} ${finTab==='receber'?'Novo Recebimento':'Novo Pagamento'}</button>
         ${FIN_CONTAS.length ? `<div class="fin-contas-abas seg">
-          <button type="button" class="cf-month-btn ${finAbertoConta==='todas'?'active':''}" data-finconta-aberto="todas">Todos os bancos</button>
+          <button type="button" class="cf-month-btn ${finAbertoConta==='todas'?'active':''}" data-finconta-aberto="todas">Todos<span class="so-desk">&nbsp;os bancos</span></button>
           ${FIN_CONTAS.map(c=>`<button type="button" class="cf-month-btn ${finAbertoConta===c.id?'active':''}" data-finconta-aberto="${escapeAttr(c.id)}">${icon('money','tiny')} ${escapeHtml(c.nome)}</button>`).join('')}
         </div>` : ''}
       </div>
