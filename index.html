@@ -16600,7 +16600,7 @@ function meConteudoHtml(cHead, cBody){
   if(ME.aulas===null) meCarregarAulas();
   const lista = ME.aulas || [];
   return `
-    ${cHead('meAulas', 'film', 'Aulas do Mentores Essência', lista.length)}
+    ${cHead('meAulas', 'film', 'Aulas', lista.length)}
     ${cBody('meAulas')}
     <p class="section-sub" style="margin-top:0">Só os alunos marcados como Mentores Essência (Editar Dados do Aluno) veem estas aulas. Use as setas para ordenar.</p>
     <div class="table-wrap"><table class="check-table"><thead><tr><th>Ordem</th><th>Aula</th><th>Vídeo</th><th>Material</th><th></th></tr></thead><tbody>
@@ -16613,7 +16613,7 @@ function meConteudoHtml(cHead, cBody){
     </tbody></table></div>
     </div>
 
-    ${cHead('meAulasReg', 'plus', 'Registro de Aulas do Mentores Essência', null)}
+    ${cHead('meAulasReg', 'plus', 'Registro de Aulas', null)}
     ${cBody('meAulasReg')}
     <div class="add-form form-me-aula">
       <div class="field"><label>Título da aula</label><input class="ps-input" type="text" id="me-aula-titulo" placeholder="Ex.: Como conduzir o primeiro encontro do grupo"></div>
@@ -16630,7 +16630,7 @@ function meMatConteudoHtml(cHead, cBody){
   const lista = ME.materiais || [];
   const cats = [...new Set(lista.map(m=>(m.categoria||'').trim()).filter(Boolean))];
   return `
-    ${cHead('meMat', 'folder', 'Materiais do Mentores Essência', lista.length)}
+    ${cHead('meMat', 'folder', 'Materiais', lista.length)}
     ${cBody('meMat')}
     <p class="section-sub" style="margin-top:0">Aparecem em Mentores Essência → Materiais para todos os mentores liberados e a equipe convidada deles. Use as setas para ordenar.</p>
     <div class="table-wrap"><table class="check-table"><thead><tr><th>Ordem</th><th>Material</th><th>Categoria</th><th>Tipo</th><th></th></tr></thead><tbody>
@@ -16643,7 +16643,7 @@ function meMatConteudoHtml(cHead, cBody){
     </tbody></table></div>
     </div>
 
-    ${cHead('meMatReg', 'plus', 'Publicar material do Mentores Essência', null)}
+    ${cHead('meMatReg', 'plus', 'Registro de Materiais', null)}
     ${cBody('meMatReg')}
     <div class="add-form form-me-aula">
       <div class="field"><label>Título do material</label><input class="ps-input" type="text" id="me-mat-titulo" placeholder="Ex.: Roteiro do primeiro encontro do grupo"></div>
