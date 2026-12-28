@@ -4254,12 +4254,16 @@
   .reu-ass.ok{background:rgba(60,140,80,.12);border-color:transparent;color:var(--success);}
   .reu-voltar{margin:4px 0 14px;display:inline-flex;align-items:center;gap:6px;}
   .reu-det-cab{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-bottom:14px;}
-  .reu-det-cab h3{margin:0 0 4px;font-size:19px;}
-  .reu-links{display:flex;gap:8px;flex-wrap:wrap;}
-  .reu-links a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;}
+  .reu-det-cab h3{margin:0 0 4px;font-size:17px;line-height:1.3;}
+  .reu-det-cab .muted{font-size:12.5px;}
+  /* links da reunião: todos do mesmo tamanho, em grade de duas colunas */
+  .reu-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;}
+  .reu-links a,.reu-links button{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:13px;min-height:44px;width:100%;box-sizing:border-box;white-space:nowrap;}
   .reu-aviso-assinar{display:flex;gap:8px;align-items:center;background:rgba(200,60,60,.08);color:var(--danger);border-radius:10px;padding:10px 14px;font-weight:600;font-size:13.5px;margin-bottom:14px;}
   .reu-bloco{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm,12px);padding:16px;margin-bottom:14px;}
-  .reu-bloco-tit{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:12px;flex-wrap:wrap;}
+  .reu-bloco-tit{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;line-height:1.3;margin-bottom:12px;flex-wrap:wrap;}
+  .reu-bloco-tit .icon{width:17px;height:17px;}
+  .reu-bloco .muted{font-size:12.5px;}
   .reu-mini{margin-left:auto;padding:5px 10px;font-size:12.5px;display:inline-flex;gap:5px;align-items:center;}
   .reu-mini-link{margin-left:auto;font-size:12.5px;font-weight:500;}
   .reu-video{position:relative;padding-top:56.25%;border-radius:10px;overflow:hidden;background:#000;}
@@ -4267,13 +4271,13 @@
   .reu-dica{font-size:12px;margin-top:8px;}
   .reu-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
   .reu-acoes a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;}
-  .reu-ata h4{margin:16px 0 6px;font-size:13.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--text-muted,#777);}
-  .reu-ata p{margin:0 0 6px;line-height:1.55;}
+  .reu-ata h4{margin:16px 0 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted,#777);}
+  .reu-ata p{margin:0 0 6px;line-height:1.55;font-size:13.5px;}
   .reu-ata-cab{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border);}
-  .reu-ata-cab span{display:block;font-size:11.5px;color:var(--text-muted,#777);}
-  .reu-ata-cab b{font-size:13.5px;font-weight:600;}
+  .reu-ata-cab span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted,#777);margin-bottom:3px;}
+  .reu-ata-cab b{font-size:13.5px;font-weight:500;line-height:1.4;}
   .reu-pauta-ata{margin-bottom:10px;}
-  .reu-ul{margin:0;padding-left:20px;line-height:1.55;}
+  .reu-ul{margin:0;padding-left:20px;line-height:1.55;font-size:13.5px;}
   .reu-ata-corpo{margin-top:12px;}
   .reu-ata-corpo>summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:8px 0;color:var(--accent);list-style-position:inside;}
   .reu-ata-corpo>summary .muted{font-weight:400;font-size:12.5px;}
@@ -4313,12 +4317,15 @@
   .reu-achou{background:rgba(240,200,60,.35);border-radius:4px;}
   .reu-ts{font-size:11px;font-weight:700;color:var(--text-muted,#777);margin:12px 0 4px;}
   .reu-assin-lista{display:flex;flex-direction:column;gap:8px;}
-  .reu-assin{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border);border-radius:10px;}
+  /* concordância: nome em cima e, embaixo, o status em verde (concordou) ou vermelho (ainda não) */
+  .reu-assin{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border:1px solid rgba(244,63,94,.35);background:rgba(244,63,94,.05);border-radius:10px;}
   .reu-assin.ok{border-color:rgba(60,140,80,.35);background:rgba(60,140,80,.06);}
-  .reu-assin-nome{font-weight:600;}
-  .reu-assin-st{font-size:12.5px;color:var(--success);display:inline-flex;gap:5px;align-items:flex-start;}
+  .reu-assin-nome{font-size:14px;font-weight:600;color:var(--text);}
+  .reu-assin-st{font-size:12.5px;color:var(--success);display:inline-flex;gap:5px;align-items:flex-start;line-height:1.4;}
   .reu-assin-st .icon{width:14px;height:14px;stroke:var(--success);}
-  .reu-assin-st.pend{color:var(--text-muted,#888);}
+  .reu-assin-st.pend{color:var(--danger);}
+  .reu-enviar-fora{margin:0 0 14px;}
+  .reu-enviar-fora #reu-env-abrir{width:100%;justify-content:center;display:inline-flex;align-items:center;gap:6px;min-height:44px;}
   .reu-assinar{margin-top:14px;padding-top:14px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:10px;}
   .reu-assinar label{font-size:13px;font-weight:600;}
   .reu-assinar input[type=text]{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;font-weight:400;background:var(--bg);color:inherit;}
@@ -26095,13 +26102,13 @@ function reuDetalheHtml(r){
       ${reuUrlOk(r.meet_link) ? `<a class="btn-outline" href="${escapeHtml(r.meet_link)}" target="_blank" rel="noopener">${icon('externallink')} Link da reunião</a>` : ''}
       ${reuUrlOk(r.evento_link) ? `<a class="btn-outline" href="${escapeHtml(r.evento_link)}" target="_blank" rel="noopener">${icon('calendar')} Evento na agenda</a>` : ''}
       ${reuUrlOk(r.notas_url) ? `<a class="btn-outline" href="${escapeHtml(r.notas_url)}" target="_blank" rel="noopener">${icon('file')} Anotações originais</a>` : ''}
+      ${vid && !REU_UI.verVideo ? `<button type="button" class="btn-outline" id="reu-ver-video">${icon('play')} Assistir aqui</button>` : ''}
+      ${vid ? `<a class="btn-outline" href="${escapeHtml(r.video_url)}" target="_blank" rel="noopener">${icon('externallink')} Abrir no Google Drive</a>` : ''}
     </div></div>
   ${devo ? `<div class="reu-aviso-assinar">${icon('edit')} Leia a ata abaixo e registre a sua concordância no final da página.</div>` : ''}
-  <section class="reu-bloco"><div class="reu-bloco-tit">${icon('video')} Vídeo da reunião</div>
-    ${vid ? (REU_UI.verVideo ? `<div class="reu-video"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(vid)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div><p class="muted reu-dica">O vídeo abre pelo Google Drive. Se aparecer pedido de acesso, entre com o e-mail da Ascentria.</p>`
-      : `<div class="reu-acoes"><button type="button" class="btn-primary" id="reu-ver-video">${icon('play')} Assistir aqui</button><a class="btn-outline" href="${escapeHtml(r.video_url)}" target="_blank" rel="noopener">${icon('externallink')} Abrir no Google Drive</a></div>`)
-      : '<p class="muted">A gravação ainda está sendo processada pelo Google. Ela entra aqui sozinha.</p>'}
-  </section>
+  ${/* os botões do vídeo ficam junto de Evento na agenda e Anotações; o bloco só aparece com o vídeo aberto ou enquanto a gravação processa */ ''}
+  ${vid ? (REU_UI.verVideo ? `<section class="reu-bloco"><div class="reu-bloco-tit">${icon('video')} Vídeo da reunião</div><div class="reu-video"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(vid)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe></div><p class="muted reu-dica">O vídeo abre pelo Google Drive. Se aparecer pedido de acesso, entre com o e-mail da Ascentria.</p></section>` : '')
+      : `<section class="reu-bloco"><div class="reu-bloco-tit">${icon('video')} Vídeo da reunião</div><p class="muted">A gravação ainda está sendo processada pelo Google. Ela entra aqui sozinha.</p></section>`}
   <section class="reu-bloco"><div class="reu-bloco-tit">${icon('check')} Ata da reunião ${ataEditavel && r.ata && !REU_UI.editando ? `<button type="button" class="btn-outline reu-mini" id="reu-editar">${icon('edit')} Ajustar ata</button>` : ''}</div>
     ${REU_UI.editando ? reuAtaEditorHtml(r) : reuAtaHtml(r)}
     ${reuSocio() && ass.length && r.ata ? '<p class="muted reu-dica">A ata não pode mais ser alterada porque já tem concordância registrada.</p>' : ''}
@@ -26120,13 +26127,13 @@ function reuDetalheHtml(r){
     ${devo && r.ata ? `<div class="reu-assinar"><label>Observação (opcional)<input type="text" id="reu-obs" maxlength="300" placeholder="Algum comentário sobre a ata?"></label>
       <label class="reu-chk"><input type="checkbox" id="reu-li"> Li a ata e concordo com o que foi registrado.</label>
       <button type="button" class="btn-primary" id="reu-assinar" disabled>Assinar concordância como ${escapeHtml((currentUserProfile||{}).name||'')}</button></div>` : ''}
-    ${reuSouMurilo() ? `<div class="reu-enviar">
+  </section>
+    ${reuSouMurilo() ? `<div class="reu-enviar reu-enviar-fora">
       ${REU_UI.enviando ? `<div class="reu-enviar-box"><b>Enviar para concordância</b><p class="muted">A pessoa passa a ver esta reunião (vídeo, transcrição e ata) e assina a concordância.</p>
         ${naoSocios.length ? naoSocios.map(p=>`<label class="reu-chk"><input type="checkbox" data-reu-env="${p.id}" ${jaEnv.has(p.id)?'checked disabled':''}> ${escapeHtml(p.name)}${jaEnv.has(p.id)?' <span class="muted">(já enviada)</span>':''}</label>`).join('') : '<p class="muted">Nenhuma outra pessoa do time encontrada.</p>'}
         <div class="reu-acoes"><button type="button" class="btn-primary" id="reu-env-ok">Enviar</button><button type="button" class="btn-outline" id="reu-env-cancel">Cancelar</button></div></div>`
       : `<button type="button" class="btn-outline" id="reu-env-abrir">${icon('send')} Enviar para alguém do time concordar</button>`}
-    </div>` : ''}
-  </section>`;
+    </div>` : ''}`;
 }
 function reuLinhas(id){ return (document.getElementById(id).value||'').split('\n').map(x=>x.trim()).filter(Boolean); }
 function reuDetalheBind(el, r){
