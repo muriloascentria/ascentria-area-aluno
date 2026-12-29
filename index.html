@@ -4906,6 +4906,10 @@
   .fs-cab-rec .vg-sec-toggle{margin-left:auto;flex-shrink:0;}
   .fs-tit{font-weight:600;font-size:15px;letter-spacing:.04em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .fs-conta{font-weight:500;font-size:12.5px;color:var(--text-dim);}
+  /* 29/12/2026 (Murilo): padrão da plataforma: ícone na frente do título (nunca em cima); a contagem fica embaixo, alinhada com o título */
+  .fs-cab-rec .fs-tit{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:6px;align-items:center;}
+  .fs-cab-rec .fs-tit > .icon{grid-column:1;}
+  .fs-cab-rec .fs-tit > .fs-conta{grid-column:2;}
   .fs-semanas{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;}
   /* celular: semanas e dias numa linha só, deslizando para o lado (a escolhida fica centralizada) */
   @media (max-width:640px){
@@ -4970,7 +4974,7 @@
   .fs-linha:has(.fs-pilha){flex-wrap:nowrap;align-items:flex-start;padding:12px 14px;}
   .fs-linha:has(.fs-pilha) .fs-sinal{margin-top:7px;}
   .fs-pilha{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;flex:1;}
-  .fs-tit{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .fs-tit2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
   .fs-tag{margin:0 !important;display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px !important;font-weight:700;letter-spacing:.03em;}
   .fs-tag.pend{background:color-mix(in srgb, var(--danger) 14%, transparent);color:var(--danger) !important;}
   .fs-tag.ok{background:color-mix(in srgb, var(--success) 14%, transparent);color:var(--success) !important;}
@@ -23043,7 +23047,7 @@ function fsLideresHtml(semana){
       : (minha ? 'Toque para preencher' : (aberta ? 'Ainda não enviado' : 'Não enviado'));
     return `<div class="fs-item ${l?'ok':'pend'}">
       <button type="button" class="fs-linha" data-fs-abrir="${escapeAttr(chave)}" ${l||minha?'':'disabled'}>
-        <span class="fs-sinal"></span><span class="fs-pilha"><span class="fs-tit"><b>${escapeHtml(c.area)}</b><span class="fs-quem">${escapeHtml(c.pessoa)}</span></span>
+        <span class="fs-sinal"></span><span class="fs-pilha"><span class="fs-tit2"><b>${escapeHtml(c.area)}</b><span class="fs-quem">${escapeHtml(c.pessoa)}</span></span>
         <span class="fs-st fs-tag ${l?'ok':'pend'}">${st}</span></span>
       </button>
       ${aberto && minha ? `<div style="padding:4px 14px 14px">${fsFormHtml(c, semana)}</div>` : (l && aberto ? `<dl class="fs-resp">${c.campos.map(([k,rot])=>`<dt>${escapeHtml(rot)}</dt><dd>${escapeHtml((l.respostas||{})[k]||'—')}</dd>`).join('')}</dl>` : '')}
