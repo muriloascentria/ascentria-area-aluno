@@ -145,6 +145,12 @@
   .sh-seta.mini{width:20px;height:20px;box-shadow:0 1px 6px rgba(0,0,0,.3);}
   .sh-seta.mini::before{width:5px;height:5px;border-width:1.5px;margin-left:-2px;}
   .sh-seta.mini.esq::before{margin-left:2px;}
+  #ptr-ind{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;width:34px;height:34px;margin-top:-44px;border-radius:50%;background:var(--bg-elev);border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;opacity:0;transform:translate(-50%,0);transition:opacity .15s;pointer-events:none;}
+  #ptr-ind.vis{opacity:1;}
+  #ptr-ind span{width:16px;height:16px;border-radius:50%;border:2px solid var(--text-mute);border-top-color:transparent;transition:border-color .15s;}
+  #ptr-ind.pronto span{border-color:var(--accent);border-top-color:transparent;}
+  #ptr-ind.girando span{animation:ptrGira .7s linear infinite;}
+  @keyframes ptrGira{to{transform:rotate(360deg);}}
   #app-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:2000;display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#f2f1ea;color:#0b0b0a;font-size:13.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;white-space:nowrap;}
   #app-toast.show{opacity:1;transform:translate(-50%,0);}
   #app-toast .icon{width:15px;height:15px;stroke:#2f7a3a;}
@@ -459,7 +465,7 @@
   .icon-btn{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg-card);color:var(--text-dim);position:relative;flex-shrink:0;}
   .icon-btn:hover{color:var(--text);}
   #menu-btn{display:none;}
-  #refresh-btn{display:none;}
+  #refresh-btn{display:none !important;} /* 29/12/2026 (Murilo): sem botão Atualizar no topo; atualizar é nativo (arrastar para baixo no celular, recarregar no computador) */
   /* Celular deitado: só o vídeo pode ficar na horizontal; o resto do app pede para voltar à vertical */
   #gire-aviso{display:none;position:fixed;inset:0;z-index:2147483000;background:var(--bg,#171813);color:var(--text,#eee);flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;}
   #gire-aviso svg{width:44px;height:44px;color:var(--accent,#8d916f);transform:rotate(90deg);animation:gireVolta 1.6s ease-in-out infinite;}
@@ -10149,6 +10155,37 @@ function setupNav(){
     try{ if(navigator.serviceWorker){ const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r=>r.update().catch(()=>{}))); } }catch(e){}
     location.reload();
   });
+  /* 29/12/2026 (Murilo): atualizar de forma nativa, para todos (equipe, alunos e mentorados):
+     - ao recarregar a página (F5 / Cmd+R no computador, ou recarregar no celular) volta para a mesma aba;
+     - no celular, arrastar a tela para baixo estando no topo atualiza (como nos apps);
+     - ao voltar para o app depois de um tempo fora, procura a versão mais nova em segundo plano. */
+  window.addEventListener('pagehide', ()=>{ try{ if(typeof currentView!=='undefined' && currentView) sessionStorage.setItem('voltar_aba', JSON.stringify({ v:currentView, r:currentRole, s:currentStudentId })); }catch(e){} });
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ try{ if(navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update().catch(()=>{}))); }catch(e){} } });
+  (function(){
+    const ind = document.createElement('div'); ind.id = 'ptr-ind'; ind.innerHTML = '<span></span>'; document.body.appendChild(ind);
+    let y0 = null, dy = 0, ativo = false;
+    const bloqueado = el=>{ for(let n = el; n && n!==document.body; n = n.parentElement){ if(n.matches && n.matches('input, textarea, select, [contenteditable="true"], .modal, .modal-backdrop.open, [role="dialog"], video, iframe, canvas, .sidebar.open')) return true; if(n.scrollTop > 0) return true; } return false; };
+    document.addEventListener('touchstart', e=>{
+      if(e.touches.length!==1 || window.scrollY > 0 || document.querySelector('#modal-backdrop.open') || bloqueado(e.target)){ y0 = null; return; }
+      y0 = e.touches[0].clientY; dy = 0; ativo = false;
+    }, {passive:true});
+    document.addEventListener('touchmove', e=>{
+      if(y0===null) return;
+      dy = e.touches[0].clientY - y0;
+      if(dy <= 0 || window.scrollY > 0){ ind.style.transform = ''; ind.classList.remove('vis','pronto'); return; }
+      const d = Math.min(dy*0.5, 80);
+      ind.classList.add('vis'); ind.style.transform = `translate(-50%, ${d}px)`;
+      ativo = d >= 60; ind.classList.toggle('pronto', ativo);
+    }, {passive:true});
+    document.addEventListener('touchend', async ()=>{
+      if(y0===null) return; y0 = null;
+      if(!ativo){ ind.style.transform = ''; ind.classList.remove('vis','pronto'); return; }
+      ind.classList.add('girando');
+      try{ if(typeof currentView!=='undefined' && currentView) sessionStorage.setItem('voltar_aba', JSON.stringify({ v:currentView, r:currentRole, s:currentStudentId })); }catch(e){}
+      try{ if(navigator.serviceWorker){ const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r=>r.update().catch(()=>{}))); } }catch(e){}
+      location.reload();
+    });
+  })();
   /* Celular: arrastar o dedo da esquerda para a direita abre o menu; da direita para a esquerda, com o menu aberto, fecha.
      Não atrapalha o que já rola para os lados (fileiras de aulas, tabelas), campos de texto nem janelas abertas. */
   (function(){
@@ -24155,7 +24192,7 @@ function ctSecaoHtml(){
   else corpo = `
     <div class="gt-topo">
       <p class="section-sub" style="margin:0">Contratos do time, visíveis só para os sócios. As funções vêm da Gestão do Time. Como nas atas, <b>cada sócio valida cada contrato</b>: a validação pendente vira tarefa automática e conclui sozinha. Se o link do contrato mudar, todos validam de novo.</p>
-      <button type="button" class="btn-outline gt-atualizar" id="ct-atualizar">${icon('check','tiny')} Atualizar</button>
+
     </div>
     ${pend.length ? `<div class="pol-alerta">${icon('bell','tiny')} <span><b>${pend.length} ${pend.length===1?'contrato aguarda':'contratos aguardam'} a sua validação:</b> ${pend.map(c=>`<button type="button" class="link-btn" data-ct-validar="${c.id}">${escapeHtml(c.nome)}</button>`).join(', ')}</span></div>` : ''}
     ${CT_SECOES.map(s=>{ const arr = CT.lista.filter(c=>c.situacao===s.id);
@@ -24300,7 +24337,7 @@ function renderGestaoTime(){
       <div>
         <p class="section-sub" style="margin-top:0">Funções e rotina de cada pessoa. As listas chegam sozinhas nas Tarefas de cada um: <b>diárias às 7h, de segunda a sexta</b>, <b>semanais às 7h de sexta</b> e <b>mensais às 7h do dia 1º</b>. Toque numa pessoa para ver as tarefas e a evolução.</p>
       </div>
-      <button type="button" class="btn-outline gt-atualizar" id="gt-atualizar">${icon('check','tiny')} Atualizar</button>
+
     </div>
     ${fsReuniaoHtml()}
     ${fsPainelMuriloHtml()}
@@ -24325,7 +24362,7 @@ function renderGestaoTime(){
   gaBind(el);
   comCt();
   el.querySelectorAll('[data-gt-pessoa]').forEach(b=>b.addEventListener('click', ()=>{ GT.pessoa = b.dataset.gtPessoa; GT.freq = 'diaria'; renderGestaoTime(); window.scrollTo(0,0); }));
-  document.getElementById('gt-atualizar').addEventListener('click', ()=>{ gtCarregar(true); fsCarregar(true); });
+  { const gta = document.getElementById('gt-atualizar'); if(gta) gta.addEventListener('click', ()=>{ gtCarregar(true); fsCarregar(true); }); }
   fsBindMurilo(el);
 }
 /* ================= MINHAS ANÁLISES (só o Murilo) =================
