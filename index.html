@@ -1051,14 +1051,14 @@
   .rf-cob-it small{display:block;color:var(--text-mute);font-size:12px;margin-top:3px;}
   .rf-cob-it .btn-mini{font-size:12px;}
   /* 29/12/2026: item da cobrança com o nome ocupando a largura e as ações (tag do eCRM + Registrar cobrança) à direita */
-  .rf-cob-it{flex-wrap:wrap;align-items:center;}
-  .rf-cob-info{flex:1 1 260px;min-width:0;}
-  .rf-cob-acoes{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto;}
+  .rf-cob-it{flex-direction:column;align-items:flex-start !important;gap:10px;}
+  .rf-cob-info{width:100%;min-width:0;}
+  .rf-cob-bts{display:flex;gap:6px;flex-wrap:wrap;}
+  .rf-cob-tag{display:flex;justify-content:flex-start;}
   .rf-cob-ult{color:var(--success) !important;}
   .rf-cob-ult .icon{width:11px;height:11px;vertical-align:-1px;}
   .rf-cob-sem{font-size:11px;color:var(--text-mute);}
   .cob-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media (max-width:560px){ .rf-cob-info{flex-basis:100%;} .rf-cob-acoes{width:100%;} }
   .rf-sol-cob .rf-sol-num{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;}
   .rf-cen{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:12.5px;color:var(--text-dim);}
   .rf-cen .role-toggle{display:inline-flex;flex-wrap:wrap;}
@@ -27209,6 +27209,13 @@ function rfWaLink(tel, nome, itens){
 /* 29/12/2026 (Murilo): Registrar cobrança direto do Radar Financeiro. A cobrança vai para o Registro de
    Cobranças Financeiras do aluno (tabela cobranca_registros) e, por consequência, aparece também na linha do
    tempo da seção "Radar e caso" (rcLinhaTempo lê o mesmo registro). Responsável = quem está registrando. */
+/* Parcela sem aluno vinculado no Financeiro: tenta achar o aluno pelo nome completo. */
+function rfCobAcharAluno(nome){
+  const n = x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  const alvo = n(nome); if(!alvo) return null;
+  const s = (typeof STUDENTS!=='undefined' ? STUDENTS : []).find(x=>n(x.name)===alvo);
+  return s ? s.id : null;
+}
 function rfCobUltima(sid){ const c = sid && COBRANCAS[sid]; return c && c.lista && c.lista.length ? c.lista[0] : null; }
 let RF_COB_PRE = false;
 async function rfCobPrecarregar(grupos){
@@ -27279,6 +27286,7 @@ function rfCobrancaModal(g){
   });
 }
 document.addEventListener('click', e=>{
+  const a = e.target.closest && e.target.closest('[data-rf-acomp]'); if(a){ abrirAcompanhamento(a.dataset.rfAcomp); return; }
   const b = e.target.closest && e.target.closest('[data-rf-cobrar]'); if(!b) return;
   const g = (RF._cobranca||[])[Number(b.dataset.rfCobrar)]; if(g && g.sid) rfCobrancaModal(g);
 });
@@ -27295,7 +27303,7 @@ function rfSolucoesHtml(C){
   if(S.cobranca.length){
     const cobre = S.deficit>0 ? Math.min(100, Math.round(C.atrasoTotal/S.deficit*100)) : null;
     cards.push(`<div class="rf-sol rf-sol-cob"><div class="rf-sol-hd"><b>1. Cobrar o que já venceu</b><span class="rf-sol-num">${br(C.atrasoTotal)}</span></div><p>É o dinheiro mais rápido: já foi vendido e só falta entrar.${cobre!==null ? ` Sozinho, cobre ${cobre}% do buraco de ${rfMesNome(S.mesAperto)}.` : ''}</p>
-      <div class="rf-cob">${S.cobranca.map((g,gi)=>{ const ult = rfCobUltima(g.sid); return `<div class="rf-cob-it"><div class="rf-cob-info"><b>${escapeHtml(g.nome)}</b><small>${g.itens.length} parcela${g.itens.length>1?'s':''} · ${br(g.total)} · desde ${tzDataCurta(g.itens[0].data_vencimento)}</small>${ult ? `<small class="rf-cob-ult">${icon('check','tiny')} Última cobrança em ${formatDateBR(ult.data)} por ${escapeHtml(String(ult.responsavel||'').split(' ')[0])}${ult.resultado ? ' · '+escapeHtml(COB_RESULTADOS[ult.resultado]||ult.resultado) : ''}</small>` : ''}</div><div class="rf-cob-acoes">${rfCrmTagHtml(g)}${g.sid ? `<button type="button" class="btn-mini rc-btn" data-rf-cobrar="${gi}">${icon('money','tiny')}<span> Registrar cobrança</span></button>` : `<span class="rf-cob-sem" title="A cobrança fica no Registro de Cobranças do aluno; esta pessoa não tem cadastro de aluno no Plat">Sem cadastro de aluno</span>`}</div></div>`; }).join('')}</div></div>`);
+      <div class="rf-cob">${S.cobranca.map((g,gi)=>{ if(!g.sid) g.sid = rfCobAcharAluno(g.nome); const ult = rfCobUltima(g.sid); return `<div class="rf-cob-it"><div class="rf-cob-info"><b>${escapeHtml(g.nome)}</b><small>${g.itens.length} parcela${g.itens.length>1?'s':''} · ${br(g.total)} · desde ${tzDataCurta(g.itens[0].data_vencimento)}</small>${ult ? `<small class="rf-cob-ult">${icon('check','tiny')} Última cobrança em ${formatDateBR(ult.data)} por ${escapeHtml(String(ult.responsavel||'').split(' ')[0])}${ult.resultado ? ' · '+escapeHtml(COB_RESULTADOS[ult.resultado]||ult.resultado) : ''}</small>` : ''}</div>${g.sid ? `<div class="rf-cob-bts"><button type="button" class="btn-mini" data-rf-acomp="${escapeAttr(g.sid)}">${icon('chart','tiny')}<span> Acompanhamento</span></button><button type="button" class="btn-mini rc-btn" data-rf-cobrar="${gi}">${icon('money','tiny')}<span> Registrar cobrança</span></button></div>` : `<small class="rf-cob-sem">Sem cadastro de aluno no Plat: a cobrança não pode ser registrada aqui.</small>`}<div class="rf-cob-tag">${rfCrmTagHtml(g)}</div></div>`; }).join('')}</div></div>`);
     RF._cobranca = S.cobranca; rfCobPrecarregar(S.cobranca);
   }
   let nro = S.cobranca.length ? 2 : 1;
