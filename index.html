@@ -1024,6 +1024,15 @@
   .rf-cob-it b{font-size:13.5px;font-weight:700;color:var(--text);}
   .rf-cob-it small{display:block;color:var(--text-mute);font-size:12px;margin-top:3px;}
   .rf-cob-it .btn-mini{font-size:12px;}
+  /* 29/12/2026: item da cobrança com o nome ocupando a largura e as ações (tag do eCRM + Registrar cobrança) à direita */
+  .rf-cob-it{flex-wrap:wrap;align-items:center;}
+  .rf-cob-info{flex:1 1 260px;min-width:0;}
+  .rf-cob-acoes{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto;}
+  .rf-cob-ult{color:var(--success) !important;}
+  .rf-cob-ult .icon{width:11px;height:11px;vertical-align:-1px;}
+  .rf-cob-sem{font-size:11px;color:var(--text-mute);}
+  .cob-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:560px){ .rf-cob-info{flex-basis:100%;} .rf-cob-acoes{width:100%;} }
   .rf-sol-cob .rf-sol-num{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;}
   .rf-cen{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:12.5px;color:var(--text-dim);}
   .rf-cen .role-toggle{display:inline-flex;flex-wrap:wrap;}
@@ -1495,6 +1504,9 @@
   .treino-mark .icon{width:14px;height:14px;}
   .ps-table th.treino-col,.ps-table td.treino-col,.treino-col{text-align:center;white-space:nowrap;vertical-align:middle;}
   .check-table th.an-col-mark,.check-table td.an-col-mark{text-align:center;vertical-align:middle;}
+  /* 29/12/2026 (Murilo): Treinamento Time com linhas em duas tonalidades e tudo centralizado na altura da linha */
+  .treino-tab tbody tr > td{vertical-align:middle !important;padding-top:10px;padding-bottom:10px;}
+  .treino-tab tbody tr:nth-child(even) > td{background:color-mix(in srgb, var(--text) 5%, transparent);}
   .treino-pessoa{border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-top:10px;}
   .treino-pessoa.locked{opacity:.75;}
   .treino-pessoa .hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:700;}
@@ -27146,6 +27158,82 @@ function rfWaLink(tel, nome, itens){
   const txt = `Oi, ${prim}! Tudo bem? 😊\n\nPassando para lembrar ${itens.length>1?'das parcelas que estão em aberto':'da parcela que está em aberto'} da mentoria:\n${lista}\n\nSe já pagou, me manda o comprovante que eu dou baixa por aqui. Se precisar combinar uma nova data, me fala que a gente ajusta. Obrigado!`;
   return 'https://wa.me/'+d+'?text='+encodeURIComponent(txt);
 }
+/* 29/12/2026 (Murilo): Registrar cobrança direto do Radar Financeiro. A cobrança vai para o Registro de
+   Cobranças Financeiras do aluno (tabela cobranca_registros) e, por consequência, aparece também na linha do
+   tempo da seção "Radar e caso" (rcLinhaTempo lê o mesmo registro). Responsável = quem está registrando. */
+function rfCobUltima(sid){ const c = sid && COBRANCAS[sid]; return c && c.lista && c.lista.length ? c.lista[0] : null; }
+let RF_COB_PRE = false;
+async function rfCobPrecarregar(grupos){
+  if(RF_COB_PRE) return;
+  const sids = grupos.map(g=>g.sid).filter(x=>x && !(COBRANCAS[x] && COBRANCAS[x].lista));
+  if(!sids.length) return;
+  RF_COB_PRE = true;
+  try{
+    const { data, error } = await sb.from('cobranca_registros').select('*').in('student_id', sids).order('data', {ascending:false}).order('id', {ascending:false});
+    if(error) throw error;
+    sids.forEach(id=>{ COBRANCAS[id] = { carregando:false, lista:(data||[]).filter(r=>r.student_id===id) }; });
+    if(currentView==='radarfin' || document.querySelector('.rf-cob')) renderRadarFin();
+  }catch(e){ console.warn('cobranças radar', e); }
+  finally{ RF_COB_PRE = false; }
+}
+const COB_PESSOAS = ['Mariane','Carmem Goretty','Murilo Pedroso','Diego Eller','Sandra Bublitz','Viviane da Silva'];
+function cobQuemSou(){
+  const nome = (currentUser && PEOPLE[currentUser.id] && PEOPLE[currentUser.id].name) || '';
+  const prim = nome.split(' ')[0].toLowerCase();
+  return COB_PESSOAS.find(p=>p.split(' ')[0].toLowerCase()===prim) || nome || 'Mariane';
+}
+const COB_RES_CARDS = [['pago','Pago','Pagou ou mandou o comprovante.','ok'],['prometeu','Prometeu pagar','Deu uma data para pagar.','alerta'],['negociado','Negociado','Combinamos novas datas ou valores.','alerta'],['sem_resposta','Sem resposta','Não respondeu à cobrança.','risco'],['recusou','Recusou pagar','Disse que não vai pagar.','risco'],['juridico','Encaminhado ao jurídico','Sai da cobrança amigável.','risco']];
+function rfCobrancaModal(g){
+  const prim = String(g.nome||'').split(' ')[0];
+  const hoje = (()=>{ const d = new Date(Date.now()-3*3600e3); return d.toISOString().slice(0,10); })();
+  const parcelas = g.itens.map(a=>`${a.parcela_num ? a.parcela_num+'/'+(a.parcela_total||'?')+' ' : ''}(venc. ${tzDataCurta(a.data_vencimento)})`).join(', ');
+  const eu = cobQuemSou();
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-body form-modal rc-modal">
+      <div class="cat">Radar Financeiro · ${escapeHtml(g.nome)}</div>
+      <h3>Registrar cobrança</h3>
+      <div class="field full" role="radiogroup" aria-label="Como foi a cobrança"><label>Como foi a cobrança?</label>
+        <div class="rc-cards">${COB_RES_CARDS.map(([k,l,h,t])=>`<label class="rc-card ${t}"><input type="radio" name="cob-res" value="${k}"><span class="rc-card-dot" aria-hidden="true"></span><span class="rc-card-txt"><strong>${escapeHtml(l)}</strong><small>${escapeHtml(h)}</small></span></label>`).join('')}</div></div>
+      <div class="field full"><label>Canal</label><select class="ps-input rc-select" id="cob-canal">${Object.entries(COB_CANAIS).filter(([k])=>k!=='plat').map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+      <div class="cob-2col">
+        <div class="field"><label>Valor cobrado (R$)</label><input class="ps-input" type="number" step="0.01" min="0" id="cob-valor" value="${(Math.round(g.total*100)/100).toFixed(2)}"></div>
+        <div class="field"><label>Data da cobrança</label><input class="ps-input" type="date" id="cob-data" value="${hoje}"></div>
+      </div>
+      <div class="field full"><label>Parcelas cobradas</label><input class="ps-input" type="text" id="cob-parc" value="${escapeAttr(parcelas)}"></div>
+      <div class="field full"><label>Observação <span class="rc-opc">(OPCIONAL)</span></label><textarea class="ps-input" id="cob-obs" rows="3" placeholder="O que foi enviado, o que ${escapeHtml(prim)} respondeu, o que foi combinado…"></textarea></div>
+      <div class="field full" id="cob-prox-box"><label>Próximo passo em</label><input class="ps-input" type="date" id="cob-prox" value="${rcMaisDias(7)}"></div>
+      <div class="field full"><label>Quem cobrou</label><select class="ps-input rc-select" id="cob-resp">${selectOpts(COB_PESSOAS.includes(eu) ? COB_PESSOAS : [eu].concat(COB_PESSOAS), eu)}</select></div>
+      <p class="rc-dest">Fica no Registro de Cobranças de ${escapeHtml(prim)} e na linha do tempo do Radar e caso.</p>
+      <div class="modal-actions rc-acoes"><button type="button" class="btn-outline" id="cob-cancelar">Cancelar</button><button type="button" class="btn-accent" id="cob-salvar">${icon('check','tiny')} Salvar</button></div>
+    </div>`;
+  modalReturnTo = null; modalCloseGuard = null;
+  document.getElementById('modal-backdrop').classList.add('open');
+  const q = sel=>document.querySelector('#modal '+sel);
+  const res = ()=>{ const r = document.querySelector('#modal input[name="cob-res"]:checked'); return r ? r.value : ''; };
+  document.querySelectorAll('#modal input[name="cob-res"]').forEach(r=>r.addEventListener('change', ()=>{ q('#cob-prox-box').hidden = ['pago','juridico'].includes(res()); }));
+  q('#cob-cancelar').addEventListener('click', closeModal);
+  q('#cob-salvar').addEventListener('click', async (e)=>{
+    const r = res();
+    if(!r){ showAppAviso('Escolha como foi a cobrança.'); return; }
+    const obs = q('#cob-obs').value.trim(), canal = q('#cob-canal').value;
+    const valorTxt = q('#cob-valor').value.trim();
+    const reg = { student_id:g.sid, data:q('#cob-data').value || hoje, canal, responsavel:q('#cob-resp').value || eu,
+      valor: valorTxt==='' ? null : Number(valorTxt.replace(',','.')), parcelas:q('#cob-parc').value.trim() || null, resultado:r,
+      proximo_passo: ['pago','juridico'].includes(r) ? null : (q('#cob-prox').value || null),
+      resumo: obs || `Cobrança por ${COB_CANAIS[canal]||canal}: ${COB_RESULTADOS[r]||r}.` };
+    const btn = e.currentTarget; btn.disabled = true; btn.textContent = 'Salvando…';
+    const { data, error } = await sb.from('cobranca_registros').insert(reg).select().single();
+    if(error){ showAppAviso('Não foi possível salvar: '+(error.message||'')); btn.disabled = false; btn.innerHTML = `${icon('check','tiny')} Salvar`; return; }
+    const c = COBRANCAS[g.sid] || (COBRANCAS[g.sid] = { lista:[] });
+    c.lista = [data].concat(c.lista||[]);
+    reallyCloseModal(); appToast('Alteração salva');
+    renderRadarFin();
+  });
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('[data-rf-cobrar]'); if(!b) return;
+  const g = (RF._cobranca||[])[Number(b.dataset.rfCobrar)]; if(g && g.sid) rfCobrancaModal(g);
+});
 function rfSolucoesHtml(C){
   const S = C.sol; const br = v=>formatBRL(v); const n1 = v=>String(Math.round(v*10)/10).replace('.',',');
   const cards = [];
@@ -27159,7 +27247,8 @@ function rfSolucoesHtml(C){
   if(S.cobranca.length){
     const cobre = S.deficit>0 ? Math.min(100, Math.round(C.atrasoTotal/S.deficit*100)) : null;
     cards.push(`<div class="rf-sol rf-sol-cob"><div class="rf-sol-hd"><b>1. Cobrar o que já venceu</b><span class="rf-sol-num">${br(C.atrasoTotal)}</span></div><p>É o dinheiro mais rápido: já foi vendido e só falta entrar.${cobre!==null ? ` Sozinho, cobre ${cobre}% do buraco de ${rfMesNome(S.mesAperto)}.` : ''}</p>
-      <div class="rf-cob">${S.cobranca.map(g=>`<div class="rf-cob-it"><div><b>${escapeHtml(g.nome)}</b><small>${g.itens.length} parcela${g.itens.length>1?'s':''} · ${br(g.total)} · desde ${tzDataCurta(g.itens[0].data_vencimento)}</small></div>${rfCrmTagHtml(g)}</div>`).join('')}</div></div>`);
+      <div class="rf-cob">${S.cobranca.map((g,gi)=>{ const ult = rfCobUltima(g.sid); return `<div class="rf-cob-it"><div class="rf-cob-info"><b>${escapeHtml(g.nome)}</b><small>${g.itens.length} parcela${g.itens.length>1?'s':''} · ${br(g.total)} · desde ${tzDataCurta(g.itens[0].data_vencimento)}</small>${ult ? `<small class="rf-cob-ult">${icon('check','tiny')} Última cobrança em ${formatDateBR(ult.data)} por ${escapeHtml(String(ult.responsavel||'').split(' ')[0])}${ult.resultado ? ' · '+escapeHtml(COB_RESULTADOS[ult.resultado]||ult.resultado) : ''}</small>` : ''}</div><div class="rf-cob-acoes">${rfCrmTagHtml(g)}${g.sid ? `<button type="button" class="btn-mini rc-btn" data-rf-cobrar="${gi}">${icon('money','tiny')}<span> Registrar cobrança</span></button>` : `<span class="rf-cob-sem" title="A cobrança fica no Registro de Cobranças do aluno; esta pessoa não tem cadastro de aluno no Plat">Sem cadastro de aluno</span>`}</div></div>`; }).join('')}</div></div>`);
+    RF._cobranca = S.cobranca; rfCobPrecarregar(S.cobranca);
   }
   let nro = S.cobranca.length ? 2 : 1;
   // 2. Pró-labore
@@ -30236,6 +30325,9 @@ function rcLinhaTempo(s){
   (s.contatos||[]).forEach(c=>{ if(c.sessionId && sessIds.has(String(c.sessionId))) return; const iso = rcDataIso(c.data); if(iso && !/pelo Radar/.test(c.resumo||'')) add(iso+'T12:00:00-03:00', c.tipo==='whatsapp' ? 'comment' : 'video', c.tipo==='whatsapp' ? 'Contato por WhatsApp' : 'Encontro', c.resumo||'', c.responsavel||''); });
   (s.sessions||[]).forEach(x=>{ const iso = rcDataIso(x.date); if(iso) add(iso+'T12:00:00-03:00', 'video', (!x.title || /^Encontro registrado/i.test(x.title)) ? 'Encontro 1:1' : x.title, String(x.notes||''), x.responsavel||''); });
   (s.registrosInternos||[]).forEach(r=>{ if(/^Devolutiva do Desenvolvimento \(Radar\)/.test(r.texto||'')) return; const iso = r.criadoEm || (rcDataIso(r.data) ? rcDataIso(r.data)+'T12:00:00-03:00' : ''); add(iso, 'lock', 'Registro interno', String(r.texto||''), r.autorNome||''); });
+  /* 29/12/2026: cobranças do Registro de Cobranças Financeiras também entram na linha do tempo */
+  { const cb = COBRANCAS[s.id]; if(!cb) cobCarregar(s.id);
+    ((cb && cb.lista)||[]).forEach(r=>add(r.created_at || (r.data+'T12:00:00-03:00'), 'money', `Cobrança · ${COB_CANAIS[r.canal]||r.canal}${r.resultado ? ' · '+(COB_RESULTADOS[r.resultado]||r.resultado) : ''}`, [r.valor!=null ? formatBRL(Number(r.valor))+(r.parcelas ? ' · '+r.parcelas : '') : (r.parcelas||''), r.resumo||'', r.proximo_passo ? 'Próximo passo em '+formatDateBR(r.proximo_passo) : ''].filter(Boolean).join('\n'), String(r.responsavel||'').split(' ')[0])); }
   ((typeof NPS_UI!=='undefined' && NPS_UI.rows)||[]).filter(n=>n.aluno_id===s.id).forEach(n=>add(n.created_at, 'chart', `NPS: nota ${n.nota} aos ${n.marco} meses`, n.comentario||'', ''));
   return it.sort((a,b)=>b.ts-a.ts);
 }
@@ -33247,7 +33339,7 @@ function renderTreinamento(){
   el.innerHTML = `
     <h2 class="section-title">${icon('play')} Treinamento Time</h2>
     <p class="section-sub">${aulas.length} aula(s) de treinamento. ${souDoTime? 'Clique em <strong>Abrir</strong> para assistir e registrar o que você aprendeu — o seu X vira ✓ quando salvar.' : 'Clique em <strong>Abrir</strong> para assistir e ver os registros do time.'}</p>
-    <div class="table-wrap"><table class="ps-table">
+    <div class="table-wrap"><table class="ps-table treino-tab">
       <thead><tr><th>Aula</th>${TREINO_TIME.map(p=>`<th class="treino-col">${escapeHtml(p.nome)}</th>`).join('')}<th></th></tr></thead>
       <tbody>
         ${aulas.map(c=>`<tr>
