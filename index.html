@@ -23363,7 +23363,7 @@ function fsReuniaoHtml(){
   const curto = t=>{ const x = String(t||'').trim().replace(/\s*\n+\s*/g,' · '); return x.length>220 ? x.slice(0,217).trim()+'…' : x; };
   const fechado = !!GT_RECOLHIDOS.reuniao;
   return `<div class="fs-painel fsr">
-    ${fsCabRec('reuniao', 'chart', 'PARA A REUNIÃO ASCENTRIA', 'painel do fechamento · semana de '+escapeHtml(fsRotSemana(sem)))}
+    ${fsCabRec('reuniao', 'chart', 'APRESENTAÇÃO REUNIÃO', 'semana de '+escapeHtml(fsRotSemana(sem)))}
     ${fechado ? '' : `<div class="fsr-botoes"><button type="button" class="btn-accent" id="fsr-apresentar">${icon('play','tiny')} Apresentação para a reunião</button><button type="button" class="btn-outline" id="fsr-copiar">${icon('copy','tiny')} Copiar resumo para a pauta</button></div>
     <div class="fsr-kpis">
       <div class="fsr-kpi ${env.length===itens.length?'ok':''}"><b>${env.length}<small>/${itens.length}</small></b><span>Áreas enviadas</span></div>
@@ -23391,11 +23391,11 @@ function fsPainelMuriloHtml(){
   const n = FS_LISTA.filter(c=>fsLinha(c.uid, atual, c.area)).length;
   const arquivo = [1,2,3,4,5,6,7,8,9,10,11,12].map(fsSemana).filter(x=>x>=FS_INICIO && !fsAberta(x));
   return `<div class="fs-painel">
-    ${fsCabRec('fechamento', 'calendar', 'FECHAMENTO DA SEMANA', aberta ? `${n} de ${FS_LISTA.length} preenchidos · semana passada, ${escapeHtml(fsRotSemana(atual))} · prazo quinta-feira, ${fsDm(fsPrazo(atual))}, às 23h59` : 'nenhuma semana aberta')}
+    ${fsCabRec('fechamento', 'calendar', 'FECHAMENTO', aberta ? `${n} de ${FS_LISTA.length} preenchidos` : 'nenhuma semana aberta')}
     ${GT_RECOLHIDOS.fechamento ? '' : aberta ? fsLideresHtml(atual) : '<div class="gt-atual-det">O fechamento da semana passada foi encerrado na quinta-feira às 23h59 e está no arquivo abaixo. O próximo abre na segunda-feira.</div>'}
   </div>
   ${arquivo.length ? `<div class="fs-painel">
-    ${fsCabRec('arquivo', 'folder', 'ARQUIVO DOS FECHAMENTOS DA SEMANA', arquivo.length+(arquivo.length===1?' semana encerrada':' semanas encerradas'))}
+    ${fsCabRec('arquivo', 'folder', 'ARQUIVO FECHAMENTOS', arquivo.length+(arquivo.length===1?' semana encerrada':' semanas encerradas'))}
     ${GT_RECOLHIDOS.arquivo ? '' : arquivo.map(sem=>{
       /* Semanas encerradas ficam recolhidas (pedido de 28/11/2026); toque no título para abrir. */
       const ab = FS.semAbertas.has(sem), env = FS_LISTA.filter(c=>fsLinha(c.uid, sem, c.area)).length;
