@@ -3824,7 +3824,8 @@
   .rd-msg-btn-diario:hover{background:var(--accent);color:#fff;}
   .rd-msg-env{color:var(--success);display:inline-flex;align-items:center;gap:4px;font-size:11px;}
   .rd-msg-cab{display:flex;flex-direction:column;gap:3px;min-width:0;}
-  .rd-msg-env-baixo{display:flex;} /* 29/12/2026: 'Enviada por… em…' embaixo dos dois botões */
+  .rd-msg-env-baixo{display:flex;}
+  .rd-msg-pend{color:var(--danger) !important;} /* 29/12/2026: 'Enviada por… em…' embaixo dos dois botões */
   .rd-outros-tit{margin-top:8px;font-size:11.5px;color:var(--text-mute);}
   .rd-nr-alerta{margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid #8a8f98;background:rgba(138,143,152,.12);font-size:12px;color:var(--text);}
   .rd-nr-alerta strong{letter-spacing:.4px;}
@@ -30060,7 +30061,7 @@ async function rdRitmoLentoSalvar(sid, on, btn){
 function rdMsgLinhaHtml(s, chave, x, i, rotulo){
   const e = rdEnvioUlt(s.id, chave, i);
   const quem = e && PEOPLE[e.enviado_por] ? PEOPLE[e.enviado_por].name.split(' ')[0] : '';
-  return `<div class="rd-msg-linha"><span class="rd-msg-cab"><span class="rd-msg-rot">${escapeHtml(rotulo)}</span>${e ? `<small class="rd-msg-env rd-msg-env-baixo">${icon('check','tiny')} Enviada${quem?' por '+escapeHtml(quem):''} em ${escapeHtml(tzDataCurta(e.enviado_em))}</small>` : ''}</span>
+  return `<div class="rd-msg-linha"><span class="rd-msg-cab"><span class="rd-msg-rot">${escapeHtml(rotulo)}</span>${e ? `<small class="rd-msg-env rd-msg-env-baixo">${icon('check','tiny')} Enviada${quem?' por '+escapeHtml(quem):''} em ${escapeHtml(tzDataCurta(e.enviado_em))}</small>` : `<small class="rd-msg-env rd-msg-env-baixo rd-msg-pend">Ainda não foi enviada</small>`}</span>
     <span class="rd-msg-acoes">
     <button type="button" class="rd-msg-btn" data-rd-cp="${s.id}|${chave}|${i}">${icon('copy','tiny')}<span>Copiar</span></button>
     <button type="button" class="rd-msg-btn rd-msg-btn-env" data-rd-env="${s.id}|${chave}|${i}">${icon('check','tiny')}<span>Enviado</span></button></span></div>`;
