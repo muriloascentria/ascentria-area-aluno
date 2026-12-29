@@ -23918,9 +23918,9 @@ function renderBancoIdeias(){
       <div class="mc-op-linha bi-filtro"><select class="ps-input mc-op-tipo" data-bi-filtro aria-label="Filtrar por plataforma"><option value="">Todas as plataformas</option>${BI_PRODUTOS.map(t=>`<option ${BI.filtroProd===t?'selected':''}>${t}</option>`).join('')}</select></div>
       <ul class="mc-ideias" style="margin-top:10px">${prodLista.map(x=>biItem(x.id, 'prod', x.feita, 'Já foi feita', `<span class="mc-op-tag bi-tag-${x.produto==='eSIS'?'esis':x.produto==='Ambos'?'ambos':'eplat'}">${escapeHtml(x.produto)}</span> `, x.texto, x.criado_em)).join('') || '<li class="bi-vazio">Nenhuma ideia ainda.</li>'}</ul>`;
   el.innerHTML = `<p class="section-sub" style="margin-top:0">Seus bancos de ideias, num lugar só. Só você vê esta área.</p>
-    ${biSecao('ideias', 'comment', 'BANCO DE IDEIAS DE CONTEÚDO', ideias, `${BI.ideias.filter(i=>!i.usada).length} para usar`)}
-    ${biSecao('oport', 'target', 'BANCO DE OPORTUNIDADES', oport, `${BI.oport.filter(o=>!o.avaliada).length} para avaliar`)}
-    ${biSecao('prod', 'gear', 'BANCO DE IDEIAS PARA O ePLAT E O eSIS', prod, `${BI.prod.filter(x=>!x.feita).length} para fazer`)}`;
+    ${biSecao('ideias', 'comment', 'IDEIAS CONTEÚDO', ideias, `${BI.ideias.filter(i=>!i.usada).length} para usar`)}
+    ${biSecao('oport', 'target', 'OPORTUNIDADES', oport, `${BI.oport.filter(o=>!o.avaliada).length} para avaliar`)}
+    ${biSecao('prod', 'gear', 'IDEIAS ePLAT E eSIS', prod, `${BI.prod.filter(x=>!x.feita).length} para fazer`)}`;
   const TAB = { ideias:['marca_ideias','usada'], oport:['marca_oportunidades','avaliada'], prod:['produto_ideias','feita'] };
   el.querySelectorAll('[data-bi-toggle]').forEach(b=>b.addEventListener('click', ()=>{ const k = b.dataset.biToggle; BI.fechado[k] = !BI.fechado[k]; renderBancoIdeias(); }));
   const f = el.querySelector('[data-bi-filtro]'); if(f) f.addEventListener('change', ()=>{ BI.filtroProd = f.value; renderBancoIdeias(); });
