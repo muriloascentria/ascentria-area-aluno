@@ -169,6 +169,29 @@
   h2.section-title, .ep-config h3, .ep-sec-hd h3, .aniv-bloco-hd strong{text-transform:uppercase;letter-spacing:.06em;}
   table tbody > tr:nth-child(even):not(.no-zebra){background-image:linear-gradient(color-mix(in srgb, var(--text) 5%, transparent), color-mix(in srgb, var(--text) 5%, transparent));}
   table.no-zebra tbody > tr{background-image:none !important;}
+  h2.section-title.saudacao{text-transform:none;letter-spacing:0;}
+  /* 29/12/2026 (Murilo): "Ver a explicação" igual no computador e no celular (antes só tinha estilo no celular) */
+  .ep-nota-det{margin-top:14px;}
+  /* explicações (p.section-sub) recolhidas automaticamente (celular e computador) em "Ver a explicação" */
+  /* respiro de 18px acima e abaixo; colado só quando vem logo depois de um título (regra logo abaixo) */
+  .ep-nota-det.auto-expl{margin:18px 0 18px;}
+  /* respiro igual em toda a plataforma: colado ao título acima (o título já dá o espaço) e 18px até o conteúdo de baixo */
+  .ep-nota-det:first-child,:is(h1,h2,h3,.vg-sec-head,.section-title,.ep-sec-hd) + .ep-nota-det{margin-top:0;}
+  .ep-nota-det:not(:last-child){margin-bottom:18px;}
+  .ep-nota-det.auto-expl > p.kpi-note{margin:10px 0 0 !important;font-size:11.5px !important;line-height:1.5 !important;}
+  .ep-nota-det.auto-expl > p.section-sub{font-size:11.5px !important;color:var(--text-mute) !important;line-height:1.5 !important;margin:10px 0 0 !important;}
+
+  .ep-nota-det summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);}
+  .ep-nota-det summary::-webkit-details-marker{display:none;}
+  .ep-nota-seta{width:15px;height:15px;transition:transform .2s;}
+  .ep-nota-det[open] .ep-nota-seta{transform:rotate(180deg);}
+  .ep-nota-det .ep-nota{margin-top:10px;}
+
+  /* 29/12/2026 (Murilo): no computador, nome da página à esquerda, logo depois do Atualizar */
+  @media (min-width:641px){
+    .topbar{justify-content:flex-start;}
+    .topbar .topbar-title{margin-right:auto;}
+  }
   #ptr-ind{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;width:34px;height:34px;margin-top:-44px;border-radius:50%;background:var(--bg-elev);border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;opacity:0;transform:translate(-50%,0);transition:opacity .15s;pointer-events:none;}
   #ptr-ind.vis{opacity:1;}
   #ptr-ind span{width:16px;height:16px;border-radius:50%;border:2px solid var(--text-mute);border-top-color:transparent;transition:border-color .15s;}
@@ -24814,7 +24837,7 @@ function renderEquipe(){
   const hora = new Date().getHours();
   const saud = hora<12 ? 'Bom dia' : hora<18 ? 'Boa tarde' : 'Boa noite';
   document.getElementById('view-equipe').innerHTML = `
-    <h2 class="section-title" style="margin-top:4px">${saud}${nome? ', '+escapeHtml(nome) : ''}.</h2>
+    <h2 class="section-title saudacao" style="margin-top:4px">${saud}${nome? ', '+escapeHtml(nome) : ''}.</h2>
     <p class="section-sub" style="margin-top:-6px">Escolha por onde começar — são as mesmas áreas do menu lateral.</p>
     ${aniversariantesEquipeHtml()}
     ${eqMetasHtml()}
