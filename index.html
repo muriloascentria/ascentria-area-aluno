@@ -5029,7 +5029,8 @@
   .gt-res-papel{font-weight:700;margin-bottom:4px;}
   .gt-rotulo{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--text-mute);}
   .gt-nota{margin-top:6px;color:var(--text-dim);font-style:italic;}
-  .gt-abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+  .gt-abas{display:flex;flex-wrap:nowrap;gap:4px;margin:14px 0 12px;width:100%;} /* 29/12/2026: Diárias / Semanais / Mensais de margem a margem */
+  .gt-abas > .cf-month-btn{flex:1 1 0;}
   .gt-envio{margin-top:0;}
   .gt-painel{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:14px;margin-bottom:18px;}
   .gt-atual,.gt-evolucao{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:6px;}
@@ -24487,8 +24488,8 @@ function gtRenderPessoa(el){
     <div class="gt-resultados">
       ${papeis.map(pp=>`<div class="gt-resultado"><div class="gt-res-papel">${escapeHtml(pp.nome)}</div>${pp.resultado ? `<div><span class="gt-rotulo">Resultado principal</span> ${escapeHtml(pp.resultado)}</div>` : ''}${pp.nota ? `<div class="gt-nota">${escapeHtml(pp.nota)}</div>` : ''}</div>`).join('')}
     </div>
-    <div class="community-filters gt-abas">
-      ${GT_FREQS.filter(f=>GT.editando || temItens(f.id)).map(f=>`<button type="button" class="filter-tab ${f.id===freq?'active':''}" data-gt-freq="${f.id}">${f.rotulo}</button>`).join('')}
+    <div class="seg gt-abas">
+      ${GT_FREQS.filter(f=>GT.editando || temItens(f.id)).map(f=>`<button type="button" class="cf-month-btn ${f.id===freq?'active':''}" data-gt-freq="${f.id}">${f.rotulo}</button>`).join('')}
     </div>
     <p class="section-sub gt-envio">${escapeHtml(fInfo.envio)}${!p.recebe && freq!=='demanda' ? ` ${escapeHtml(p.nome)} ainda não tem acesso às Tarefas, então nada é enviado.` : ''}</p>
     ${freq!=='demanda' && !GT.editando ? `
