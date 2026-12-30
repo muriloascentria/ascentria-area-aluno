@@ -14729,7 +14729,17 @@ function pfWire(host, sid){
     try{ await pfCadExcluir(sid, kind, id); ['cats','contas','formas'].forEach(k=>{ st[k] = st[k].filter(x=>x.id!==id); }); st.lanc.forEach(l=>{ if(l[key]===id) l[key] = ''; }); re(); appToast('Item removido'); }
     catch(e){ showAppAviso('Não foi possível remover: '+(e.message||'')); }
   });
-  on('[data-pf-conectar]', ()=>pfConectarModal(sid));
+  /* 30/12/2026 (Murilo): conectar ao eSIS é para mentorados ou assinantes do eSIS. Aluna só do Método vê o aviso
+     do app e pode seguir se for assinante do eSIS (o login do eSIS confirma). */
+  on('[data-pf-conectar]', async ()=>{
+    const aluno = getStudent(sid);
+    const soMetodo = aluno && aluno.tier==='curso';
+    if(soMetodo){
+      const ok = await showAppConfirm('Esta função está disponível apenas para mentorados ou assinantes do eSIS.', { title:'Conectar ao eSIS', confirmLabel:'Sou mentorado ou assinante do eSIS', cancelLabel:'Cancelar' });
+      if(!ok) return;
+    }
+    pfConectarModal(sid);
+  });
   on('[data-pf-desconectar]', async ()=>{
     const ok = await showAppConfirm('O Painel volta a usar o financeiro próprio do ePLAT. Os lançamentos do eSIS continuam lá, sem mudança.', { title:'Desconectar o eSIS?', confirmLabel:'Desconectar' });
     if(!ok) return;
