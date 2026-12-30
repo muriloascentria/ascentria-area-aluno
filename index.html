@@ -9161,7 +9161,9 @@ async function enterApp(){
   try{ const raw = sessionStorage.getItem('voltar_aba'); sessionStorage.removeItem('voltar_aba'); voltar = raw ? JSON.parse(raw) : null; }catch(e){ voltar = null; }
   let abaInicial = currentUserRole==='staff' ? 'equipe' : 'inicio';
   try{
-    if(voltar && voltar.v && document.getElementById('view-'+voltar.v) && !gateAlunoAtivo()){
+    const outraConta = voltar && voltar.u && currentUser && voltar.u!==currentUser.id;
+    const abaSoEquipe = voltar && currentUserRole!=='staff' && VIEWS_EQUIPE.includes(voltar.v);
+    if(voltar && voltar.v && !outraConta && !abaSoEquipe && document.getElementById('view-'+voltar.v) && !gateAlunoAtivo()){
       if(currentUserRole==='staff'){
         if(voltar.s && getStudent(voltar.s)) currentStudentId = voltar.s;
         if(voltar.r && voltar.r!==currentRole) setRole(voltar.r);
@@ -10229,14 +10231,14 @@ function setupNav(){
   const rfb = document.getElementById('refresh-btn');
   if(rfb) rfb.addEventListener('click', async ()=>{
     rfb.classList.add('girando');
-    try{ if(typeof currentView!=='undefined' && currentView) sessionStorage.setItem('voltar_aba', JSON.stringify({ v:currentView, r:currentRole, s:currentStudentId })); }catch(e){}
+    try{ if(typeof currentView!=='undefined' && currentView) sessionStorage.setItem('voltar_aba', JSON.stringify({ v:currentView, r:currentRole, s:currentStudentId, u:(currentUser && currentUser.id) || null })); }catch(e){}
     try{ if(navigator.serviceWorker){ const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r=>r.update().catch(()=>{}))); } }catch(e){}
     location.reload();
   });
   /* 29/12/2026 (Murilo): atualizar de forma nativa, para todos (equipe, alunos e mentorados):
      - ao recarregar a página (F5 / Cmd+R no computador, ou recarregar no celular) volta para a mesma aba;
      - ao voltar para o app depois de um tempo fora, procura a versão mais nova em segundo plano. */
-  window.addEventListener('pagehide', ()=>{ try{ if(typeof currentView!=='undefined' && currentView) sessionStorage.setItem('voltar_aba', JSON.stringify({ v:currentView, r:currentRole, s:currentStudentId })); }catch(e){} });
+  window.addEventListener('pagehide', ()=>{ try{ if(window.PT_TROCANDO) return; if(typeof currentView!=='undefined' && currentView) sessionStorage.setItem('voltar_aba', JSON.stringify({ v:currentView, r:currentRole, s:currentStudentId, u:(currentUser && currentUser.id) || null })); }catch(e){} });
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ try{ if(navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update().catch(()=>{}))); }catch(e){} } });
   /* Celular: arrastar o dedo da esquerda para a direita abre o menu; da direita para a esquerda, com o menu aberto, fecha.
      Não atrapalha o que já rola para os lados (fileiras de aulas, tabelas), campos de texto nem janelas abertas. */
@@ -10593,6 +10595,9 @@ function ptCliqueToggle(role){
   setRole(role);
 }
 async function ptTrocar(perfil){
+  /* 29/12/2026: ao trocar de conta (Murilo ⇄ aluno teste) não reabre a aba da conta anterior; antes isso deixava
+     a tela em branco e era preciso clicar em links para a troca "pegar". */
+  window.PT_TROCANDO = true; try{ sessionStorage.removeItem('voltar_aba'); }catch(e){}
   const aviso = document.createElement('div');
   aviso.className = 'recado-backdrop';
   aviso.innerHTML = `<div class="recado-card" style="text-align:center"><strong>Entrando como ${escapeHtml(PT_NOMES[perfil]||perfil)}…</strong></div>`;
@@ -10618,6 +10623,7 @@ async function ptTrocar(perfil){
     location.reload();
   }catch(e){
     console.error('trocar perfil', e);
+    window.PT_TROCANDO = false;
     aviso.remove();
     if(perfil==='staff') alert('Não consegui voltar para a sua conta automaticamente. Saia e entre de novo com o seu e-mail e senha.');
     else alert('Não consegui trocar de perfil agora. Tente de novo em instantes.');
