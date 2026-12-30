@@ -14731,15 +14731,7 @@ function pfWire(host, sid){
   });
   /* 30/12/2026 (Murilo): conectar ao eSIS é para mentorados ou assinantes do eSIS. Aluna só do Método vê o aviso
      do app e pode seguir se for assinante do eSIS (o login do eSIS confirma). */
-  on('[data-pf-conectar]', async ()=>{
-    const aluno = getStudent(sid);
-    const soMetodo = aluno && aluno.tier==='curso';
-    if(soMetodo){
-      const ok = await showAppConfirm('Esta função está disponível apenas para mentorados ou assinantes do eSIS.', { title:'Conectar ao eSIS', confirmLabel:'Sou mentorado ou assinante do eSIS', cancelLabel:'Cancelar' });
-      if(!ok) return;
-    }
-    pfConectarModal(sid);
-  });
+  on('[data-pf-conectar]', async ()=>{ if(await pfPodeConectar(sid)) pfConectarModal(sid); });
   on('[data-pf-desconectar]', async ()=>{
     const ok = await showAppConfirm('O Painel volta a usar o financeiro próprio do ePLAT. Os lançamentos do eSIS continuam lá, sem mudança.', { title:'Desconectar o eSIS?', confirmLabel:'Desconectar' });
     if(!ok) return;
@@ -14762,6 +14754,11 @@ function pfEscolha(titulo, msg, opcoes){
     w.querySelector('[data-x]').addEventListener('click', ()=>{ w.remove(); resolve(null); });
     w.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click', ()=>{ w.remove(); resolve(b.dataset.v); }));
   });
+}
+async function pfPodeConectar(sid){
+  const aluno = getStudent(sid);
+  if(!(aluno && aluno.tier==='curso')) return true;
+  return await showAppConfirm('Esta função está disponível apenas para mentorados ou assinantes do eSIS.', { title:'Conectar ao eSIS', confirmLabel:'Sou mentorado ou assinante do eSIS', cancelLabel:'Cancelar' });
 }
 function pfConectarModal(sid){
   const w = pfJanela('Conectar ao eSIS', `<p>Entre com o mesmo e-mail e senha que você usa no eSIS. A senha só serve para confirmar que a conta é sua e não fica guardada no ePLAT.</p>
@@ -14947,7 +14944,7 @@ async function esdMontar(sid, kind, rerenderModal){
   if(!st.esis){
     if(st.dono && !host.querySelector('.esd-convite')){
       host.insertAdjacentHTML('beforeend', `<div class="pf-conexao esd-convite"><span class="pf-con-ic">${icon('externallink','tiny')}</span><div class="pf-con-txt"><b>Usa o eSIS?</b><small>Conecte a sua conta do eSIS para ver aqui os ${kind==='pae'?'Protocolos Assistenciais':'POPs'} que você já tem lá.</small></div><button type="button" class="btn-accent pf-btn-sm" data-esd-conectar>${icon('externallink','tiny')} Conectar ao eSIS</button></div>`);
-      host.querySelector('[data-esd-conectar]').addEventListener('click', ()=>{ pfConectarModal(sid); const t = setInterval(()=>{ const x = PF.st[sid]; if(x && x.loaded && x.esis){ clearInterval(t); if(rerenderModal) rerenderModal(); } if(!document.querySelector('#modal .esd-host')) clearInterval(t); }, 800); });
+      host.querySelector('[data-esd-conectar]').addEventListener('click', async ()=>{ if(!(await pfPodeConectar(sid))) return; pfConectarModal(sid); const t = setInterval(()=>{ const x = PF.st[sid]; if(x && x.loaded && x.esis){ clearInterval(t); if(rerenderModal) rerenderModal(); } if(!document.querySelector('#modal .esd-host')) clearInterval(t); }, 800); });
     }
     return;
   }
