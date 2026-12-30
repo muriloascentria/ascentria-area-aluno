@@ -192,6 +192,13 @@
     .topbar{justify-content:flex-start;}
     .topbar .topbar-title{margin-right:auto;}
   }
+  /* 29/12/2026 (Murilo): tabelas da Precificação sem linhas alternadas e, no computador, cabendo inteiras (sem rolar para o lado) */
+  .pricing-grid table tbody > tr{background-image:none !important;}
+  .table-wrap:has(.pricing-itens){overflow:visible;}
+  .ps-table.pricing-itens{min-width:0;width:100%;table-layout:fixed;}
+  .ps-table.pricing-itens th:nth-child(2), .ps-table.pricing-itens td:nth-child(2){width:38%;}
+  .ps-table.pricing-itens th:last-child, .ps-table.pricing-itens td:last-child{width:34px;}
+  .ps-table.pricing-itens .ps-cell{min-width:0;width:100%;box-sizing:border-box;}
   #ptr-ind{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9999;width:34px;height:34px;margin-top:-44px;border-radius:50%;background:var(--bg-elev);border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;opacity:0;transform:translate(-50%,0);transition:opacity .15s;pointer-events:none;}
   #ptr-ind.vis{opacity:1;}
   #ptr-ind span{width:16px;height:16px;border-radius:50%;border:2px solid var(--text-mute);border-top-color:transparent;transition:border-color .15s;}
