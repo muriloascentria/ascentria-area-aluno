@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#171813">
+<title>Revisão técnica · Classificação eSIS</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+/* Mesmo tema escolhido no ePLAT (menu do perfil). Padrão: escuro. */
+(function(){ try{ if(localStorage.getItem('ascentria-tema')==='claro') document.documentElement.setAttribute('data-theme','light'); }catch(e){} })();
+</script>
+<style>
+:root{
+  --bg:#171813; --bg-elev:#1e2019; --bg-card:#262920; --bg-card-hover:#2e3227; --border:#383c30;
+  --text:#e7e7ea; --text-dim:#a9a9ba; --text-mute:#828292;
+  --accent:#8d916f; --accent-2:#bec6b1; --accent-soft:rgba(141,145,111,.15);
+  --individual:#ab6f30; --individual-soft:rgba(171,111,48,.15);
+  --shared:#7c89a5; --shared-soft:rgba(124,137,165,.15);
+  --success:#22c55e; --success-soft:rgba(34,197,94,.15);
+  --danger:#f43f5e; --danger-soft:rgba(244,63,94,.15);
+  --warn:#e0a047; --warn-soft:rgba(224,160,71,.16);
+  --topbar-bg:rgba(12,13,11,.88); --logo-filter:none;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#f6f6f1; --bg-elev:#ffffff; --bg-card:#eeefe7; --bg-card-hover:#e5e7db; --border:#d7d9cb;
+  --text:#1c1e19; --text-dim:#575a4e; --text-mute:#7f8276;
+  --accent:#6f7355; --accent-2:#565a40; --accent-soft:rgba(111,115,85,.13);
+  --individual:#8f5a22; --individual-soft:rgba(143,90,34,.13);
+  --shared:#56637d; --shared-soft:rgba(86,99,125,.13);
+  --success:#15803d; --success-soft:rgba(21,128,61,.12);
+  --danger:#be123c; --danger-soft:rgba(190,18,60,.1);
+  --warn:#a8650f; --warn-soft:rgba(168,101,15,.12);
+  --topbar-bg:rgba(246,246,241,.9); --logo-filter:invert(1);
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--accent-2)}
+.wrap{max-width:920px;margin:0 auto;padding:0 18px}
+.hidden{display:none !important}
+
+/* Topo fixo */
+.topo{position:sticky;top:0;z-index:20;background:var(--topbar-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.topo .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
+.topo .voltar{font-size:13px;color:var(--text-dim);text-decoration:none;white-space:nowrap}
+.topo .voltar:hover{color:var(--text)}
+.topo .titulo{flex:1;min-width:0}
+.topo .titulo b{display:block;font-size:14px;letter-spacing:.2px}
+.topo .titulo span{display:block;font-size:12px;color:var(--text-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.salvo{font-size:12px;color:var(--text-mute);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.salvo i{width:8px;height:8px;border-radius:50%;background:var(--text-mute);display:inline-block}
+.salvo.ok i{background:var(--success)} .salvo.ok{color:var(--text-dim)}
+.salvo.salvando i{background:var(--warn);animation:pulsa 1s infinite}
+.salvo.erro i{background:var(--danger)} .salvo.erro{color:var(--danger)}
+@keyframes pulsa{50%{opacity:.35}}
+.barra{height:4px;background:var(--border)}
+.barra b{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+
+/* Entrada */
+.entrada{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.cartao{background:var(--bg-elev);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:420px;width:100%}
+.cartao h1{font-size:20px;margin-bottom:4px}
+.cartao p{color:var(--text-dim);font-size:14px;margin-bottom:18px}
+.cartao label{display:block;font-size:13px;color:var(--text-dim);margin:12px 0 6px}
+.cartao input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--bg);outline:none}
+.cartao input:focus{border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;font-size:14px}
+[data-theme="light"] .btn{color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.sec{background:var(--bg-card);color:var(--text);border:1px solid var(--border)}
+.cartao .btn{width:100%;margin-top:18px;padding:13px}
+.msg{min-height:20px;margin-top:12px;font-size:13px;color:var(--danger)}
+.marca{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--text-mute);margin-bottom:14px}
+
+/* Cabeçalho da revisão */
+.cab{padding:26px 0 8px}
+.cab .marca{margin-bottom:8px}
+.cab h1{font-size:24px;line-height:1.2;margin-bottom:6px}
+.cab .sub{color:var(--text-dim);font-size:14px}
+.resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
+.resumo div{background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.resumo b{display:block;font-size:22px;line-height:1.1}
+.resumo span{font-size:12px;color:var(--text-mute)}
+.resumo .alerta b{color:var(--warn)}
+.continuar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin:14px 0 4px;font-size:14px}
+.continuar span{flex:1;min-width:200px}
+
+details.guia{background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;margin:14px 0;font-size:14px}
+details.guia summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none}
+details.guia summary::-webkit-details-marker{display:none}
+details.guia summary::before{content:"▸ ";color:var(--text-mute)}
+details.guia[open] summary::before{content:"▾ "}
+details.guia .corpo{padding:0 14px 14px;color:var(--text-dim)}
+details.guia .corpo p{margin-top:8px}
+details.guia .corpo b{color:var(--text)}
+
+/* Filtros */
+.filtros{position:sticky;top:63px;z-index:15;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--border)}
+.filtros select{flex:1;min-width:200px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-elev)}
+.chip{padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg-elev);font-size:13px;color:var(--text-dim);white-space:nowrap}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+
+/* Itens */
+.secao{margin:26px 0 10px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent-2);font-weight:700}
+.item{background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;scroll-margin-top:130px;transition:border-color .2s}
+.item.feito{border-left:4px solid var(--accent)}
+.item.pendente{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn) inset}
+.item.foco{box-shadow:0 0 0 2px var(--accent)}
+.item .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--text-mute);margin-bottom:6px}
+.item .cod{font-weight:700;color:var(--text-dim);letter-spacing:.3px}
+.tipo{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}
+.tipo.Diagnóstico{background:var(--individual-soft);color:var(--individual)}
+.tipo.Resultado{background:var(--shared-soft);color:var(--shared)}
+.tipo.Intervenção{background:var(--accent-soft);color:var(--accent-2)}
+.item h3{font-size:17px;line-height:1.3;margin-bottom:4px}
+.item .def{font-size:14px;color:var(--text-dim);margin-bottom:12px}
+.notas{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 18px;margin-bottom:10px}
+.nota .rot{font-size:12px;color:var(--text-mute);margin-bottom:5px;display:flex;justify-content:space-between;gap:8px}
+.nota .rot em{font-style:normal;color:var(--text-dim)}
+.escala{display:flex;gap:6px}
+.escala button{flex:1;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-weight:700;font-size:15px;color:var(--text-dim);transition:background .15s,border-color .15s}
+.escala button:hover{border-color:var(--accent)}
+.escala button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.escala button.on.baixa{background:var(--warn);border-color:var(--warn)}
+.item textarea{width:100%;min-height:44px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-size:14px;line-height:1.45;outline:none}
+.item textarea:focus{border-color:var(--accent)}
+.item .aviso{font-size:12px;color:var(--warn);margin-top:6px}
+.vazio{padding:40px 0;text-align:center;color:var(--text-mute)}
+.rodape{padding:30px 0 60px;text-align:center;font-size:12px;color:var(--text-mute)}
+
+/* Painel do Murilo */
+.tabela{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.tabela th,.tabela td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border)}
+.tabela th{font-size:12px;color:var(--text-mute);font-weight:600}
+.tabela td.n{text-align:right;font-variant-numeric:tabular-nums}
+.mini{height:6px;background:var(--border);border-radius:6px;overflow:hidden;min-width:80px}
+.mini b{display:block;height:100%;background:var(--accent)}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.rolagem{overflow-x:auto}
+
+@media (max-width:620px){
+  .wrap{padding:0 12px}
+  .topo .voltar span{display:none}
+  .cab h1{font-size:20px}
+  .resumo b{font-size:19px}
+  .filtros{position:static;border-bottom:0;padding-bottom:0}
+  .filtros select{min-width:0;flex-basis:100%}
+  .chip{flex:1;text-align:center}
+  .item{padding:14px;scroll-margin-top:80px}
+  .escala button{height:44px}
+}
+</style>
+</head>
+<body>
+
+<!-- Carregando -->
+<div id="tela-carregando" class="entrada"><div class="marca">Carregando…</div></div>
+
+<!-- Entrar -->
+<div id="tela-entrar" class="entrada hidden">
+  <form class="cartao" id="form-entrar" autocomplete="on">
+    <div class="marca">Ascentria · ePLAT</div>
+    <h1>Revisão técnica da Classificação eSIS</h1>
+    <p>Entre com o mesmo e-mail e a mesma senha que você usa no ePLAT.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button class="btn" id="btn-entrar" type="submit">Entrar</button>
+    <div class="msg" id="msg-entrar"></div>
+    <p style="margin:14px 0 0;font-size:13px">Esqueceu a senha? <a href="./">Recupere pelo ePLAT</a>.</p>
+  </form>
+</div>
+
+<!-- Sem acesso -->
+<div id="tela-sem-acesso" class="entrada hidden">
+  <div class="cartao">
+    <div class="marca">Ascentria · ePLAT</div>
+    <h1>Área restrita</h1>
+    <p>Esta área é só para os enfermeiros convidados para a revisão técnica da Classificação eSIS. Se você recebeu o convite e está vendo esta mensagem, fale com o Murilo.</p>
+    <a class="btn sec" href="./" style="width:100%">Voltar ao ePLAT</a>
+  </div>
+</div>
+
+<!-- Revisão -->
+<div id="tela-revisao" class="hidden">
+  <header class="topo">
+    <div class="wrap">
+      <a class="voltar" href="./">← <span>ePLAT</span></a>
+      <div class="titulo"><b>Revisão técnica eSIS</b><span id="topo-sub"></span></div>
+      <div class="salvo" id="salvo"><i></i><span>Tudo salvo</span></div>
+    </div>
+    <div class="barra"><b id="barra"></b></div>
+  </header>
+  <main class="wrap">
+    <section class="cab">
+      <div class="marca" id="cab-grupo"></div>
+      <h1 id="cab-titulo"></h1>
+      <div class="sub" id="cab-sub"></div>
+      <div class="resumo">
+        <div><b id="n-feitos">0</b><span>itens avaliados</span></div>
+        <div><b id="n-faltam">0</b><span>faltam</span></div>
+        <div class="alerta"><b id="n-pend">0</b><span>notas 1 ou 2 sem comentário</span></div>
+      </div>
+      <div class="continuar hidden" id="continuar">
+        <span id="continuar-txt"></span>
+        <button class="btn" id="btn-continuar" type="button">Continuar de onde parei</button>
+      </div>
+      <details class="guia" id="guia">
+        <summary>Como avaliar</summary>
+        <div class="corpo">
+          <p>Cada nota é salva no momento em que você clica, e cada comentário é salvo enquanto você escreve. Pode fechar a página quando quiser: ao voltar, tudo estará aqui, e o botão <b>Continuar de onde parei</b> leva você ao próximo item.</p>
+          <p><b>Utilidade no consultório:</b> 1 não serve; 2 serve pouco; 3 serve; 4 serve muito.</p>
+          <p><b>Clareza:</b> 1 não entendi; 2 entendi com dificuldade; 3 entendi; 4 entendi de imediato e usaria assim.</p>
+          <p><b>Segurança</b>, só nas intervenções: 1 inseguro ou fora da competência do enfermeiro; 2 com problemas importantes; 3 seguro, com ajustes menores; 4 seguro e dentro da competência.</p>
+          <p>Quando a nota for 1 ou 2, conte no comentário o que você mudaria. Enquanto o comentário estiver vazio, o item fica marcado em laranja. Nenhum item é obrigatório. Para tirar uma nota, clique de novo no mesmo número.</p>
+          <p>A página indicada em cada item é a do caderno do revisor, onde está o texto completo.</p>
+        </div>
+      </details>
+    </section>
+    <div class="filtros">
+      <select id="f-secao" aria-label="Ir para a seção"></select>
+      <button class="chip" id="f-faltam" type="button">Só os que faltam</button>
+      <button class="chip" id="f-pend" type="button">Sem comentário</button>
+    </div>
+    <div id="lista"></div>
+    <div class="rodape">Classificação eSIS · revisão técnica editorial · Ascentria Terapia e Saúde Integrativa</div>
+  </main>
+</div>
+
+<!-- Painel do Murilo -->
+<div id="tela-painel" class="hidden">
+  <header class="topo">
+    <div class="wrap">
+      <a class="voltar" href="./">← <span>ePLAT</span></a>
+      <div class="titulo"><b>Revisão técnica eSIS</b><span>Acompanhamento dos revisores</span></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="cab">
+      <div class="marca">Painel do autor</div>
+      <h1>Andamento da revisão</h1>
+      <div class="sub" id="painel-sub">Carregando…</div>
+    </section>
+    <div class="acoes">
+      <button class="btn" id="btn-excel" type="button">Baixar respostas em Excel</button>
+      <button class="btn sec" id="btn-atualizar" type="button">Atualizar</button>
+    </div>
+    <div class="rolagem">
+      <table class="tabela" id="tabela-painel">
+        <thead><tr><th>Revisor(a)</th><th>Grupo</th><th class="n">Avaliados</th><th>Andamento</th><th class="n">Sem coment.</th><th>Prazo</th><th>Última atividade</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="msg" id="msg-painel"></div>
+    <div class="rodape">O arquivo traz um resumo, as respostas de cada revisor em abas separadas e um consolidado por grupo, com a média das notas e todos os comentários de cada item.</div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+'use strict';
+const SUPABASE_URL = 'https://yahjhvnubmmfvxbjxmoo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_hTf2iElAndlBIxkT1Ko7FQ_9zULkdyh';
+const MURILO_UID = '8b4539a4-4c0e-4be5-a9d3-0b13eba7c8c3';
+/* Mesmo cliente e mesma sessão do ePLAT: quem já está logado lá entra direto. */
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+const telas = ['tela-carregando','tela-entrar','tela-sem-acesso','tela-revisao','tela-painel'];
+function mostrar(id){ telas.forEach(t => $(t).classList.toggle('hidden', t!==id)); window.scrollTo(0,0); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function dataBR(d){ if(!d) return '—'; const [a,m,di] = String(d).slice(0,10).split('-'); return `${di}/${m}/${a}`; }
+function horaBR(t){ try{ return new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+
+/* ---------------- Entrada ---------------- */
+let usuario = null;
+async function iniciar(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session){ mostrar('tela-entrar'); return; }
+  usuario = session.user;
+  if(usuario.id === MURILO_UID){ await abrirPainel(); return; }
+  await abrirRevisao();
+}
+$('form-entrar').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = $('btn-entrar'); b.disabled = true; $('msg-entrar').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('senha').value });
+  b.disabled = false;
+  if(error){ $('msg-entrar').textContent = 'E-mail ou senha não conferem. Use os mesmos dados do ePLAT.'; return; }
+  iniciar();
+});
+
+/* ---------------- Revisão (revisor) ---------------- */
+let REV = null, ITENS = [], RESP = {}, FILTRO = { faltam:false, pend:false };
+const TOTAL = () => ITENS.length;
+
+async function abrirRevisao(){
+  const { data: rev, error } = await sb.from('revisao_revisores').select('grupo,nome,prazo,ativo').eq('user_id', usuario.id).maybeSingle();
+  if(error || !rev || !rev.ativo){ mostrar('tela-sem-acesso'); return; }
+  REV = rev;
+  const [g, it, rp] = await Promise.all([
+    sb.from('revisao_grupos').select('grupo,nome,total').eq('grupo', rev.grupo).maybeSingle(),
+    sb.from('revisao_itens').select('id,ordem,codigo,pagina,ambito,tipo,item,definicao,secao').eq('grupo', rev.grupo).order('ordem'),
+    sb.from('revisao_respostas').select('item_id,utilidade,clareza,seguranca,comentario,atualizado_em').eq('user_id', usuario.id)
+  ]);
+  if(it.error || !it.data || !it.data.length){ mostrar('tela-sem-acesso'); return; }
+  ITENS = it.data;
+  (rp.data||[]).forEach(r => { RESP[r.item_id] = r; });
+  recuperarPendentesLocais();
+  const nomeGrupo = g.data ? g.data.nome : '';
+  $('topo-sub').textContent = `${rev.grupo} · ${nomeGrupo}`;
+  $('cab-grupo').textContent = `Grupo ${rev.grupo} · ${TOTAL()} itens`;
+  $('cab-titulo').textContent = nomeGrupo;
+  $('cab-sub').textContent = `${rev.nome}` + (rev.prazo ? ` · prazo ${dataBR(rev.prazo)}` : '');
+  montarSecoes();
+  desenhar();
+  atualizarResumo();
+  mostrar('tela-revisao');
+  prepararContinuar();
+  if(!Object.keys(RESP).length) $('guia').open = true;
+}
+
+function feito(r){ return !!r && (r.utilidade!=null || r.clareza!=null || r.seguranca!=null); }
+function pendente(r){ return !!r && [r.utilidade,r.clareza,r.seguranca].some(v => v===1 || v===2) && !String(r.comentario||'').trim(); }
+
+function montarSecoes(){
+  const secs = []; ITENS.forEach(i => { if(!secs.includes(i.secao)) secs.push(i.secao); });
+  $('f-secao').innerHTML = '<option value="">Ir para uma seção…</option>' + secs.map((s,k) => `<option value="${k}">${esc(s)}</option>`).join('');
+  $('f-secao').onchange = e => { const k = e.target.value; if(k==='') return; const el = document.querySelector(`[data-sec="${k}"]`); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); e.target.value=''; };
+}
+
+const ESCALAS = [
+  ['utilidade','Utilidade no consultório',['não serve','serve pouco','serve','serve muito']],
+  ['clareza','Clareza',['não entendi','entendi com dificuldade','entendi','entendi de imediato']],
+  ['seguranca','Segurança',['inseguro ou fora da competência','problemas importantes','seguro, com ajustes menores','seguro e dentro da competência']]
+];
+
+function htmlItem(i){
+  const r = RESP[i.id] || {};
+  const esc_ = ESCALAS.filter(([c]) => c!=='seguranca' || i.tipo==='Intervenção');
+  const notas = esc_.map(([c,rot,leg]) => {
+    const v = r[c];
+    return `<div class="nota" data-campo="${c}"><div class="rot">${rot}<em>${v ? v+' · '+leg[v-1] : ''}</em></div><div class="escala">${[1,2,3,4].map(n => `<button type="button" data-n="${n}" title="${n} · ${leg[n-1]}" class="${v===n?'on':''} ${v===n&&n<=2?'baixa':''}">${n}</button>`).join('')}</div></div>`;
+  }).join('');
+  return `<article class="item ${feito(r)?'feito':''} ${pendente(r)?'pendente':''}" id="it-${i.id}" data-id="${i.id}">
+    <div class="meta"><span class="cod">${esc(i.codigo)}</span><span class="tipo ${esc(i.tipo)}">${esc(i.tipo)}</span>${i.pagina?`<span>Caderno, p. ${i.pagina}</span>`:''}</div>
+    <h3>${esc(i.item)}</h3>
+    <p class="def">${esc(i.definicao||'')}</p>
+    <div class="notas">${notas}</div>
+    <textarea rows="2" placeholder="Comentário e sugestão (opcional)" aria-label="Comentário sobre ${esc(i.item)}">${esc(r.comentario||'')}</textarea>
+    <div class="aviso ${pendente(r)?'':'hidden'}">Conte no comentário o que você mudaria.</div>
+  </article>`;
+}
+
+function desenhar(){
+  const todas = [...new Set(ITENS.map(x => x.secao))], postas = new Set();
+  let html = '', vis = 0;
+  ITENS.forEach(i => {
+    const r = RESP[i.id];
+    if(FILTRO.faltam && feito(r)) return;
+    if(FILTRO.pend && !pendente(r)) return;
+    const idx = todas.indexOf(i.secao);
+    if(!postas.has(idx)){ postas.add(idx); html += `<div class="secao" data-sec="${idx}">${esc(i.secao)}</div>`; }
+    html += htmlItem(i); vis++;
+  });
+  $('lista').innerHTML = vis ? html : `<div class="vazio">${FILTRO.pend ? 'Nenhuma nota 1 ou 2 sem comentário.' : 'Você já avaliou todos os itens. Obrigado!'}</div>`;
+  ligarEventos();
+}
+
+function ligarEventos(){
+  $('lista').querySelectorAll('.item').forEach(card => {
+    const id = +card.dataset.id;
+    card.querySelectorAll('.nota').forEach(bloco => {
+      const campo = bloco.dataset.campo;
+      bloco.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        const n = +b.dataset.n;
+        const atual = (RESP[id]||{})[campo];
+        alterar(id, { [campo]: atual===n ? null : n });
+        atualizarCard(id);
+      }));
+    });
+    const ta = card.querySelector('textarea');
+    autoAltura(ta);
+    ta.addEventListener('input', () => {
+      autoAltura(ta);
+      RESP[id] = Object.assign({}, RESP[id]||{item_id:id}, { comentario: ta.value });
+      agendarComentario(id);
+      atualizarCard(id, true);
+    });
+    ta.addEventListener('blur', () => { if(TIMERS[id]){ clearTimeout(TIMERS[id]); delete TIMERS[id]; alterar(id, { comentario: ta.value }); } });
+  });
+}
+function autoAltura(ta){ ta.style.height='auto'; ta.style.height = Math.min(ta.scrollHeight+2, 320)+'px'; }
+
+function atualizarCard(id, soEstado){
+  const card = $('it-'+id); if(!card) return;
+  const r = RESP[id] || {};
+  card.classList.toggle('feito', feito(r));
+  card.classList.toggle('pendente', pendente(r));
+  card.querySelector('.aviso').classList.toggle('hidden', !pendente(r));
+  if(!soEstado){
+    const i = ITENS.find(x => x.id===id);
+    card.querySelectorAll('.nota').forEach(bloco => {
+      const campo = bloco.dataset.campo, v = r[campo];
+      const leg = ESCALAS.find(e => e[0]===campo)[2];
+      bloco.querySelector('.rot em').textContent = v ? v+' · '+leg[v-1] : '';
+      bloco.querySelectorAll('button').forEach(b => { const n=+b.dataset.n; b.classList.toggle('on', v===n); b.classList.toggle('baixa', v===n && n<=2); });
+    });
+  }
+  atualizarResumo();
+}
+
+function atualizarResumo(){
+  const vals = ITENS.map(i => RESP[i.id]);
+  const f = vals.filter(feito).length, p = vals.filter(pendente).length;
+  $('n-feitos').textContent = f;
+  $('n-faltam').textContent = TOTAL()-f;
+  $('n-pend').textContent = p;
+  $('barra').style.width = (TOTAL()? (100*f/TOTAL()) : 0) + '%';
+}
+
+/* Filtros */
+$('f-faltam').addEventListener('click', e => { FILTRO.faltam = !FILTRO.faltam; FILTRO.pend = false; $('f-pend').classList.remove('on'); e.currentTarget.classList.toggle('on', FILTRO.faltam); desenhar(); });
+$('f-pend').addEventListener('click', e => { FILTRO.pend = !FILTRO.pend; FILTRO.faltam = false; $('f-faltam').classList.remove('on'); e.currentTarget.classList.toggle('on', FILTRO.pend); desenhar(); });
+
+/* Continuar de onde parei: o item seguinte ao último que a pessoa mexeu; se não houver, o primeiro sem nota. */
+function prepararContinuar(){
+  const mexidos = Object.values(RESP).filter(r => r.atualizado_em);
+  if(!mexidos.length) return;
+  mexidos.sort((a,b) => String(b.atualizado_em).localeCompare(String(a.atualizado_em)));
+  const ultimo = ITENS.findIndex(i => i.id===mexidos[0].item_id);
+  let alvo = ITENS.slice(ultimo+1).find(i => !feito(RESP[i.id])) || ITENS.find(i => !feito(RESP[i.id])) || ITENS[ultimo];
+  if(!alvo) return;
+  $('continuar-txt').textContent = `Você parou em ${ITENS[ultimo].codigo} · ${ITENS[ultimo].item}.`;
+  $('continuar').classList.remove('hidden');
+  $('btn-continuar').onclick = () => irPara(alvo.id);
+}
+function irPara(id){
+  if(FILTRO.faltam || FILTRO.pend){ FILTRO.faltam = FILTRO.pend = false; $('f-faltam').classList.remove('on'); $('f-pend').classList.remove('on'); desenhar(); }
+  const el = $('it-'+id); if(!el) return;
+  el.scrollIntoView({behavior:'smooth', block:'start'});
+  el.classList.add('foco'); setTimeout(() => el.classList.remove('foco'), 2200);
+}
+
+/* ---------------- Salvamento ---------------- */
+/* Cada mudança vai para uma fila. A fila é gravada também no aparelho (localStorage) até o banco confirmar,
+   para que nada se perca se a internet cair ou a página fechar no meio. */
+const FILA_CHAVE = () => 'revisao-esis-fila-' + usuario.id;
+let FILA = {}, TIMERS = {}, ENVIANDO = false;
+function lerFilaLocal(){ try{ return JSON.parse(localStorage.getItem(FILA_CHAVE())||'{}'); }catch(e){ return {}; } }
+function gravarFilaLocal(){ try{ localStorage.setItem(FILA_CHAVE(), JSON.stringify(FILA)); }catch(e){} }
+function recuperarPendentesLocais(){
+  FILA = lerFilaLocal();
+  Object.entries(FILA).forEach(([id, mud]) => { RESP[id] = Object.assign({}, RESP[id]||{item_id:+id}, mud); });
+  if(Object.keys(FILA).length) enviar();
+}
+function alterar(id, mud){
+  RESP[id] = Object.assign({}, RESP[id]||{item_id:id}, mud, { atualizado_em: new Date().toISOString() });
+  FILA[id] = Object.assign({}, FILA[id]||{}, mud);
+  gravarFilaLocal();
+  enviar();
+}
+function agendarComentario(id){
+  clearTimeout(TIMERS[id]);
+  estado('salvando');
+  TIMERS[id] = setTimeout(() => { delete TIMERS[id]; alterar(id, { comentario: (RESP[id]||{}).comentario || '' }); }, 900);
+}
+function estado(tipo, txt){
+  const el = $('salvo'); el.className = 'salvo ' + tipo;
+  el.querySelector('span').textContent = txt || (tipo==='ok' ? 'Salvo às ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : tipo==='salvando' ? 'Salvando…' : 'Sem conexão. Vou tentar de novo');
+}
+let tentativa = 0;
+async function enviar(){
+  if(ENVIANDO) return;
+  const ids = Object.keys(FILA); if(!ids.length){ if(!Object.keys(TIMERS).length) estado('ok'); return; }
+  ENVIANDO = true; estado('salvando');
+  const lote = ids.map(id => {
+    const r = RESP[id] || {};
+    const com = String(r.comentario||'');
+    return { user_id: usuario.id, item_id: +id, utilidade: r.utilidade ?? null, clareza: r.clareza ?? null, seguranca: r.seguranca ?? null, comentario: com.trim() ? com : null };
+  });
+  const enviados = Object.assign({}, FILA);
+  const { error } = await sb.from('revisao_respostas').upsert(lote, { onConflict: 'user_id,item_id' });
+  ENVIANDO = false;
+  if(error){
+    console.error('salvar', error);
+    if(String(error.message||'').match(/JWT|token|auth/i)){ estado('erro','Sessão expirada. Entre de novo'); setTimeout(()=>location.reload(), 2500); return; }
+    estado('erro'); tentativa++;
+    setTimeout(enviar, Math.min(30000, 2000 * tentativa));
+    return;
+  }
+  tentativa = 0;
+  /* Só tira da fila o que não mudou de novo durante o envio. */
+  Object.keys(enviados).forEach(id => { if(JSON.stringify(FILA[id])===JSON.stringify(enviados[id])) delete FILA[id]; });
+  gravarFilaLocal();
+  if(Object.keys(FILA).length) enviar(); else if(!Object.keys(TIMERS).length) estado('ok');
+}
+window.addEventListener('online', enviar);
+window.addEventListener('beforeunload', e => {
+  Object.keys(TIMERS).forEach(id => { clearTimeout(TIMERS[id]); FILA[id] = Object.assign({}, FILA[id]||{}, { comentario: (RESP[id]||{}).comentario||'' }); });
+  gravarFilaLocal();
+  if(Object.keys(FILA).length){ enviar(); e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ---------------- Painel do Murilo ---------------- */
+let P = null;
+async function todas(tabela, colunas, ordem){
+  let out = [], de = 0;
+  for(;;){
+    let q = sb.from(tabela).select(colunas).range(de, de+999);
+    if(ordem) q = q.order(ordem[0], { ascending: true }).order(ordem[1] || ordem[0], { ascending: true });
+    const { data, error } = await q;
+    if(error) throw error;
+    out = out.concat(data); if(data.length < 1000) break; de += 1000;
+  }
+  return out;
+}
+async function abrirPainel(){
+  mostrar('tela-painel');
+  await carregarPainel();
+}
+async function carregarPainel(){
+  $('msg-painel').textContent = '';
+  try{
+    const [grupos, revs, itens, resp] = await Promise.all([
+      todas('revisao_grupos','grupo,nome,total',['grupo']),
+      todas('revisao_revisores','user_id,grupo,nome,prazo,ativo,criado_em',['grupo','nome']),
+      todas('revisao_itens','id,grupo,ordem,codigo,pagina,ambito,tipo,item,definicao,secao',['grupo','ordem']),
+      todas('revisao_respostas','user_id,item_id,utilidade,clareza,seguranca,comentario,atualizado_em',['user_id','item_id'])
+    ]);
+    P = { grupos, revs, itens, resp };
+    const porItem = Object.fromEntries(itens.map(i => [i.id, i]));
+    const tbody = $('tabela-painel').querySelector('tbody');
+    const carregados = new Set(itens.map(i=>i.grupo));
+    tbody.innerHTML = revs.map(r => {
+      const g = grupos.find(x => x.grupo===r.grupo) || { total: 0 };
+      const rs = resp.filter(x => x.user_id===r.user_id);
+      const f = rs.filter(feito).length, p = rs.filter(pendente).length;
+      const ult = rs.reduce((m,x) => x.atualizado_em > m ? x.atualizado_em : m, '');
+      const pct = g.total ? Math.round(100*f/g.total) : 0;
+      return `<tr><td>${esc(r.nome)}${r.ativo?'':' <span style="color:var(--text-mute)">(inativo)</span>'}</td><td>${esc(r.grupo)}</td><td class="n">${f} de ${g.total}</td><td><div class="mini"><b style="width:${pct}%"></b></div></td><td class="n">${p||''}</td><td>${dataBR(r.prazo)}</td><td>${ult ? horaBR(ult) : '—'}</td></tr>`;
+    }).join('') || '<tr><td colspan="7" style="color:var(--text-mute)">Nenhum revisor cadastrado.</td></tr>';
+    const totResp = resp.filter(feito).length;
+    $('painel-sub').textContent = `${revs.length} revisor(es) · ${totResp} itens avaliados no total · grupos carregados: ${[...carregados].join(', ')||'nenhum'}`;
+  }catch(e){ console.error(e); $('msg-painel').textContent = 'Não consegui carregar os dados agora. Tente Atualizar.'; }
+}
+$('btn-atualizar').addEventListener('click', carregarPainel);
+
+function carregarScript(src){ return new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.appendChild(s); }); }
+function nomeAba(s, usados){ let b = String(s).replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31).trim(); let n=b, k=2; while(usados.has(n)){ n = b.slice(0,28)+' '+(k++); } usados.add(n); return n; }
+function media(vs){ const v = vs.filter(x => x!=null); return v.length ? Math.round(100*v.reduce((a,b)=>a+b,0)/v.length)/100 : null; }
+
+$('btn-excel').addEventListener('click', async () => {
+  const b = $('btn-excel'); b.disabled = true; b.textContent = 'Preparando…';
+  try{
+    if(!window.XLSX) await carregarScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    await carregarPainel();
+    const { grupos, revs, itens, resp } = P;
+    const wb = XLSX.utils.book_new(), usados = new Set();
+    const porItem = Object.fromEntries(itens.map(i => [i.id, i]));
+    const nomeRev = Object.fromEntries(revs.map(r => [r.user_id, r.nome]));
+
+    // Resumo
+    const resumo = [['Revisor(a)','Grupo','Itens do grupo','Avaliados','Faltam','Notas 1 ou 2 sem comentário','Prazo','Última atividade']];
+    revs.forEach(r => {
+      const g = grupos.find(x => x.grupo===r.grupo) || { total:0 };
+      const rs = resp.filter(x => x.user_id===r.user_id);
+      const f = rs.filter(feito).length;
+      const ult = rs.reduce((m,x) => x.atualizado_em > m ? x.atualizado_em : m, '');
+      resumo.push([r.nome, r.grupo, g.total, f, g.total-f, rs.filter(pendente).length, dataBR(r.prazo), ult ? horaBR(ult) : '']);
+    });
+    const wsR = XLSX.utils.aoa_to_sheet(resumo); wsR['!cols'] = [{wch:34},{wch:7},{wch:13},{wch:10},{wch:8},{wch:24},{wch:12},{wch:18}];
+    XLSX.utils.book_append_sheet(wb, wsR, nomeAba('Resumo', usados));
+
+    // Consolidado por grupo: uma linha por item, com médias e todos os comentários
+    grupos.forEach(g => {
+      const its = itens.filter(i => i.grupo===g.grupo); if(!its.length) return;
+      const revsG = revs.filter(r => r.grupo===g.grupo);
+      const linhas = [['Código','Pág.','Âmbito','Tipo','Item','Definição','Respostas','Utilidade (média)','Clareza (média)','Segurança (média)','Notas 1 ou 2','Comentários']];
+      its.forEach(i => {
+        const rs = resp.filter(x => x.item_id===i.id && feito(x));
+        const cs = resp.filter(x => x.item_id===i.id && String(x.comentario||'').trim());
+        const baixas = rs.filter(x => [x.utilidade,x.clareza,x.seguranca].some(v => v===1||v===2)).length;
+        linhas.push([i.codigo, i.pagina, i.ambito, i.tipo, i.item, i.definicao, rs.length,
+          media(rs.map(x=>x.utilidade)), media(rs.map(x=>x.clareza)), i.tipo==='Intervenção' ? media(rs.map(x=>x.seguranca)) : null,
+          baixas || null, cs.map(x => `${nomeRev[x.user_id]||'?'}: ${x.comentario.trim()}`).join('\n\n')]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(linhas);
+      ws['!cols'] = [{wch:10},{wch:5},{wch:7},{wch:11},{wch:36},{wch:50},{wch:10},{wch:10},{wch:10},{wch:10},{wch:9},{wch:70}];
+      ws['!autofilter'] = { ref: 'A1:L1' };
+      XLSX.utils.book_append_sheet(wb, ws, nomeAba(`Consolidado ${g.grupo}`, usados));
+    });
+
+    // Uma aba por revisor, no formato da planilha
+    revs.forEach(r => {
+      const its = itens.filter(i => i.grupo===r.grupo);
+      const rs = Object.fromEntries(resp.filter(x => x.user_id===r.user_id).map(x => [x.item_id, x]));
+      const linhas = [['Código','Pág.','Âmbito','Tipo','Item','Definição','Utilidade (1–4)','Clareza (1–4)','Segurança (1–4)','Comentário e sugestão','Atualizado em']];
+      its.forEach(i => { const x = rs[i.id] || {}; linhas.push([i.codigo, i.pagina, i.ambito, i.tipo, i.item, i.definicao, x.utilidade ?? null, x.clareza ?? null, x.seguranca ?? null, x.comentario || '', x.atualizado_em ? horaBR(x.atualizado_em) : '']); });
+      const ws = XLSX.utils.aoa_to_sheet(linhas);
+      ws['!cols'] = [{wch:10},{wch:5},{wch:7},{wch:11},{wch:36},{wch:50},{wch:10},{wch:10},{wch:10},{wch:60},{wch:15}];
+      ws['!autofilter'] = { ref: 'A1:K1' };
+      XLSX.utils.book_append_sheet(wb, ws, nomeAba(`${r.grupo} ${r.nome}`, usados));
+    });
+
+    // Todas as respostas numa tabela só (para filtrar e cruzar)
+    const todasL = [['Revisor(a)','Grupo','Código','Tipo','Item','Utilidade','Clareza','Segurança','Comentário','Atualizado em']];
+    resp.filter(x => feito(x) || String(x.comentario||'').trim()).forEach(x => { const i = porItem[x.item_id]; if(!i) return; todasL.push([nomeRev[x.user_id]||'', i.grupo, i.codigo, i.tipo, i.item, x.utilidade ?? null, x.clareza ?? null, x.seguranca ?? null, x.comentario||'', horaBR(x.atualizado_em)]); });
+    const wsT = XLSX.utils.aoa_to_sheet(todasL); wsT['!cols'] = [{wch:30},{wch:6},{wch:10},{wch:11},{wch:36},{wch:9},{wch:9},{wch:9},{wch:60},{wch:15}];
+    wsT['!autofilter'] = { ref: 'A1:J1' };
+    XLSX.utils.book_append_sheet(wb, wsT, nomeAba('Todas as respostas', usados));
+
+    const hoje = new Date(); const dd = String(hoje.getDate()).padStart(2,'0'), mm = String(hoje.getMonth()+1).padStart(2,'0');
+    XLSX.writeFile(wb, `Respostas_Revisao_Tecnica_eSIS_${dd}_${mm}_${hoje.getFullYear()}.xlsx`);
+  }catch(e){ console.error(e); $('msg-painel').textContent = 'Não consegui gerar o arquivo. Tente de novo.'; }
+  b.disabled = false; b.textContent = 'Baixar respostas em Excel';
+});
+
+sb.auth.onAuthStateChange((ev) => { if(ev==='SIGNED_OUT') mostrar('tela-entrar'); });
+iniciar().catch(e => { console.error(e); mostrar('tela-entrar'); });
+</script>
+</body>
+</html>

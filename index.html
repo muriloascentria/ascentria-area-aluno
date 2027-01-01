@@ -5885,6 +5885,11 @@
       <svg class="icon" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg>
       <span>Prontuários eSIS</span>
     </a>
+    <!-- 01/01/2027: Revisão técnica da Classificação eSIS. Aparece só para os revisores convidados e para o Murilo. -->
+    <a class="nav-item individual" id="nav-revisao-esis" href="revisao.html" style="display:none">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h4"/><path d="m14.5 14.5 1.5 1.5 3-3"/></svg>
+      <span>Revisão eSIS</span>
+    </a>
 
     <div class="nav-group-label nav-group-mentores" id="nav-group-mentores" style="display:none">Mentores Essência</div>
     <button class="nav-item mentores" data-view="me_jornada" style="display:none"></button>
@@ -8922,6 +8927,7 @@ async function bootstrapData(){
       if(rest && Array.isArray(rest.bloqueios)) STAFF_BLOQUEIOS = new Set(rest.bloqueios); }catch(e){}
   }
   currentUserProfile = me ? {id:me.id, name:me.name, initials:me.initials, color:me.color, avatarUrl:me.avatar_url||null, tier:me.tier||'mentorado', bonus:!!me.bonus, pos:!!me.pos, aulasLiberadas:!!me.aulas_liberadas, contaTeste:!!me.conta_teste, espelhoDe:me.espelho_de||null, perfilTeste:me.perfil_teste||null} : null;
+  revisaoEsisMenu();
 
   /* Papel 'vendas' (vendedora do time): acesso restrito ao Registro de Sessões 1:1 e nada mais.
      Carrega só essa lista — nenhum dado de aluno, comunidade, aulas, clientes ou financeiro chega ao
@@ -10574,6 +10580,21 @@ const AREAS_DESATIVADAS = new Set([]);   // reativadas em 12/11/2026 (antes: 'ta
 function areaAtiva(v){ return !AREAS_DESATIVADAS.has(v); }
 const VIEWS_EQUIPE = ['equipe','tarefas','comunicacao','mensagens','visaogeral','interno','embarque','radar','indicacoes','formdocs','evento','reunioes','politicas','conteudo','marca','vendas','analise','desempenho','clientes','financeiro','dre','radarfin','treinamento','gestaotime','ideias'];
 function equipeNoModoAluno(){ return currentUserRole==='staff' && currentRole==='aluno'; }
+/* 01/01/2027: mostra no menu o link da Revisão técnica eSIS (revisao.html) só para quem está cadastrado como
+   revisor (tabela revisao_revisores) e para o Murilo. A página usa a mesma sessão do ePLAT. */
+async function revisaoEsisMenu(){
+  try{
+    const el = document.getElementById('nav-revisao-esis');
+    if(!el || !currentUser) return;
+    let ok = currentUser.id === '8b4539a4-4c0e-4be5-a9d3-0b13eba7c8c3';
+    if(!ok){
+      const { data } = await sb.from('revisao_revisores').select('user_id').eq('user_id', currentUser.id).eq('ativo', true).maybeSingle();
+      ok = !!data;
+    }
+    el.style.display = ok ? '' : 'none';
+  }catch(e){}
+}
+
 /* ================= TROCA PARA AS CONTAS DE TESTE (só o Murilo) =================
    No botão lá de cima, Aluno, CS, Consultora e Editor entram de verdade nas contas de teste do Murilo
    (uma por tipo de acesso), com as permissões reais de cada uma. A sessão do Murilo fica guardada neste
