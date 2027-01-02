@@ -13649,6 +13649,8 @@ function renderRanking_web(){
    A foto fica em premio-ranking.png no site; se o arquivo ainda não existir, o espaço da foto some sozinho. */
 const RANK_PREMIO = { nome:'iPhone 17 Pro 256 GB', fim:'2026-12-23T23:59:00-03:00', foto:'premio-ranking.png' };
 function rankPremioHtml(){
+  /* 02/01/2027: novo ranking (conta de 24/12/2026 em diante). O card do prêmio de 2026 sai até haver um novo prêmio. */
+  if(Date.now() > Date.parse(RANK_PREMIO.fim)) return '';
   const ms = Date.parse(RANK_PREMIO.fim) - Date.now();
   const dias = Math.ceil(ms/864e5);
   const falta = ms<=0 ? 'Ranking encerrado' : dias<=1 ? 'Termina hoje às 23h59' : `Faltam ${dias} dias`;
